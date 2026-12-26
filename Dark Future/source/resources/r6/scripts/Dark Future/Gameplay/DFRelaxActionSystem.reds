@@ -951,7 +951,7 @@ public final class DFRelaxActionSystem extends DFSystem {
         }
     }
 
-    private final func SetCachedItemData(type: DFRelaxActionItemUseItemType, tag: CName, hasItemTypeFact: CName, hasItemTypeCategoryFact: CName, opt hasItemTypeSubcategoryFact: CName) -> DFRelaxActionItemUseCachedItem {
+    private final func SetCachedItemData(type: DFRelaxActionItemUseItemType, tag: CName, hasItemTypeFact: CName, hasItemTypeCategoryFact: CName, opt hasItemTypeSubcategoryFact: CName) -> Void {
         //DFProfile();
         let outList: array<wref<gameItemData>>;
         let cachedItem: DFRelaxActionItemUseCachedItem;
@@ -1070,10 +1070,17 @@ public final class DFRelaxActionSystem extends DFSystem {
                 return item.tdbid;
             }
         }
+
+        return t"";
     }
 
     private final func SetUpDataAndQueueAnimForItem(itemTDBID: TweakDBID) {
         //DFProfile();
+        if !ItemID.IsValid(ItemID.FromTDBID(itemTDBID)) {
+            this.QuestsSystem.SetFact(this.GetConsumeItemFact(), 0);
+            return;
+        }
+
         let anim: DFAnimDatum = this.AnimationService.GetAnimFromItemTDBIDIfPlaybackValid(itemTDBID);
 
         if NotEquals(anim.type, DFAnimType.Invalid) {
