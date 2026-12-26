@@ -576,7 +576,6 @@ public final func Setup(itemType: gamedataItemType, bar: wref<UIInventoryItemWea
 private final func DarkFutureGetAnimateBarActiveStackPercentages(type: DFManagedEffectType) -> DFStatsBarData {
     //DFProfile();
     let PlayerStateService: ref<DFPlayerStateService> = DFPlayerStateService.Get();
-    let percentage: Float = 0.0;
     let comparedPercentage: Float = 0.0;
 
     let managedEffect: DFManagedEffect = PlayerStateService.GetManagedEffectByType(type);
@@ -588,7 +587,7 @@ private final func DarkFutureGetAnimateBarActiveStackPercentages(type: DFManaged
     let toleranceStacksAlreadyApplied: Int32 = managedEffect.toleranceEffectCount;
     let totalStacksAlreadyApplied: Int32 = activeStacksAlreadyApplied + toleranceStacksAlreadyApplied;
 
-    percentage = MinF(Cast<Float>(activeStacksAlreadyApplied + toleranceStacksAlreadyApplied) / Cast<Float>(maxActiveStackCount + maxToleranceStackCount), 1.0);
+    let percentage: Float = MinF(Cast<Float>(activeStacksAlreadyApplied + toleranceStacksAlreadyApplied) / Cast<Float>(maxActiveStackCount + maxToleranceStackCount), 1.0);
     let rawComparedPercentage: Float;
     let rawComparedPercentageMax: Float;
     let comparedPercentageMax: Float;

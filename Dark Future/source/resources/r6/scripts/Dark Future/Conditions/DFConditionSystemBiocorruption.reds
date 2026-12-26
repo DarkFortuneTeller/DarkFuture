@@ -1141,18 +1141,14 @@ public class DFBiocorruptionConditionSystem extends DFConditionSystemBase {
             itemPreviewTags = itemRecordForPreview.Tags();
         }
 
-        let hasDrugEffect: Bool = false;
-        let hasFoodEffect: Bool = false;
-        let hasDrinkEffect: Bool = false;
-
         // Excelafin
-        hasDrugEffect = StatusEffectSystem.ObjectHasStatusEffectWithTag(this.player, n"DarkFutureHangoverTreatmentDrug") || ArrayContains(itemPreviewTags, n"DarkFutureConsumableHangoverTreatmentDrug");
+        let hasDrugEffect: Bool = StatusEffectSystem.ObjectHasStatusEffectWithTag(this.player, n"DarkFutureHangoverTreatmentDrug") || ArrayContains(itemPreviewTags, n"DarkFutureConsumableHangoverTreatmentDrug");
 
         // Food
-        hasFoodEffect = StatusEffectSystem.ObjectHasStatusEffectWithTag(this.player, n"DarkFutureHangoverTreatmentFood") || ArrayContains(itemPreviewTags, n"DarkFutureConsumableHangoverTreatmentFood");
+        let hasFoodEffect: Bool = StatusEffectSystem.ObjectHasStatusEffectWithTag(this.player, n"DarkFutureHangoverTreatmentFood") || ArrayContains(itemPreviewTags, n"DarkFutureConsumableHangoverTreatmentFood");
 
         // Drink
-        hasDrinkEffect = StatusEffectSystem.ObjectHasStatusEffectWithTag(this.player, n"DarkFutureHangoverTreatmentDrink") || ArrayContains(itemPreviewTags, n"DarkFutureConsumableHangoverTreatmentDrink");
+        let hasDrinkEffect: Bool = StatusEffectSystem.ObjectHasStatusEffectWithTag(this.player, n"DarkFutureHangoverTreatmentDrink") || ArrayContains(itemPreviewTags, n"DarkFutureConsumableHangoverTreatmentDrink");
 
         let suppressionCount: Int32 = 0;
         if hasDrugEffect { suppressionCount += drugSuppressionValue; }

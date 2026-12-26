@@ -337,11 +337,10 @@ public final class DFNutritionSystem extends DFNeedSystemBase {
 
     public final func GetNeedChangeWithRecoverLimit(needValue: Float, isSleeping: Bool, hasEuphoria: Bool) -> DFNeedChangeWithRecoverLimit {
         //DFProfile();
-        let amountToChange: Float = 0.0;
         let needLoss: Float = 0.0;
         let delayedNeedLoss: Float = 0.0;
 
-        amountToChange = this.GetNutritionChange();
+        let amountToChange: Float = this.GetNutritionChange();
 
         // If sleeping, reduce the change amount.
         if isSleeping {
