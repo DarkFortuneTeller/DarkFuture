@@ -13,18 +13,11 @@ import DarkFuture.Utils.{
 }
 import DarkFuture.Needs.{
     DFHydrationSystem,
-    DFEnergySystem,
-    DFNerveSystem
+    DFEnergySystem
 }
-import DarkFuture.Addictions.{
-    DFAlcoholAddictionSystem,
-    DFNicotineAddictionSystem,
-    DFNarcoticAddictionSystem
-}
-import DarkFuture.Conditions.{
-    DFBiocorruptionConditionSystem,
-    DFEuphoriaBlockedReason
-}
+//#if feature:biocorruption
+import DarkFuture.Conditions.DFBiocorruptionConditionSystem
+//#endif
 import DarkFuture.System.{
     DFSystem,
     IsSystemEnabledAndRunning
@@ -36,15 +29,40 @@ import DarkFuture.Services.{
     DFManagedEffectDefinition,
     DFManagedEffectItemDefinition,
     DFManagedEffectStackCountDef,
-    DFManagedEffectStackCountMode,
-    DFCyberwareService
+    DFManagedEffectStackCountMode
 }
+//#if feature:cyberware
+import DarkFuture.Services.DFCyberwareService
+//#endif
 
 public struct DFStatsBarData {
     public let percentage: Float;
     public let comparedPercentage: Float;
     public let overLimit: Bool;
     public let overLimitRisk: Bool;
+}
+
+//  Whether the Euphoria build-up bar should show on Alcohol and Narcotic item stat bars. False without Biocorruption.
+//
+public func DFShouldShowEuphoriaBuildUpBar(hideIfEuphoric: Bool) -> Bool {
+    //DFProfile();
+    //#if feature:biocorruption
+    let BiocorruptionCondition: ref<DFBiocorruptionConditionSystem> = DFBiocorruptionConditionSystem.Get();
+    return IsSystemEnabledAndRunning(BiocorruptionCondition) && BiocorruptionCondition.GetConditionLevel() > 0u && (!hideIfEuphoric || !BiocorruptionCondition.GetHasEuphoria());
+    //#else
+    //    return false;
+    //#endif
+}
+
+//  The extra Narcotic stacks that cyberware allows before the stack limit is exceeded. 0 without Cyberware.
+//
+public func DFGetNarcoticExcessStacksAllowedBonus() -> Int32 {
+    //DFProfile();
+    //#if feature:cyberware
+    return DFCyberwareService.Get().GetNarcoticExcessStacksAllowedBonus();
+    //#else
+    //    return 0;
+    //#endif
 }
 
 //  UIInventoryItem - Method that returns whether or not this is an item that should
@@ -140,7 +158,6 @@ public final func NEW_Update(data: wref<UIInventoryItem>, comparisonData: wref<U
 //
 public func DarkFutureMakeAlcohol(statsManager: ref<UIInventoryItemStatsManager>, itemData: ref<gameItemData>, itemType: gamedataItemType) -> ref<UIInventoryItemWeaponBars> {
     //DFProfile();
-    let BiocorruptionCondition: ref<DFBiocorruptionConditionSystem> = DFBiocorruptionConditionSystem.Get();
     let PlayerStateService: ref<DFPlayerStateService> = DFPlayerStateService.Get();
     let instance: ref<UIInventoryItemWeaponBars> = new UIInventoryItemWeaponBars();
     instance.m_type = DFEnum_UIInventoryItemWeaponBarsType(n"DarkFutureAlcohol");
@@ -152,7 +169,7 @@ public func DarkFutureMakeAlcohol(statsManager: ref<UIInventoryItemStatsManager>
 
     ArrayPush(instance.Values, UIInventoryItemWeaponBar.MakeCurve(DFEnum_WeaponBarType(n"DarkFutureAlcoholStacks"), Cast<Float>(alcoholToleranceStackCount + alcoholActiveStackCount), statsManager));
 
-    if IsSystemEnabledAndRunning(BiocorruptionCondition) && BiocorruptionCondition.GetConditionLevel() > 0u && !BiocorruptionCondition.GetHasEuphoria() {
+    if DFShouldShowEuphoriaBuildUpBar(true) {
         ArrayPush(instance.Values, UIInventoryItemWeaponBar.MakeCurve(DFEnum_WeaponBarType(n"DarkFutureEuphoriaBuildUpStacksAlcohol"), Cast<Float>(euphoriaBuildUpStackCount), statsManager));
     }
 
@@ -193,7 +210,6 @@ public func DarkFutureMakeCaffeine(statsManager: ref<UIInventoryItemStatsManager
 //
 public func DarkFutureMakeNarcotic(statsManager: ref<UIInventoryItemStatsManager>, itemData: ref<gameItemData>, itemType: gamedataItemType) -> ref<UIInventoryItemWeaponBars> {
     //DFProfile();
-    let BiocorruptionCondition: ref<DFBiocorruptionConditionSystem> = DFBiocorruptionConditionSystem.Get();
     let PlayerStateService: ref<DFPlayerStateService> = DFPlayerStateService.Get();
     let instance: ref<UIInventoryItemWeaponBars> = new UIInventoryItemWeaponBars();
     instance.m_type = DFEnum_UIInventoryItemWeaponBarsType(n"DarkFutureNarcotic");
@@ -205,7 +221,7 @@ public func DarkFutureMakeNarcotic(statsManager: ref<UIInventoryItemStatsManager
 
     ArrayPush(instance.Values, UIInventoryItemWeaponBar.MakeCurve(DFEnum_WeaponBarType(n"DarkFutureNarcoticStacks"), Cast<Float>(narcoticToleranceStackCount + narcoticActiveStackCount), statsManager));
 
-    if IsSystemEnabledAndRunning(BiocorruptionCondition) && BiocorruptionCondition.GetConditionLevel() > 0u {
+    if DFShouldShowEuphoriaBuildUpBar(false) {
         ArrayPush(instance.Values, UIInventoryItemWeaponBar.MakeCurve(DFEnum_WeaponBarType(n"DarkFutureEuphoriaBuildUpStacksNarcotic"), Cast<Float>(euphoriaBuildUpStackCount), statsManager));
     }
 
@@ -243,13 +259,11 @@ public final static func Make(statsManager: ref<UIInventoryItemStatsManager>, it
 public final static func GetDisplayedStats(barsType: UIInventoryItemWeaponBarsType) -> [WeaponBarType] {
     //DFProfile();
     let result: array<WeaponBarType>;
-    let BiocorruptionCondition: ref<DFBiocorruptionConditionSystem>;
 
     if Equals(barsType, DFEnum_UIInventoryItemWeaponBarsType(n"DarkFutureAlcohol")) {
-        BiocorruptionCondition = DFBiocorruptionConditionSystem.Get();
         ArrayPush(result, DFEnum_WeaponBarType(n"DarkFutureAlcoholStacks"));
 
-        if IsSystemEnabledAndRunning(BiocorruptionCondition) && BiocorruptionCondition.GetConditionLevel() > 0u && !BiocorruptionCondition.GetHasEuphoria() {
+        if DFShouldShowEuphoriaBuildUpBar(true) {
             ArrayPush(result, DFEnum_WeaponBarType(n"DarkFutureEuphoriaBuildUpStacksAlcohol"));
         }
         return result;
@@ -263,10 +277,9 @@ public final static func GetDisplayedStats(barsType: UIInventoryItemWeaponBarsTy
         return result;
 
     } else if Equals(barsType, DFEnum_UIInventoryItemWeaponBarsType(n"DarkFutureNarcotic")) {
-        BiocorruptionCondition = DFBiocorruptionConditionSystem.Get();
         ArrayPush(result, DFEnum_WeaponBarType(n"DarkFutureNarcoticStacks"));
 
-        if IsSystemEnabledAndRunning(BiocorruptionCondition) && BiocorruptionCondition.GetConditionLevel() > 0u && !BiocorruptionCondition.GetHasEuphoria() {
+        if DFShouldShowEuphoriaBuildUpBar(true) {
             ArrayPush(result, DFEnum_WeaponBarType(n"DarkFutureEuphoriaBuildUpStacksNarcotic"));
         }
         return result;
@@ -292,9 +305,6 @@ private final func BarTypeToName(barType: WeaponBarType) -> String {
 
     } else if Equals(barType, DFEnum_WeaponBarType(n"DarkFutureCaffeinatedStacks")) {
         return GetLocalizedTextByKey(n"DarkFutureEffectNameCaffeinated");
-
-    } else if Equals(barType, DFEnum_WeaponBarType(n"DarkFutureEuphoriaBuildUpStacksAlcohol")) || Equals(barType, DFEnum_WeaponBarType(n"DarkFutureEuphoriaBuildUpStacksNarcotic")) {
-        return GetLocalizedTextByKey(n"DarkFutureEuphoriaBuildUpStatBarDisplayName");
 
     } else if Equals(barType, DFEnum_WeaponBarType(n"DarkFutureAlcoholTolerance")) ||
               Equals(barType, DFEnum_WeaponBarType(n"DarkFutureNicotineTolerance")) ||
@@ -324,54 +334,6 @@ public final func DarkFutureSetToleranceStackStatBarValues(bar: wref<UIInventory
     let toleranceStacksAtThisStage: Int32 = Cast<Int32>(PlayerStateService.GetManagedEffectToleranceStacksAtThisAddictionStageByType(effectType));
     let toleranceRemaining: Int32 = toleranceStacksAtThisStage - Cast<Int32>(PlayerStateService.GetManagedEffectToleranceStacksByType(effectType));
     bar.Value = Cast<Float>(toleranceRemaining);
-}
-
-@addMethod(NewItemTooltipStatBarController)
-public final func DarkFutureSetEuphoriaBuildUpStackStatBarValues(bar: wref<UIInventoryItemWeaponBar>) -> Void {
-    //DFProfile();
-    let PlayerStateService: ref<DFPlayerStateService> = DFPlayerStateService.Get();
-    let BiocorruptionConditionSystem: ref<DFBiocorruptionConditionSystem> = DFBiocorruptionConditionSystem.Get();
-
-    if IsSystemEnabledAndRunning(BiocorruptionConditionSystem) {
-        let activeStacks: Uint32 = PlayerStateService.GetAllManagedEffectEuphoriaActiveStacks();
-        bar.Value = Cast<Float>(activeStacks);
-        bar.MaxValue = Cast<Float>(BiocorruptionConditionSystem.requiredBuildupForEuphoriaPerBiocorruptionLevel[Cast<Int32>(BiocorruptionConditionSystem.GetConditionLevel())]);
-    }
-}
-
-@addMethod(NewItemTooltipStatBarController)
-public final func DarkFutureSetEuphoriaBuildUpStackStatBarText(bar: wref<UIInventoryItemWeaponBar>) -> Void {
-    //DFProfile();
-    let BiocorruptionConditionSystem: ref<DFBiocorruptionConditionSystem> = DFBiocorruptionConditionSystem.Get();
-
-    if IsSystemEnabledAndRunning(BiocorruptionConditionSystem) {
-        let blockedReason: DFEuphoriaBlockedReason = BiocorruptionConditionSystem.EuphoriaBlockedReason();
-        if BiocorruptionConditionSystem.GetHasEuphoria() {
-            inkWidgetRef.Get(this.m_statValue).SetTintColor(HDRColor(1.0, 1.0, 1.0, 1.0));
-            inkTextRef.SetText(this.m_statValue, "");
-
-        } else if NotEquals(blockedReason, DFEuphoriaBlockedReason.None) {
-            if Equals(blockedReason, DFEuphoriaBlockedReason.AddictionTreatment) {
-                inkWidgetRef.Get(this.m_statValue).SetTintColor(GetDarkFutureHDRColor(DFHDRColor.ActivePanelRed));
-                inkTextRef.SetText(this.m_statValue, GetLocalizedTextByKey(n"DarkFutureEuphoriaBlockedStatBarDescAddictionTreatment"));
-
-            } else if Equals(blockedReason, DFEuphoriaBlockedReason.Cyberpsychosis) {
-                inkWidgetRef.Get(this.m_statValue).SetTintColor(GetDarkFutureHDRColor(DFHDRColor.ActivePanelRed));
-                inkTextRef.SetText(this.m_statValue, GetLocalizedTextByKey(n"DarkFutureEuphoriaBlockedStatBarDescCyberpsychosis"));
-
-            } else if Equals(blockedReason, DFEuphoriaBlockedReason.Overdose) {
-                inkWidgetRef.Get(this.m_statValue).SetTintColor(GetDarkFutureHDRColor(DFHDRColor.ActivePanelRed));
-                inkTextRef.SetText(this.m_statValue, GetLocalizedTextByKey(n"DarkFutureEuphoriaBlockedStatBarDescOverdose"));
-
-            } else if Equals(blockedReason, DFEuphoriaBlockedReason.Withdrawal) {
-                inkWidgetRef.Get(this.m_statValue).SetTintColor(GetDarkFutureHDRColor(DFHDRColor.ActivePanelRed));
-                inkTextRef.SetText(this.m_statValue, GetLocalizedTextByKey(n"DarkFutureEuphoriaBlockedStatBarDescWithdrawal"));
-            }
-        } else {
-            inkWidgetRef.Get(this.m_statValue).SetTintColor(HDRColor(1.0, 1.0, 1.0, 1.0));
-            inkTextRef.SetText(this.m_statValue, "");
-        }
-    }
 }
 
 @addField(NewItemTooltipStatBarController)
@@ -606,14 +568,6 @@ public final func Setup(itemType: gamedataItemType, bar: wref<UIInventoryItemWea
         this.DarkFutureSetUpCustomSeparatorOverlayByType(DFManagedEffectType.Narcotic);
         this.DarkFutureSetUpCustomIconOverlay(DFManagedEffectType.Narcotic);
 
-    } else if Equals(bar.Type, DFEnum_WeaponBarType(n"DarkFutureEuphoriaBuildUpStacksAlcohol")) || Equals(bar.Type, DFEnum_WeaponBarType(n"DarkFutureEuphoriaBuildUpStacksNarcotic")) {
-        this.DarkFutureSetEuphoriaBuildUpStackStatBarValues(bar);
-        wrappedMethod(itemType, bar, comparedBar);
-        this.DarkFutureSetEuphoriaBuildUpStackStatBarText(bar);
-
-        let BiocorruptionConditionSystem: ref<DFBiocorruptionConditionSystem> = DFBiocorruptionConditionSystem.Get();
-        let maxBuildUpStackCount: Uint32 = BiocorruptionConditionSystem.requiredBuildupForEuphoriaPerBiocorruptionLevel[Cast<Int32>(BiocorruptionConditionSystem.GetConditionLevel())];
-        this.DarkFutureSetUpCustomSeparatorOverlay(maxBuildUpStackCount, 0u);
     } else {
         wrappedMethod(itemType, bar, comparedBar);
     }
@@ -656,9 +610,8 @@ private final func DarkFutureGetAnimateBarActiveStackPercentages(type: DFManaged
 
     // Cyberware bonus for over limit risk calculation.
     if Equals(type, DFManagedEffectType.Narcotic) {
-        let CyberwareService: ref<DFCyberwareService> = DFCyberwareService.Get();
         let maxTotalStackCount: Int32 = maxActiveStackCount + maxToleranceStackCount;
-        let cyberwareBonus: Int32 = totalStacksAlreadyApplied < maxTotalStackCount ? CyberwareService.GetNarcoticExcessStacksAllowedBonus() : 0;
+        let cyberwareBonus: Int32 = totalStacksAlreadyApplied < maxTotalStackCount ? DFGetNarcoticExcessStacksAllowedBonus() : 0;
         let stacksOverMin: Int32 = Max(((stacksFromItem + totalStacksAlreadyApplied) - cyberwareBonus) - maxTotalStackCount, 0);
         let stacksOverMax: Int32 = Max(((maxStacksFromItem + totalStacksAlreadyApplied) - cyberwareBonus) - maxTotalStackCount, 0);
 
@@ -674,55 +627,6 @@ private final func DarkFutureGetAnimateBarActiveStackPercentages(type: DFManaged
     return r;
 }
 
-@addMethod(NewItemTooltipStatBarController)
-private final func DarkFutureGetAnimateBarEuphoriaStackPercentages(type: DFManagedEffectType) -> DFStatsBarData {
-    //DFProfile();
-    let gameInstance: GameInstance = GetGameInstance();
-    let PlayerStateService: ref<DFPlayerStateService> = DFPlayerStateService.GetInstance(gameInstance);
-    let BiocorruptionConditionSystem: ref<DFBiocorruptionConditionSystem> = DFBiocorruptionConditionSystem.GetInstance(gameInstance);
-    let percentage: Float;
-    let comparedPercentage: Float;
-
-    let managedEffect: DFManagedEffect = PlayerStateService.GetManagedEffectByType(type);
-    let stacksFromItem: Int32 = this.DarkFutureLastItemManagedEffectApplicableStackCountMax;
-    let maxActiveStackCount: Int32 = Cast<Int32>(PlayerStateService.GetManagedEffectActiveStacksAtThisAddictionStageByType(type));
-    let maxToleranceStackCount: Int32 = Cast<Int32>(PlayerStateService.GetManagedEffectToleranceStacksAtThisAddictionStageByType(type));
-    let euphoriaBuildUpStackCount: Int32 = Cast<Int32>(PlayerStateService.GetAllManagedEffectEuphoriaActiveStacks());
-    let activeStacksAlreadyApplied: Int32 = ArraySize(managedEffect.activeEffectEnergyChanges);
-
-    let maxBuildUpStackCount: Uint32 = BiocorruptionConditionSystem.requiredBuildupForEuphoriaPerBiocorruptionLevel[Cast<Int32>(BiocorruptionConditionSystem.GetConditionLevel())];
-
-    if BiocorruptionConditionSystem.GetHasEuphoria() {
-        percentage = 1.0;
-    } else {
-        percentage = MinF(Cast<Float>(euphoriaBuildUpStackCount) / Cast<Float>(maxBuildUpStackCount), 1.0);
-    }
-
-    if stacksFromItem == 0 {
-        comparedPercentage = 0.0;
-
-    } else {
-        if percentage < 1.0 {
-            let clampedByMaxActive: Int32;
-            if managedEffect.toleranceEffectCount < maxToleranceStackCount {
-                let afterTolerance: Int32 = (managedEffect.toleranceEffectCount + stacksFromItem) - maxToleranceStackCount;
-                if afterTolerance > 0 {
-                    clampedByMaxActive = Min(afterTolerance, maxActiveStackCount - activeStacksAlreadyApplied);
-                    comparedPercentage = MinF(Cast<Float>(clampedByMaxActive) / Cast<Float>(maxBuildUpStackCount), 1.0 - percentage);
-                }
-            } else {
-                clampedByMaxActive = Min(stacksFromItem, maxActiveStackCount - activeStacksAlreadyApplied);
-                comparedPercentage = MinF(Cast<Float>(clampedByMaxActive) / Cast<Float>(maxBuildUpStackCount), 1.0 - percentage);
-            }
-        }
-    }
-
-    let r: DFStatsBarData;
-    r.percentage = percentage;
-    r.comparedPercentage = comparedPercentage;
-    return r;
-}
-
 //  NewItemTooltipStatBarController - (Called on every hover event) Additional logic to correctly populate the bar percentage.
 //
 @wrapMethod(NewItemTooltipStatBarController)
@@ -730,7 +634,6 @@ private final func AnimateBars(barType: WeaponBarType, percentage: Float, compar
     //DFProfile();
     let statsBarData: DFStatsBarData;
     let useStatsBarData: Bool = false;
-    let isEuphoria: Bool = false;
     let ignoreOverLimitWarning: Bool = false;
 
     if Equals(barType, DFEnum_WeaponBarType(n"DarkFutureAlcoholStacks")) {
@@ -751,23 +654,14 @@ private final func AnimateBars(barType: WeaponBarType, percentage: Float, compar
         statsBarData = this.DarkFutureGetAnimateBarActiveStackPercentages(DFManagedEffectType.Narcotic);
         useStatsBarData = true;
 
-    } else if Equals(barType, DFEnum_WeaponBarType(n"DarkFutureEuphoriaBuildUpStacksAlcohol")) {
-        statsBarData = this.DarkFutureGetAnimateBarEuphoriaStackPercentages(DFManagedEffectType.Alcohol);
-        useStatsBarData = true;
-        isEuphoria = true;
-
-    } else if Equals(barType, DFEnum_WeaponBarType(n"DarkFutureEuphoriaBuildUpStacksNarcotic")) {
-        statsBarData = this.DarkFutureGetAnimateBarEuphoriaStackPercentages(DFManagedEffectType.Narcotic);
-        useStatsBarData = true;
-        isEuphoria = true;
     }
 
     if useStatsBarData {
-        if statsBarData.overLimit && !isEuphoria && !ignoreOverLimitWarning {
+        if statsBarData.overLimit && !ignoreOverLimitWarning {
             inkWidgetRef.Get(this.m_statValue).SetTintColor(GetDarkFutureHDRColor(DFHDRColor.ActivePanelRed));
             inkTextRef.SetText(this.m_statValue, GetLocalizedTextByKey(n"DarkFutureBarLabelStackLimitExceeded"));
 
-        } else if statsBarData.overLimitRisk && !isEuphoria && !ignoreOverLimitWarning {
+        } else if statsBarData.overLimitRisk && !ignoreOverLimitWarning {
             inkWidgetRef.Get(this.m_statValue).SetTintColor(HDRColor(1.28, 0.32, 0.0, 1.0));
             inkTextRef.SetText(this.m_statValue, GetLocalizedTextByKey(n"DarkFutureBarLabelStackLimitRisk"));
 

@@ -128,6 +128,17 @@ public enum DFItemBenefitRestrictedNotificationType {
     MaxStacks = 1
 }
 
+//  Whether the player has Nausea from low Nerve, which prevents eating. False without Nerve.
+//
+public func DFGetHasNausea() -> Bool {
+    //DFProfile();
+    //#if feature:nerve
+    return DFNerveSystem.Get().GetHasNausea();
+    //#else
+    //    return false;
+    //#endif
+}
+
 public class NeedUpdateDelayCallback extends DFDelayCallback {
     public let NeedSystemBase: ref<DFNeedSystemBase>;
 

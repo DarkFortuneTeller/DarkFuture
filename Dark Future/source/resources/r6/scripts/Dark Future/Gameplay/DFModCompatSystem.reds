@@ -16,9 +16,9 @@ import DarkFuture.Main.{
     DFTimeSkipData
 }
 import DarkFuture.Needs.{
-    DFNerveSystem,
     DFHydrationSystem,
-    DFNutritionSystem
+    DFNutritionSystem,
+    DFGetHasNausea
 }
 import DarkFuture.Services.{
     DFPlayerStateService,
@@ -44,7 +44,6 @@ public final class DFModCompatSystem extends DFSystem {
     private let QuestsSystem: ref<QuestsSystem>;
     private let TransactionSystem: ref<TransactionSystem>;
     private let MainSystem: ref<DFMainSystem>;
-    private let NerveSystem: ref<DFNerveSystem>;
     private let HydrationSystem: ref<DFHydrationSystem>;
     private let NutritionSystem: ref<DFNutritionSystem>;
     private let InteractionSystem: ref<DFInteractionSystem>;
@@ -118,7 +117,6 @@ public final class DFModCompatSystem extends DFSystem {
         this.QuestsSystem = GameInstance.GetQuestsSystem(gameInstance);
         this.TransactionSystem = GameInstance.GetTransactionSystem(gameInstance);
         this.MainSystem = DFMainSystem.GetInstance(gameInstance);
-        this.NerveSystem = DFNerveSystem.GetInstance(gameInstance);
         this.HydrationSystem = DFHydrationSystem.GetInstance(gameInstance);
         this.NutritionSystem = DFNutritionSystem.GetInstance(gameInstance);
         this.InteractionSystem = DFInteractionSystem.GetInstance(gameInstance);
@@ -199,7 +197,7 @@ public final class DFModCompatSystem extends DFSystem {
 
         DFLog(this, "OnIAEatFactChanged: value = " + ToString(value));
         if Equals(this.IAEatFactLastValue, -1) && value >= 0 { // -1 == Ready, >= 0 == Food Consumed
-            if this.NerveSystem.GetHasNausea() {
+            if DFGetHasNausea() {
                 this.InteractionSystem.QueueVomitFromInteractionChoice();
             } else {
                 let foodTDBID: TweakDBID = GetFoodRecordFromIdleAnywhereFactValue(value);
@@ -324,7 +322,7 @@ public final class DFModCompatSystem extends DFSystem {
             if NotEquals(consumableTDBID, t"") {
                 let consumableRecord: wref<Item_Record>;
                 if isFood {
-                    if this.NerveSystem.GetHasNausea() {
+                    if DFGetHasNausea() {
                         this.InteractionSystem.QueueVomitFromInteractionChoice();
                     } else {
                         consumableRecord = TweakDBInterface.GetItemRecord(consumableTDBID);

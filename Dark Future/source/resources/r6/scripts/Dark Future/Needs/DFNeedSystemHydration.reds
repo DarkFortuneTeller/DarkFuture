@@ -328,7 +328,7 @@ public final class DFHydrationSystem extends DFNeedSystemBase {
 
     public final func GetNeedChangeWithRecoverLimit(needValue: Float, isSleeping: Bool, hasEuphoria: Bool) -> DFNeedChangeWithRecoverLimit {
         //DFProfile();
-        let amountToChange: Float = 0.0;
+        let amountToChange: Float;
         let needLoss: Float = 0.0;
         let delayedNeedLoss: Float = 0.0;
 

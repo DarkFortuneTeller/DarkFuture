@@ -56,6 +56,7 @@ import DarkFuture.Services.{
     DFFactNameValue
 }
 import DarkFuture.Settings.DFSettings
+import DarkFuture.Gameplay.DFVehicleSleepFinishedEvent
 import DarkFuture.UI.{
     DFConditionDisplayData,
     DFConditionType,
@@ -319,11 +320,19 @@ class DFHumanityLossConditionSystemEventListener extends DFConditionSystemEventL
         super.OnLoad();
 
         GameInstance.GetCallbackSystem().RegisterCallback(NameOf<DFNeedValueChangedEvent>(), this, n"OnNeedValueChangedEvent", true);
+        GameInstance.GetCallbackSystem().RegisterCallback(NameOf<DFVehicleSleepFinishedEvent>(), this, n"OnVehicleSleepFinishedEvent", true);
     }
 
     private cb func OnNeedValueChangedEvent(event: ref<DFNeedValueChangedEvent>) {
         //DFProfile();
         this.GetSystemInstance().OnNeedValueChanged(event.GetData());
+    }
+
+    private cb func OnVehicleSleepFinishedEvent(event: ref<DFVehicleSleepFinishedEvent>) {
+        //DFProfile();
+        if !event.encounterSpawned {
+            this.GetSystemInstance().CheckShouldShowNomadLifePathHumanityLossRestoreChoice();
+        }
     }
 }
 

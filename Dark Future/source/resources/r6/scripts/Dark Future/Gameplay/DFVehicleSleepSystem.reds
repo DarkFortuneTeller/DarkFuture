@@ -24,9 +24,16 @@ import DarkFuture.Settings.{
     DFSettings,
     SettingChangedEvent
 }
-import DarkFuture.Conditions.{
-    DFHumanityLossConditionSystem,
-    DFHumanityLossRestorationActivityType
+
+public class DFVehicleSleepFinishedEvent extends CallbackSystemEvent {
+    public let encounterSpawned: Bool;
+
+    public static func Create(encounterSpawned: Bool) -> ref<DFVehicleSleepFinishedEvent> {
+        //DFProfile();
+        let self: ref<DFVehicleSleepFinishedEvent> = new DFVehicleSleepFinishedEvent();
+        self.encounterSpawned = encounterSpawned;
+        return self;
+    }
 }
 
 public enum DFCanPlayerSleepInVehicleResult {
@@ -361,9 +368,7 @@ public final class DFVehicleSleepSystem extends DFSystem {
         //DFProfile();
         if this.GameStateService.GetSleepingInVehicle() {
             let encounterSpawned: Bool = this.RandomEncounterSystem.TryToSpawnRandomEncounterAroundPlayer();
-            if !encounterSpawned {
-                DFHumanityLossConditionSystem.Get().CheckShouldShowNomadLifePathHumanityLossRestoreChoice();
-            }
+            GameInstance.GetCallbackSystem().DispatchEvent(DFVehicleSleepFinishedEvent.Create(encounterSpawned));
         }
     }
 
