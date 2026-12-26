@@ -1706,9 +1706,11 @@ public final class DFPlayerStateService extends DFSystem {
         for managedEffect in this.managedEffectsState {
             if Equals(type, managedEffect.type) {
                 return managedEffect;
-                break;
             }
         }
+
+        let emptyEffect: DFManagedEffect;
+        return emptyEffect;
     }
 
     public final func GetManagedEffectDefinitionByType(type: DFManagedEffectType) -> DFManagedEffectDefinition {
@@ -1716,9 +1718,11 @@ public final class DFPlayerStateService extends DFSystem {
         for def in this.managedEffectDefinitions {
             if Equals(type, def.type) {
                 return def;
-                break;
             }
         }
+
+        let emptyDefinition: DFManagedEffectDefinition;
+        return emptyDefinition;
     }
 
     public final func HandleAddictionProxyEffectApplied(type: DFAddictionProxyEffectType, id: TweakDBID, stackCount: Uint32) {
@@ -1755,7 +1759,6 @@ public final class DFPlayerStateService extends DFSystem {
             let def: DFManagedEffectDefinition = this.GetManagedEffectDefinitionByType(this.managedEffectsState[i].type);
             if ArrayContains(itemTags, def.itemRecordTag) {
                 return i;
-                break;
             }
             i += 1;
         }
@@ -1771,7 +1774,6 @@ public final class DFPlayerStateService extends DFSystem {
         while i < ArraySize(this.managedEffectItemDefinitions) {
             if ArrayContains(itemTags, this.managedEffectItemDefinitions[i].itemRecordTag) {
                 return this.managedEffectItemDefinitions[i];
-                break;
             }
             i += 1;
         }
@@ -2394,9 +2396,10 @@ public final class DFPlayerStateService extends DFSystem {
         for managedEffect in this.managedEffectsState {
             if Equals(type, managedEffect.type) {
                 return Cast<Uint32>(ArraySize(managedEffect.activeEffectEnergyChanges)) + Cast<Uint32>(managedEffect.toleranceEffectCount);
-                break;
             }
         }
+
+        return 0u;
     }
 
     public final func GetManagedEffectActiveStacksByType(type: DFManagedEffectType) -> Uint32 {
@@ -2404,9 +2407,10 @@ public final class DFPlayerStateService extends DFSystem {
         for managedEffect in this.managedEffectsState {
             if Equals(type, managedEffect.type) {
                 return Cast<Uint32>(ArraySize(managedEffect.activeEffectEnergyChanges));
-                break;
             }
         }
+
+        return 0u;
     }
 
     public final func GetAllManagedEffectEuphoriaActiveStacks() -> Uint32 {
@@ -2428,9 +2432,10 @@ public final class DFPlayerStateService extends DFSystem {
         for managedEffect in this.managedEffectsState {
             if Equals(type, managedEffect.type) {
                 return Cast<Uint32>(managedEffect.toleranceEffectCount);
-                break;
             }
         }
+
+        return 0u;
     }
 
     public final func GetManagedEffectItemDefinitionByTag(itemRecordTag: CName) -> DFManagedEffectItemDefinition {
@@ -2438,9 +2443,11 @@ public final class DFPlayerStateService extends DFSystem {
         for def in this.managedEffectItemDefinitions {
             if Equals(def.itemRecordTag, itemRecordTag) {
                 return def;
-                break;
             }
         }
+
+        let emptyDefinition: DFManagedEffectItemDefinition;
+        return emptyDefinition;
     }
 
     public final func GetManagedEffectMaxStacksByType(type: DFManagedEffectType) -> Uint32 {
@@ -2456,9 +2463,10 @@ public final class DFPlayerStateService extends DFSystem {
                 } else {
                     return Cast<Uint32>(managedEffectDef.maxStacksPerAddictionStage[addictionSystem.GetAddictionStage()]);
                 }
-                break;
             }
         }
+
+        return 0u;
     }
 
     public final func GetManagedEffectToleranceStacksAtThisAddictionStageByType(type: DFManagedEffectType) -> Uint32 {
@@ -2467,9 +2475,10 @@ public final class DFPlayerStateService extends DFSystem {
             if Equals(type, managedEffect.type) {
                 let managedEffectDef: DFManagedEffectDefinition = this.GetManagedEffectDefinitionByType(managedEffect.type);
                 return Cast<Uint32>(managedEffectDef.toleranceStacksPerAddictionStage[this.GetAddictionSystemFromManagedEffectType(type).GetAddictionStage()]);
-                break;
             }
         }
+
+        return 0u;
     }
 
     public final func GetManagedEffectActiveStacksAtThisAddictionStageByType(type: DFManagedEffectType) -> Uint32 {
@@ -2485,10 +2494,10 @@ public final class DFPlayerStateService extends DFSystem {
                 } else {
                     return Cast<Uint32>(managedEffectDef.maxStacks);
                 }
-
-                break;
             }
         }
+
+        return 0u;
     }
 
     public final func OnManagedEffectReconciliationDebounceCallback() -> Void {

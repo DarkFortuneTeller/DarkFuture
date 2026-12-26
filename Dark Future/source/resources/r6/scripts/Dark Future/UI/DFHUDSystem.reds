@@ -898,21 +898,16 @@ public final class DFHUDSystem extends DFSystem {
     private final func GetHUDBarFromType(bar: DFHUDBarType) -> ref<DFNeedsHUDBar> {
         //DFProfile();
         switch bar {
-            case DFHUDBarType.None:
-                return null;
-                break;
             case DFHUDBarType.Hydration:
                 return this.hydrationBar;
-                break;
             case DFHUDBarType.Nutrition:
                 return this.nutritionBar;
-                break;
             case DFHUDBarType.Energy:
                 return this.energyBar;
-                break;
             case DFHUDBarType.Nerve:
                 return this.nerveBar;
-                break;
+            default:
+                return null;
         }
     }
 

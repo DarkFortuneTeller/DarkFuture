@@ -178,6 +178,11 @@ public final class DFRandomEncounterSystem extends DFSystem {
             }
 
             let possiblePuppetsToSpawn: array<TweakDBID> = this.GetCharacterListFromFactionName(this.selectedRandomEncounter.gangName);
+            if ArraySize(possiblePuppetsToSpawn) == 0 {
+                this.ClearRandomEncounter();
+                return false;
+            }
+
             let numToSpawn: Int32 = RandRangeInclusive(this.minGangNPCsToSpawn, this.maxGangNPCsToSpawn);
 
             let puppetsToSpawn: array<TweakDBID> = [];
@@ -306,31 +311,24 @@ public final class DFRandomEncounterSystem extends DFSystem {
         switch factionName {
             case n"Animals":
                 return this.GetFactionCharacterList_Animals();
-                break;
             case n"Barghest":
                 return this.GetFactionCharacterList_Barghest();
-                break;
             case n"Maelstrom":
                 return this.GetFactionCharacterList_Maelstrom();
-                break;
             case n"Scavengers":
                 return this.GetFactionCharacterList_Scavengers();
-                break;
             case n"SixthStreet":
                 return this.GetFactionCharacterList_SixthStreet();
-                break;
             case n"TygerClaws":
                 return this.GetFactionCharacterList_TygerClaws();
-                break;
             case n"Valentinos":
                 return this.GetFactionCharacterList_Valentinos();
-                break;
             case n"Wraiths":
                 return this.GetFactionCharacterList_Wraiths();
-                break;
         }
 
         DFLog(this, "Did not find character list from factionName!");
+        return [];
     }
 
     private final func GetFactionCharacterList_Animals() -> array<TweakDBID> {
@@ -556,28 +554,22 @@ public final class DFRandomEncounterSystem extends DFSystem {
         switch spawnSlot {
             case DFNPCSpawnSlot.Front:
                 return this.spawnAngleOffset_Front;
-                break;
             case DFNPCSpawnSlot.FrontLeft:
                 return this.spawnAngleOffset_FrontLeft;
-                break;
             case DFNPCSpawnSlot.Left:
                 return this.spawnAngleOffset_Left;
-                break;
             case DFNPCSpawnSlot.RearLeft:
                 return this.spawnAngleOffset_RearLeft;
-                break;
             case DFNPCSpawnSlot.Rear:
                 return this.spawnAngleOffset_Rear;
-                break;
             case DFNPCSpawnSlot.RearRight:
                 return this.spawnAngleOffset_RearRight;
-                break;
             case DFNPCSpawnSlot.Right:
                 return this.spawnAngleOffset_Right;
-                break;
             case DFNPCSpawnSlot.FrontRight:
                 return this.spawnAngleOffset_FrontRight;
-                break;
+            default:
+                return 0.0;
         }
     }
 
