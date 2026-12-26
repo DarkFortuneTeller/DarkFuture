@@ -181,6 +181,8 @@ public final class DFCyberwareService extends DFSystem {
                         case gamedataQuality.LegendaryPlusPlus:
                             this.cyberwareNicotineEffectDurationOverride = 30.0;   // 90% bonus
                             break;
+                        default:
+                            break;
                     }
 
                 } else if Equals(cyberwareType, n"EndorphinRegulator") {
@@ -204,6 +206,8 @@ public final class DFCyberwareService extends DFSystem {
                         case gamedataQuality.LegendaryPlusPlus:
                             this.cyberwareAlcoholEnergyLossBonus = 6.0; // 60% bonus
                             this.cyberwareNarcoticExcessStacksAllowedBonus = 3;
+                            break;
+                        default:
                             break;
                     }
 
