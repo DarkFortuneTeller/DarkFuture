@@ -126,7 +126,7 @@ protected final const func ShowGenericExplorationInputHints(stateContext: ref<St
 // InputContextTransitionEvents - Hide the input hint when showing the generic exploration hints.
 //
 @wrapMethod(InputContextTransitionEvents)
-protected final const func RemoveGenericExplorationInputHints(stateContext: ref<StateContext>, scriptInterface: ref<StateGameScriptInterface>) -> Void {
+protected final func RemoveGenericExplorationInputHints(stateContext: ref<StateContext>, scriptInterface: ref<StateGameScriptInterface>) -> Void {
     //DFProfile();
     wrappedMethod(stateContext, scriptInterface);
 
