@@ -10,6 +10,7 @@ module DarkFuture.Main
 
 import DarkFuture.Logging.*
 import DarkFuture.Settings.*
+import DarkFuture.System.DFSystem
 import DarkFuture.Services.{
     DFGameStateService,
     DFCyberwareService,
@@ -374,6 +375,59 @@ public final class DFMainSystem extends ScriptableSystem {
         }
     }
 
+    // Initialize and resume in dependency order, then suspend in reverse order.
+    private final func GetManagedSystems(gameInstance: GameInstance) -> array<ref<DFSystem>> {
+        //DFProfile();
+        let systems: array<ref<DFSystem>>;
+
+        // Services
+        ArrayPush(systems, DFGameStateService.GetInstance(gameInstance));
+        ArrayPush(systems, DFNotificationService.GetInstance(gameInstance));
+        ArrayPush(systems, DFPlayerStateService.GetInstance(gameInstance));
+        ArrayPush(systems, DFAnimationService.GetInstance(gameInstance));
+
+        // Gameplay Systems
+        ArrayPush(systems, DFVehicleSleepSystem.GetInstance(gameInstance));
+        ArrayPush(systems, DFVehicleSummonSystem.GetInstance(gameInstance));
+        ArrayPush(systems, DFInteractionSystem.GetInstance(gameInstance));
+        ArrayPush(systems, DFStashCraftingSystem.GetInstance(gameInstance));
+        ArrayPush(systems, DFRandomEncounterSystem.GetInstance(gameInstance));
+        ArrayPush(systems, DFRelaxActionSystem.GetInstance(gameInstance));
+
+        // Basic Needs
+        ArrayPush(systems, DFHydrationSystem.GetInstance(gameInstance));
+        ArrayPush(systems, DFNutritionSystem.GetInstance(gameInstance));
+        ArrayPush(systems, DFEnergySystem.GetInstance(gameInstance));
+
+        // Impaired Driving (Depends on Energy System start-up)
+        ArrayPush(systems, DFImpairedDrivingSystem.GetInstance(gameInstance));
+
+        // Addictions
+        ArrayPush(systems, DFAlcoholAddictionSystem.GetInstance(gameInstance));
+        ArrayPush(systems, DFNicotineAddictionSystem.GetInstance(gameInstance));
+        ArrayPush(systems, DFNarcoticAddictionSystem.GetInstance(gameInstance));
+
+        // Cyberware Service
+        ArrayPush(systems, DFCyberwareService.GetInstance(gameInstance));
+
+        // Conditions
+        ArrayPush(systems, DFInjuryConditionSystem.GetInstance(gameInstance));
+        ArrayPush(systems, DFHumanityLossConditionSystem.GetInstance(gameInstance));
+        ArrayPush(systems, DFBiocorruptionConditionSystem.GetInstance(gameInstance));
+
+        // Nerve
+        ArrayPush(systems, DFNerveSystem.GetInstance(gameInstance));
+
+        // UI
+        ArrayPush(systems, DFHUDSystem.GetInstance(gameInstance));
+        ArrayPush(systems, DFRevisedBackpackUISystem.GetInstance(gameInstance));
+
+        // Compatibility
+        ArrayPush(systems, DFModCompatSystem.GetInstance(gameInstance));
+
+        return systems;
+    }
+
     private final func StartAll() -> Void {
         //DFProfile();
         let gameInstance: GameInstance = GetGameInstance();
@@ -392,50 +446,9 @@ public final class DFMainSystem extends ScriptableSystem {
         // Perform pre-start tasks.
         this.DoPreStartUpTasks();
 
-        // Services
-        DFGameStateService.GetInstance(gameInstance).Init(this.player);
-        DFNotificationService.GetInstance(gameInstance).Init(this.player);
-        DFPlayerStateService.GetInstance(gameInstance).Init(this.player);
-        DFAnimationService.GetInstance(gameInstance).Init(this.player);
-
-        // Gameplay Systems
-        DFVehicleSleepSystem.GetInstance(gameInstance).Init(this.player);
-        DFVehicleSummonSystem.GetInstance(gameInstance).Init(this.player);
-        DFInteractionSystem.GetInstance(gameInstance).Init(this.player);
-        DFStashCraftingSystem.GetInstance(gameInstance).Init(this.player);
-        DFRandomEncounterSystem.GetInstance(gameInstance).Init(this.player);
-        DFRelaxActionSystem.GetInstance(gameInstance).Init(this.player);
-
-        // Basic Needs
-        DFHydrationSystem.GetInstance(gameInstance).Init(this.player);
-        DFNutritionSystem.GetInstance(gameInstance).Init(this.player);
-        DFEnergySystem.GetInstance(gameInstance).Init(this.player);
-
-        // Impaired Driving (Depends on Energy System start-up)
-        DFImpairedDrivingSystem.GetInstance(gameInstance).Init(this.player);
-
-        // Addictions
-        DFAlcoholAddictionSystem.GetInstance(gameInstance).Init(this.player);
-        DFNicotineAddictionSystem.GetInstance(gameInstance).Init(this.player);
-        DFNarcoticAddictionSystem.GetInstance(gameInstance).Init(this.player);
-
-        // Cyberware Service
-        DFCyberwareService.GetInstance(gameInstance).Init(this.player);
-
-        // Conditions
-        DFInjuryConditionSystem.GetInstance(gameInstance).Init(this.player);
-        DFHumanityLossConditionSystem.GetInstance(gameInstance).Init(this.player);
-        DFBiocorruptionConditionSystem.GetInstance(gameInstance).Init(this.player);
-
-        // Nerve
-        DFNerveSystem.GetInstance(gameInstance).Init(this.player);
-
-        // UI
-        DFHUDSystem.GetInstance(gameInstance).Init(this.player);
-        DFRevisedBackpackUISystem.GetInstance(gameInstance).Init(this.player);
-
-        // Compatibility
-        DFModCompatSystem.GetInstance(gameInstance).Init(this.player);
+        for system in this.GetManagedSystems(gameInstance) {
+            system.Init(this.player);
+        }
 
         // Reconcile settings changes
         DFSettings.GetInstance(gameInstance).ReconcileSettings();
@@ -478,50 +491,9 @@ public final class DFMainSystem extends ScriptableSystem {
         // Lifecycle Hook - Start
         this.DispatchLifecycleResumeEvent();
 
-        // Services
-        DFGameStateService.GetInstance(gameInstance).Resume();
-        DFNotificationService.GetInstance(gameInstance).Resume();
-        DFPlayerStateService.GetInstance(gameInstance).Resume();
-        DFAnimationService.GetInstance(gameInstance).Resume();
-
-        // Gameplay Systems
-        DFVehicleSleepSystem.GetInstance(gameInstance).Resume();
-        DFVehicleSummonSystem.GetInstance(gameInstance).Resume();
-        DFInteractionSystem.GetInstance(gameInstance).Resume();
-        DFStashCraftingSystem.GetInstance(gameInstance).Resume();
-        DFRandomEncounterSystem.GetInstance(gameInstance).Resume();
-        DFRelaxActionSystem.GetInstance(gameInstance).Resume();
-
-        // Basic Needs
-        DFHydrationSystem.GetInstance(gameInstance).Resume();
-        DFNutritionSystem.GetInstance(gameInstance).Resume();
-        DFEnergySystem.GetInstance(gameInstance).Resume();
-
-        // Impaired Driving (Depends on Energy System start-up)
-        DFImpairedDrivingSystem.GetInstance(gameInstance).Resume();
-
-        // Addictions
-        DFAlcoholAddictionSystem.GetInstance(gameInstance).Resume();
-        DFNicotineAddictionSystem.GetInstance(gameInstance).Resume();
-        DFNarcoticAddictionSystem.GetInstance(gameInstance).Resume();
-
-        // Cyberware Service
-        DFCyberwareService.GetInstance(gameInstance).Resume();
-
-        // Conditions
-        DFInjuryConditionSystem.GetInstance(gameInstance).Resume();
-        DFHumanityLossConditionSystem.GetInstance(gameInstance).Resume();
-        DFBiocorruptionConditionSystem.GetInstance(gameInstance).Resume();
-
-        // Nerve
-        DFNerveSystem.GetInstance(gameInstance).Resume();
-
-        // UI
-        DFHUDSystem.GetInstance(gameInstance).Resume();
-        DFRevisedBackpackUISystem.GetInstance(gameInstance).Resume();
-
-        // Compatibility
-        DFModCompatSystem.GetInstance(gameInstance).Resume();
+        for system in this.GetManagedSystems(gameInstance) {
+            system.Resume();
+        }
 
         // Lifecycle Hook - Done
         this.DispatchLifecycleResumeDoneEvent();
@@ -541,50 +513,12 @@ public final class DFMainSystem extends ScriptableSystem {
         // Lifecycle Hook - Start
         this.DispatchLifecycleSuspendEvent();
 
-        // Compatibility
-        DFModCompatSystem.GetInstance(gameInstance).Suspend();
-
-        // UI
-        DFRevisedBackpackUISystem.GetInstance(gameInstance).Suspend();
-        DFHUDSystem.GetInstance(gameInstance).Suspend();
-
-        // Nerve
-        DFNerveSystem.GetInstance(gameInstance).Suspend();
-
-        // Conditions
-        DFBiocorruptionConditionSystem.GetInstance(gameInstance).Suspend();
-        DFHumanityLossConditionSystem.GetInstance(gameInstance).Suspend();
-        DFInjuryConditionSystem.GetInstance(gameInstance).Suspend();
-
-        // Cyberware Service
-        DFCyberwareService.GetInstance(gameInstance).Suspend();
-
-        // Addictions
-        DFNarcoticAddictionSystem.GetInstance(gameInstance).Suspend();
-        DFNicotineAddictionSystem.GetInstance(gameInstance).Suspend();
-        DFAlcoholAddictionSystem.GetInstance(gameInstance).Suspend();
-
-        // Impaired Driving
-        DFImpairedDrivingSystem.GetInstance(gameInstance).Suspend();
-
-        // Basic Needs
-        DFEnergySystem.GetInstance(gameInstance).Suspend();
-        DFNutritionSystem.GetInstance(gameInstance).Suspend();
-        DFHydrationSystem.GetInstance(gameInstance).Suspend();
-
-        // Gameplay Systemss
-        DFRelaxActionSystem.GetInstance(gameInstance).Suspend();
-        DFRandomEncounterSystem.GetInstance(gameInstance).Suspend();
-        DFStashCraftingSystem.GetInstance(gameInstance).Suspend();
-        DFInteractionSystem.GetInstance(gameInstance).Suspend();
-        DFVehicleSummonSystem.GetInstance(gameInstance).Suspend();
-        DFVehicleSleepSystem.GetInstance(gameInstance).Suspend();
-
-        // Services
-        DFAnimationService.GetInstance(gameInstance).Suspend();
-        DFPlayerStateService.GetInstance(gameInstance).Suspend();
-        DFNotificationService.GetInstance(gameInstance).Suspend();
-        DFGameStateService.GetInstance(gameInstance).Suspend();
+        let systems: array<ref<DFSystem>> = this.GetManagedSystems(gameInstance);
+        let i: Int32 = ArraySize(systems) - 1;
+        while i >= 0 {
+            systems[i].Suspend();
+            i -= 1;
+        }
 
         // Lifecycle Hook - Done
         this.DispatchLifecycleSuspendDoneEvent();
