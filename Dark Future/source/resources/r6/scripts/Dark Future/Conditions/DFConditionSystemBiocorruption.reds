@@ -988,14 +988,14 @@ public class DFBiocorruptionConditionSystem extends DFConditionSystemBase {
 
     private final func GetEuphoriaEffectID() -> TweakDBID {
         //DFProfile();
-        if this.Settings.humanityLossConditionEnabled && this.Settings.humanityLossCyberpsychosisEnabled {
-            return t"DarkFutureStatusEffect.Euphoria";
+        if !this.Settings.humanityLossConditionEnabled {
+            return t"DarkFutureStatusEffect.Euphoria_NoHumanityLoss";
 
-        } else if this.Settings.humanityLossConditionEnabled && !this.Settings.humanityLossCyberpsychosisEnabled {
+        } else if !this.Settings.humanityLossCyberpsychosisEnabled {
             return t"DarkFutureStatusEffect.Euphoria_NoCyberpsychosis";
 
-        } else if !this.Settings.humanityLossConditionEnabled && !this.Settings.humanityLossCyberpsychosisEnabled {
-            return t"DarkFutureStatusEffect.Euphoria_NoHumanityLoss";
+        } else {
+            return t"DarkFutureStatusEffect.Euphoria";
         }
     }
 

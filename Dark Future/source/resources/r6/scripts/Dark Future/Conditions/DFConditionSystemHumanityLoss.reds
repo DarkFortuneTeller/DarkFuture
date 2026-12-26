@@ -1587,6 +1587,8 @@ public class DFHumanityLossConditionSystem extends DFConditionSystemBase {
         } else if Equals(activity, DFHumanityLossRestorationActivityType.TarotReading) {
             return today > this.lastDayRestored_TarotReading;
         }
+
+        return false;
     }
 
     public final func TryToDisplayHumanityLossRestorationChoice(type: DFHumanityLossRestorationActivityType) -> Void {
