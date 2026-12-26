@@ -1013,7 +1013,7 @@ protected cb func OnInitialize() -> Bool {
 // InitializationSoundController - Play the default initialization sound.
 //
 @addMethod(InitializationSoundController)
-public final func DFOnInitialize() -> Bool {
+public final func DFOnInitialize() -> Void {
     //DFProfile();
     if NotEquals(this.m_soundControlName, n"None") && NotEquals(this.m_initializeSoundName, n"None") {
         this.PlaySound(this.m_soundControlName, this.m_initializeSoundName);

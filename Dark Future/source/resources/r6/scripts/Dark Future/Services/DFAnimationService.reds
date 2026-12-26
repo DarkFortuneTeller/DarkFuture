@@ -2859,6 +2859,8 @@ public final class DFAnimationService extends DFSystem {
                 return false;
             }
         }
+
+        return false;
     }
 
     private final func IsAnimOnCooldownAndUpdateCooldownStack(newEntry: DFConsumableAnimCooldownEntry) -> Bool {

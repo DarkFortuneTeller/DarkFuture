@@ -2893,20 +2893,15 @@ public final const func ShouldShowMappinInWorld() -> Bool {
     let settings: ref<DFSettings> = DFSettings.Get();
 
     if settings.mainSystemEnabled && settings.hideFastTravelMarkers {
-        if Equals(settings.fastTravelSettingV2, DFFastTravelSetting.Enabled) {
-            return wrappedMethod();
-        } else if Equals(settings.fastTravelSettingV2, DFFastTravelSetting.DisabledAllowMetro) {
-            if this.IsSubway() {
-                return wrappedMethod();
-            } else {
-                return false;
-            }
-        } else if Equals(settings.fastTravelSettingV2, DFFastTravelSetting.Disabled) {
+        if Equals(settings.fastTravelSettingV2, DFFastTravelSetting.Disabled) {
             return false;
         }
-    } else {
-        return wrappedMethod();
+        if Equals(settings.fastTravelSettingV2, DFFastTravelSetting.DisabledAllowMetro) && !this.IsSubway() {
+            return false;
+        }
     }
+
+    return wrappedMethod();
 }
 
 //  WorldMapTooltipController - Display the word "Location" instead of "Fast Travel" on Fast Travel marker tooltips.

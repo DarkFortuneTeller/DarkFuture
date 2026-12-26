@@ -247,10 +247,9 @@ public final static func Make(statsManager: ref<UIInventoryItemStatsManager>, it
         } else if itemData.HasTag(n"DarkFutureItemTooltipShowBarsNarcotics") {
             return DarkFutureMakeNarcotic(statsManager, itemData, itemType);
         }
-
-    } else {
-        return wrappedMethod(statsManager, itemData, itemType, type);
     }
+
+    return wrappedMethod(statsManager, itemData, itemType, type);
 }
 
 //  UIInventoryItemWeaponBars - Return the collection of displayed stat bars.
