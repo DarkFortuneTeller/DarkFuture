@@ -694,26 +694,31 @@ public abstract class DFNeedSystemBase extends DFSystem {
     private func GetBonusEffectTDBID() -> TweakDBID {
         //DFProfile();
         this.LogMissingOverrideError("GetBonusEffectTDBID");
+        return t"";
     }
 
     private func GetNeedDeathSettingValue() -> Bool {
         //DFProfile();
         this.LogMissingOverrideError("GetNeedDeathSettingValue");
+        return false;
     }
 
     private func GetNeedSoftCapValue() -> Float {
         //DFProfile();
         this.LogMissingOverrideError("GetNeedSoftCapValue");
+        return 100.0;
     }
 
     public func GetNeedMaxAfterItemUse(itemRecord: wref<Item_Record>) -> Float {
         //DFProfile();
         this.LogMissingOverrideError("GetNeedMaxAfterItemUse");
+        return this.needMax;
     }
 
     public func GetCalculatedNeedMax() -> Float {
         //DFProfile();
         this.LogMissingOverrideError("GetCalculatedNeedMax");
+        return this.needMax;
     }
 
     private func HandleOverchargeDepleted() -> Void {}
