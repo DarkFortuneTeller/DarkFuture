@@ -230,8 +230,6 @@ public func GetDarkFutureHDRColor(color: DFHDRColor) -> HDRColor {
 
         case DFHDRColor.ActiveWhite:
             return HDRColor(1.5, 1.5, 1.5, 1.0);
-        case DFHDRColor.White:
-            return HDRColor(1.0, 1.0, 1.0, 1.0);
         case DFHDRColor.FaintWhite:
             return HDRColor(0.45, 0.45, 0.45, 1.0);
         case DFHDRColor.ChangeNegativeWhite:
@@ -262,6 +260,10 @@ public func GetDarkFutureHDRColor(color: DFHDRColor) -> HDRColor {
 
         case DFHDRColor.ActiveGreen:
             return HDRColor(0.160899997, 1.31439996, 0.726499975, 1.0);
+
+        case DFHDRColor.White:
+        default:
+            return HDRColor(1.0, 1.0, 1.0, 1.0);
     }
 }
 
@@ -310,14 +312,6 @@ public func GetDarkFutureBarColorTheme(themeName: DFBarColorThemeName) -> DFBarC
             theme.ChangePositiveColor = GetDarkFutureHDRColor(DFHDRColor.ChangePositiveSpringGreen);
             return theme;
 
-        case DFBarColorThemeName.PigeonPost:
-            theme.ActiveColor = GetDarkFutureHDRColor(DFHDRColor.ActivePigeonPost);
-            theme.MainColor = GetDarkFutureHDRColor(DFHDRColor.PigeonPost);
-            theme.FaintColor = GetDarkFutureHDRColor(DFHDRColor.FaintPigeonPost);
-            theme.ChangeNegativeColor = GetDarkFutureHDRColor(DFHDRColor.ChangeNegativePigeonPost);
-            theme.ChangePositiveColor = GetDarkFutureHDRColor(DFHDRColor.ChangePositivePigeonPost);
-            return theme;
-
         case DFBarColorThemeName.StreetCredGreen:
             theme.ActiveColor = GetDarkFutureHDRColor(DFHDRColor.ActiveStreetCredGreen);
             theme.MainColor = GetDarkFutureHDRColor(DFHDRColor.StreetCredGreen);
@@ -364,6 +358,15 @@ public func GetDarkFutureBarColorTheme(themeName: DFBarColorThemeName) -> DFBarC
             theme.FaintColor = GetDarkFutureHDRColor(DFHDRColor.FaintMainRed);
             theme.ChangeNegativeColor = GetDarkFutureHDRColor(DFHDRColor.ChangeNegativeMainRed);
             theme.ChangePositiveColor = GetDarkFutureHDRColor(DFHDRColor.ChangePositiveMainRed);
+            return theme;
+
+        case DFBarColorThemeName.PigeonPost:
+        default:
+            theme.ActiveColor = GetDarkFutureHDRColor(DFHDRColor.ActivePigeonPost);
+            theme.MainColor = GetDarkFutureHDRColor(DFHDRColor.PigeonPost);
+            theme.FaintColor = GetDarkFutureHDRColor(DFHDRColor.FaintPigeonPost);
+            theme.ChangeNegativeColor = GetDarkFutureHDRColor(DFHDRColor.ChangeNegativePigeonPost);
+            theme.ChangePositiveColor = GetDarkFutureHDRColor(DFHDRColor.ChangePositivePigeonPost);
             return theme;
     }
 }
