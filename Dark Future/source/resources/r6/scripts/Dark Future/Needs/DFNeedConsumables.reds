@@ -7,7 +7,6 @@
 //
 
 import DarkFuture.Main.{
-    DFMainSystem,
     DFNeedsDatum,
     DFNeedChangeDatum
 }
@@ -236,40 +235,6 @@ public func IsVisible(const context: script_ref<GetActionsContext>, objectAction
     }
 
     return wrappedMethod(context, objectActionsCallbackController);
-}
-
-//  ItemActionsHelper - The main "item consumed" event hook for Dark Future.
-//
-@wrapMethod(ItemActionsHelper)
-public final static func ProcessItemAction(gi: GameInstance, executor: wref<GameObject>, itemData: wref<gameItemData>, actionID: TweakDBID, fromInventory: Bool) -> Bool {
-    //DFProfile();
-    let actionUsed: Bool = wrappedMethod(gi, executor, itemData, actionID, fromInventory);
-
-    if actionUsed {
-        let actionType: CName = TweakDBInterface.GetObjectActionRecord(actionID).ActionName();
-        if Equals(actionType, n"Consume") || Equals(actionType, n"Eat") || Equals(actionType, n"Drink") {
-            DFMainSystem.Get().DispatchItemConsumedEvent(TweakDBInterface.GetItemRecord(itemData.GetID().GetTDBID()), false);
-        }
-    }
-
-    return actionUsed;
-}
-
-//  ItemActionsHelper - The main "item consumed" event hook for Dark Future.
-//
-@wrapMethod(ItemActionsHelper)
-public final static func ProcessItemAction(gi: GameInstance, executor: wref<GameObject>, itemData: wref<gameItemData>, actionID: TweakDBID, fromInventory: Bool, quantity: Int32) -> Bool {
-    //DFProfile();
-    let actionUsed: Bool = wrappedMethod(gi, executor, itemData, actionID, fromInventory, quantity);
-
-    if actionUsed {
-        let actionType: CName = TweakDBInterface.GetObjectActionRecord(actionID).ActionName();
-        if Equals(actionType, n"Consume") || Equals(actionType, n"Eat") || Equals(actionType, n"Drink") {
-            DFMainSystem.Get().DispatchItemConsumedEvent(TweakDBInterface.GetItemRecord(itemData.GetID().GetTDBID()), false);
-        }
-    }
-
-    return actionUsed;
 }
 
 public func GetConsumableNeedsData(itemRecord: wref<Item_Record>) -> DFNeedsDatum {
