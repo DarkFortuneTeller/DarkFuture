@@ -75,12 +75,14 @@ import DarkFuture.Addictions.{
 }
 //#endif
 
+//#if feature:humanity_loss
 import DarkFuture.Conditions.{
     DFHumanityLossConditionSystem,
     DFHumanityLossRestorationActivityType,
     DFHumanityLossRestorationType,
     DFHumanityLossCostType
 }
+//#endif
 
 //#if feature:biocorruption
 import DarkFuture.Conditions.DFBiocorruptionConditionSystem
@@ -209,7 +211,9 @@ public final class DFInteractionSystem extends DFSystem {
     private let NarcoticAddictionSystem: ref<DFNarcoticAddictionSystem>;
     //#endif
 
+    //#if feature:humanity_loss
     private let HumanityLossConditionSystem: ref<DFHumanityLossConditionSystem>;
+    //#endif
 
     //#if feature:biocorruption
     private let BiocorruptionConditionSystem: ref<DFBiocorruptionConditionSystem>;
@@ -246,11 +250,8 @@ public final class DFInteractionSystem extends DFSystem {
     private let smokePromptDebounceDelayInterval: Float = 6.0;
     public let isWithinSmokePromptDebounceWindow: Bool = false;
 
-    // Quest-related Sleep Journal Entry Updates
-    private let journalEntryUpdate_JackieDeath_q005: DFJournalEntryUpdate;
-    private let journalEntryUpdate_Cross_sq023: DFJournalEntryUpdate;
+    // Quest Journal Entry Updates
     private let journalEntryUpdate_Sleep_sq026: DFJournalEntryUpdate;
-    private let journalEntryUpdate_Suicide_sq026: DFJournalEntryUpdate;
     private let journalEntryUpdate_Sleep_sq027: DFJournalEntryUpdate;
     private let journalEntryUpdate_Sleep_sq030: DFJournalEntryUpdate;
     private let journalEntryUpdate_Sleep_q302: DFJournalEntryUpdate;
@@ -261,11 +262,20 @@ public final class DFInteractionSystem extends DFSystem {
     private let journalEntryUpdate_Sleep_sq004: DFJournalEntryUpdate;
     private let journalEntryUpdate_Romance_q003: DFJournalEntryUpdate;
     private let journalEntryUpdate_LizziesBDs: DFJournalEntryUpdate;
-    private let journalEntryUpdate_Ripperdoc_q001: DFJournalEntryUpdate;
+
+    //#if feature:humanity_loss
+    private let journalEntryUpdate_JackieDeath_q005: DFJournalEntryUpdate;
+    private let journalEntryUpdate_Cross_sq023: DFJournalEntryUpdate;
+    private let journalEntryUpdate_Suicide_sq026: DFJournalEntryUpdate;
     private let journalEntryUpdate_Funeral_sq018: DFJournalEntryUpdate;
     private let journalEntryUpdate_XBD_STSWatNID04: DFJournalEntryUpdate;
     private let journalEntryUpdate_BD_sq021: DFJournalEntryUpdate;
+    //#endif
+
+    //#if feature:addictions
+    private let journalEntryUpdate_Ripperdoc_q001: DFJournalEntryUpdate;
     private let journalEntryUpdate_Biocorruption_sq031: DFJournalEntryUpdate;
+    //#endif
 
     // See: darkfuture/localization_interactions/*/onscreens/darkfuture_interactions_donotmodify.json
     private const let locKey_Interaction_Sleep_BaseGame: CName = n"DarkFutureInteraction_mq000_01_apartment_Sleep";
@@ -292,10 +302,13 @@ public final class DFInteractionSystem extends DFSystem {
     private const let locKey_Interaction_TakeDrag: CName = n"DarkFutureInteraction_dlc6_apart_wbr_jpn_TakeDrag";
     private const let locKey_Interaction_ThrowBall: CName = n"DarkFutureInteraction_q302_06_basketball_Throw";
     private const let locKey_Interaction_SureThrowBall: CName = n"DarkFutureInteraction_q302_06_basketball_SureThrow";
+
+    //#if feature:humanity_loss
     public const let locKey_Interaction_MistyTarotFirst: CName = n"DarkFutureInteraction_MistyTarot_First";
     public const let locKey_Interaction_MistyTarotRepeat: CName = n"DarkFutureInteraction_MistyTarot_Repeat";
 
     private const let questFact_MetroSelectedTrack: CName = n"ue_metro_track_selected";
+    //#endif
 
     public final static func GetInstance(gameInstance: GameInstance) -> ref<DFInteractionSystem> {
         //DFProfile();
@@ -326,10 +339,7 @@ public final class DFInteractionSystem extends DFSystem {
 
     public final func SetupData() -> Void {
         //DFProfile();
-        this.journalEntryUpdate_JackieDeath_q005 = DFJournalEntryUpdate("q005_heist", "return", "02_leave_delamain", gameJournalEntryState.Succeeded);
-        this.journalEntryUpdate_Cross_sq023 = DFJournalEntryUpdate("sq023_real_passion", "objectives", "bd_director", gameJournalEntryState.Succeeded);
         this.journalEntryUpdate_Sleep_sq026 = DFJournalEntryUpdate("sq026_03_pizza", "01_pizza_night", "breakfast", gameJournalEntryState.Active);
-        this.journalEntryUpdate_Suicide_sq026 = DFJournalEntryUpdate("sq026_01_suicide", "01_suicide", "evelyn_carry", gameJournalEntryState.Active);
         this.journalEntryUpdate_Sleep_sq027 = DFJournalEntryUpdate("sq027_01_basilisk_convoy", "03_ambush", "get_in_car", gameJournalEntryState.Active);
         this.journalEntryUpdate_Sleep_sq030 = DFJournalEntryUpdate("sq030_judy_romance", "hut", "stuff1", gameJournalEntryState.Active);
         this.journalEntryUpdate_Sleep_q302 = DFJournalEntryUpdate("q302_reed", "04_squot", "follow_myers3", gameJournalEntryState.Succeeded);
@@ -340,11 +350,20 @@ public final class DFInteractionSystem extends DFSystem {
         this.journalEntryUpdate_Sleep_sq004 = DFJournalEntryUpdate("sq004_riders_on_the_storm", "03_escape", "panam_talk", gameJournalEntryState.Succeeded);
         this.journalEntryUpdate_Romance_q003 = DFJournalEntryUpdate("q003_stout", "stout", "02_enjoy_evening", gameJournalEntryState.Succeeded);
         this.journalEntryUpdate_LizziesBDs = DFJournalEntryUpdate("main_quest", "select_bd", "watch_bd", gameJournalEntryState.Succeeded);
-        this.journalEntryUpdate_Ripperdoc_q001 = DFJournalEntryUpdate("q001_01_victor", "ripperdoc", "talk_to_viktor", gameJournalEntryState.Succeeded);
+
+        //#if feature:humanity_loss
+        this.journalEntryUpdate_JackieDeath_q005 = DFJournalEntryUpdate("q005_heist", "return", "02_leave_delamain", gameJournalEntryState.Succeeded);
+        this.journalEntryUpdate_Cross_sq023 = DFJournalEntryUpdate("sq023_real_passion", "objectives", "bd_director", gameJournalEntryState.Succeeded);
+        this.journalEntryUpdate_Suicide_sq026 = DFJournalEntryUpdate("sq026_01_suicide", "01_suicide", "evelyn_carry", gameJournalEntryState.Active);
         this.journalEntryUpdate_Funeral_sq018 = DFJournalEntryUpdate("sq018_jackie", "03_el_coyote_funeral", "03_take_part_in_ceremony", gameJournalEntryState.Succeeded);
         this.journalEntryUpdate_XBD_STSWatNID04 = DFJournalEntryUpdate("sts_wat_nid_04", "sts_wat_nid_04", "find_recording", gameJournalEntryState.Succeeded);
         this.journalEntryUpdate_BD_sq021 = DFJournalEntryUpdate("sq021_sick_dreams", "bd", "06_leave_bd", gameJournalEntryState.Succeeded);
+        //#endif
+
+        //#if feature:addictions
+        this.journalEntryUpdate_Ripperdoc_q001 = DFJournalEntryUpdate("q001_01_victor", "ripperdoc", "talk_to_viktor", gameJournalEntryState.Succeeded);
         this.journalEntryUpdate_Biocorruption_sq031 = DFJournalEntryUpdate("sq031_smack_my_bitch_up", "04_smack_motel", "03_talk_to_johnny", gameJournalEntryState.Succeeded);
+        //#endif
 
         this.injectedInteractionIconEnumNames = [
             n"DarkFutureInteraction_Sleep_BaseGame",
@@ -417,7 +436,9 @@ public final class DFInteractionSystem extends DFSystem {
         this.NarcoticAddictionSystem = DFNarcoticAddictionSystem.GetInstance(gameInstance);
         //#endif
 
+        //#if feature:humanity_loss
         this.HumanityLossConditionSystem = DFHumanityLossConditionSystem.GetInstance(gameInstance);
+        //#endif
 
         //#if feature:biocorruption
         this.BiocorruptionConditionSystem = DFBiocorruptionConditionSystem.GetInstance(gameInstance);
@@ -592,6 +613,7 @@ public final class DFInteractionSystem extends DFSystem {
         return false;
     }
 
+    //#if feature:humanity_loss
     private final func HandleIsHumanityLossRestoreChoice(captionParts: array<ref<InteractionChoiceCaptionPart>>, choiceCaption: String, choiceIconName: CName) -> Void {
         let onMetro: Bool = this.QuestsSystem.GetFact(this.questFact_MetroSelectedTrack) > 0;
 
@@ -646,6 +668,7 @@ public final class DFInteractionSystem extends DFSystem {
             }
         }
     }
+    //#endif
 
     private final func IsDumDumBlackLaceChoice(choiceCaption: String, choiceIconName: CName) -> Bool {
         if Equals(choiceCaption, GetLocalizedTextByKey(this.locKey_Interaction_Q003TakeInhaler)) {
@@ -1021,7 +1044,9 @@ public final class DFInteractionSystem extends DFSystem {
         this.lastAttemptedInjectedInteractionIconName = injectedInteractionIconName;
         this.RegisterClearLastAttemptedChoiceForFXCheckCallback();
 
+        //#if feature:humanity_loss
         this.HandleIsHumanityLossRestoreChoice(choiceCaptionParts, choiceCaption, choiceIconName);
+        //#endif
 
         // If this originated from Relax Action Mode, stop here.
         if this.RelaxActionSystem.GetInRelaxActionMode() { return; }
@@ -1202,159 +1227,138 @@ public final class DFInteractionSystem extends DFSystem {
         //DFProfile();
         if DFRunGuard(this) { return; }
 
-        let sleptDuringQuest: Bool = false;
-        let romanceDuringQuest: Bool = false;
-        let restoreHumanityLossDuringQuestMinor: Bool = false;
-        let restoreHumanityLossDuringQuestMajor: Bool = false;
-        let restoreHumanityLossDuringQuestPivotal: Bool = false;
-        let increaseHumanityLossDuringQuestMinor: Bool = false;
-        let increaseHumanityLossDuringQuestMajor: Bool = false;
-        let increaseHumanityLossDuringQuestPivotal: Bool = false;
-
-        let gameInstance: GameInstance = GetGameInstance();
-        let journalManager: ref<JournalManager> = GameInstance.GetJournalManager(gameInstance);
-
+        let journalManager: ref<JournalManager> = GameInstance.GetJournalManager(GetGameInstance());
         let entry: wref<JournalEntry> = journalManager.GetEntry(hash);
-        if IsDefined(entry) {
-            let questPhase: wref<JournalQuestPhase> = journalManager.GetParentEntry(entry) as JournalQuestPhase;
-            if IsDefined(questPhase) {
-                let quest: wref<JournalQuest> = journalManager.GetParentEntry(questPhase) as JournalQuest;
-                if IsDefined(quest) {
-                    let state: gameJournalEntryState = journalManager.GetEntryState(entry);
-                    // Check against Quest Objectives we care about.
-                    let journalEntryUpdate: DFJournalEntryUpdate;
-                    journalEntryUpdate.questID = quest.GetId();
-                    journalEntryUpdate.phaseID = questPhase.GetId();
-                    journalEntryUpdate.entryID = entry.GetId();
-                    journalEntryUpdate.state = state;
+        if !IsDefined(entry) { return; }
 
-                    DFLog(this, "questID: " + journalEntryUpdate.questID + ", phaseID: " + journalEntryUpdate.phaseID + ", entryID: " + journalEntryUpdate.entryID + ", state: " + ToString(journalEntryUpdate.state));
+        let questPhase: wref<JournalQuestPhase> = journalManager.GetParentEntry(entry) as JournalQuestPhase;
+        if !IsDefined(questPhase) { return; }
 
-                    if this.JournalEntryUpdateEquals(journalEntryUpdate, this.journalEntryUpdate_JackieDeath_q005) {
-                        increaseHumanityLossDuringQuestPivotal = true;
+        let quest: wref<JournalQuest> = journalManager.GetParentEntry(questPhase) as JournalQuest;
+        if !IsDefined(quest) { return; }
 
-                    } else if this.JournalEntryUpdateEquals(journalEntryUpdate, this.journalEntryUpdate_Cross_sq023) {
-                        if this.QuestsSystem.GetFact(n"sq023_telem_bd_not_nailing") == 1 {
-                            increaseHumanityLossDuringQuestMinor = true;
-                        } else if this.QuestsSystem.GetFact(n"sq023_telem_bd_yes_nailing") == 1 {
-                            increaseHumanityLossDuringQuestMajor = true;
-                        }
+        // Check against Quest Objectives we care about.
+        let journalEntryUpdate: DFJournalEntryUpdate;
+        journalEntryUpdate.questID = quest.GetId();
+        journalEntryUpdate.phaseID = questPhase.GetId();
+        journalEntryUpdate.entryID = entry.GetId();
+        journalEntryUpdate.state = journalManager.GetEntryState(entry);
 
-                    } else if this.JournalEntryUpdateEquals(journalEntryUpdate, this.journalEntryUpdate_Sleep_sq026) {
-                        // Judy: Talkin' Bout A Revolution - Waking up after crashing on Judy's couch
-                        sleptDuringQuest = true;
-                        restoreHumanityLossDuringQuestMinor = true;
+        DFLog(this, "questID: " + journalEntryUpdate.questID + ", phaseID: " + journalEntryUpdate.phaseID + ", entryID: " + journalEntryUpdate.entryID + ", state: " + ToString(journalEntryUpdate.state));
 
-                    } else if this.JournalEntryUpdateEquals(journalEntryUpdate, this.journalEntryUpdate_Suicide_sq026) {
-                        // Both Sides, Now - Evelyn's suicide
-                        increaseHumanityLossDuringQuestMajor = true;
-
-                    } else if this.JournalEntryUpdateEquals(journalEntryUpdate, this.journalEntryUpdate_Sleep_sq027) {
-                        // Panam: With A Little Help From My Friends - Waking up after sleeping under stars
-                        sleptDuringQuest = true;
-                        restoreHumanityLossDuringQuestMinor = true;
-
-                    } else if this.JournalEntryUpdateEquals(journalEntryUpdate, this.journalEntryUpdate_Sleep_sq030) {
-                        // Judy: Pyramid Song - Waking up after sleeping in the cottage
-                        sleptDuringQuest = true;
-
-                    } else if this.JournalEntryUpdateEquals(journalEntryUpdate, this.journalEntryUpdate_Sleep_q302) {
-                        // Phantom Liberty: Lucretia My Reflection - Waking up after sleeping on the mattress in the safehouse
-                        sleptDuringQuest = true;
-
-                    } else if this.JournalEntryUpdateEquals(journalEntryUpdate, this.journalEntryUpdate_Sleep_sq029) {
-                        // River: Following the River - Waking up after spending the night at River's
-                        // River is always a friend after this quest, so we don't have to watch for a specific quest outcome.
-                        sleptDuringQuest = true;
-                        restoreHumanityLossDuringQuestMajor = true;
-
-                    } else if this.JournalEntryUpdateEquals(journalEntryUpdate, this.journalEntryUpdate_Sleep_sq021) {
-                        // River: The Hunt - Waking up after sleeping at Joss' place
-                        sleptDuringQuest = true;
-
-                    } else if this.JournalEntryUpdateEquals(journalEntryUpdate, this.journalEntryUpdate_Sleep_q103a) {
-                        // Panam: Ghost Town - Slept in upstairs room of Sunset Motel
-                        sleptDuringQuest = true;
-
-                    } else if this.JournalEntryUpdateEquals(journalEntryUpdate, this.journalEntryUpdate_Sleep_q103b) {
-                        // Panam: Ghost Town - Slept in downstairs room of Sunset Motel
-                        sleptDuringQuest = true;
-
-                    } else if this.JournalEntryUpdateEquals(journalEntryUpdate, this.journalEntryUpdate_Sleep_sq004) {
-                        // Panam: Riders On The Storm - Slept in the abandoned farmhouse on the couch with Panam
-                        sleptDuringQuest = true;
-                        restoreHumanityLossDuringQuestMinor = true;
-
-                    } else if this.JournalEntryUpdateEquals(journalEntryUpdate, this.journalEntryUpdate_Romance_q003) {
-                        // Stout: Venus in Furs - Spent the evening with Meredith Stout
-                        romanceDuringQuest = true;
-
-                    } else if this.JournalEntryUpdateEquals(journalEntryUpdate, this.journalEntryUpdate_LizziesBDs) {
-                        // Lizzie's Braindances - Finished a BD of any type
-                        romanceDuringQuest = true;
-
-                    } else if this.JournalEntryUpdateEquals(journalEntryUpdate, this.journalEntryUpdate_Ripperdoc_q001) {
-                        // The Ripperdoc - Took Victor's Immunosuppressant
-                        StatusEffectHelper.ApplyStatusEffect(this.player, t"DarkFutureStatusEffect.Immunosuppressant");
-                        GameInstance.GetTransactionSystem(GetGameInstance()).GiveItemByTDBID(this.player, t"DarkFutureItem.ImmunosuppressantDrug", 2);
-
-                    } else if this.JournalEntryUpdateEquals(journalEntryUpdate, this.journalEntryUpdate_Funeral_sq018) {
-                        // Participate in Jackie's Funeral
-                        restoreHumanityLossDuringQuestPivotal = true;
-
-                    } else if this.JournalEntryUpdateEquals(journalEntryUpdate, this.journalEntryUpdate_XBD_STSWatNID04) {
-                        // Gig: Dirty Biz
-                        increaseHumanityLossDuringQuestMajor = true;
-
-                    } else if this.JournalEntryUpdateEquals(journalEntryUpdate, this.journalEntryUpdate_BD_sq021) {
-                        // The Hunt (Finish BD)
-                        increaseHumanityLossDuringQuestMinor = true;
-
-                    } else if this.JournalEntryUpdateEquals(journalEntryUpdate, this.journalEntryUpdate_Biocorruption_sq031) {
-                        // A Cool Metal Fire (complete)
-
-                        //#if feature:biocorruption
-                        this.BiocorruptionConditionSystem.ApplyCrash(10u, true);
-                        //#endif
-
-                        //#if feature:addictions
-                        this.AlcoholAddictionSystem.TryToAdvanceAddiction(this.AlcoholAddictionSystem.GetAddictionAmountOnUse(), 12, DFManagedEffectType.Alcohol, true);
-                        this.NicotineAddictionSystem.TryToAdvanceAddiction(this.NicotineAddictionSystem.GetAddictionAmountOnUse(), 3, DFManagedEffectType.Nicotine, true);
-                        this.NarcoticAddictionSystem.TryToAdvanceAddiction(this.NarcoticAddictionSystem.GetAddictionAmountOnUse(), 6, DFManagedEffectType.Narcotic, true);
-                        //#endif
-                    }
-                }
-            }
-        }
-
-        if sleptDuringQuest {
+        if this.IsQuestSleep(journalEntryUpdate) {
             this.SimulateSleepFromQuest();
 
-        } else if romanceDuringQuest {
+        } else if this.JournalEntryUpdateEquals(journalEntryUpdate, this.journalEntryUpdate_Romance_q003) ||
+                  this.JournalEntryUpdateEquals(journalEntryUpdate, this.journalEntryUpdate_LizziesBDs) {
+            // Stout: Venus in Furs - Spent the evening with Meredith Stout
+            // Lizzie's Braindances - Finished a BD of any type
             // TODO - Does this still make sense?
             this.PlayerStateService.ClearAllManagedEffects();
 
-            let queuedChange: DFQueuedNeedValueChange;
-            queuedChange.value = 100.0;
-            queuedChange.forceMomentaryUIDisplay = true;
-            queuedChange.isSoftCapRestrictedChange = true;
-            this.NerveSystem.QueueContextuallyDelayedNeedValueChange(queuedChange);
+            //#if feature:nerve
+            this.QueueNerveRecoveryFromQuest();
+            //#endif
         }
 
-        if restoreHumanityLossDuringQuestMinor {
-            this.HumanityLossConditionSystem.RestoreHumanityLoss(DFHumanityLossRestorationType.OneTimeEventMinor);
-        } else if restoreHumanityLossDuringQuestMajor {
-            this.HumanityLossConditionSystem.RestoreHumanityLoss(DFHumanityLossRestorationType.OneTimeEventMajor);
-        } else if restoreHumanityLossDuringQuestPivotal {
-            this.HumanityLossConditionSystem.RestoreHumanityLoss(DFHumanityLossRestorationType.OneTimeEventPivotal);
-        } else if increaseHumanityLossDuringQuestMinor {
-            this.HumanityLossConditionSystem.IncreaseHumanityLoss(DFHumanityLossCostType.OneTimeEventMinor);
-        } else if increaseHumanityLossDuringQuestMajor {
-            this.HumanityLossConditionSystem.IncreaseHumanityLoss(DFHumanityLossCostType.OneTimeEventMajor);
-        } else if increaseHumanityLossDuringQuestPivotal {
+        //#if feature:humanity_loss
+        this.HandleHumanityLossQuestUpdate(journalEntryUpdate);
+        //#endif
+
+        //#if feature:biocorruption
+        if this.JournalEntryUpdateEquals(journalEntryUpdate, this.journalEntryUpdate_Biocorruption_sq031) {
+            // A Cool Metal Fire (complete)
+            this.BiocorruptionConditionSystem.ApplyCrash(10u, true);
+        }
+        //#endif
+
+        //#if feature:addictions
+        if this.JournalEntryUpdateEquals(journalEntryUpdate, this.journalEntryUpdate_Ripperdoc_q001) {
+            // The Ripperdoc - Took Victor's Immunosuppressant
+            StatusEffectHelper.ApplyStatusEffect(this.player, t"DarkFutureStatusEffect.Immunosuppressant");
+            GameInstance.GetTransactionSystem(GetGameInstance()).GiveItemByTDBID(this.player, t"DarkFutureItem.ImmunosuppressantDrug", 2);
+
+        } else if this.JournalEntryUpdateEquals(journalEntryUpdate, this.journalEntryUpdate_Biocorruption_sq031) {
+            this.AlcoholAddictionSystem.TryToAdvanceAddiction(this.AlcoholAddictionSystem.GetAddictionAmountOnUse(), 12, DFManagedEffectType.Alcohol, true);
+            this.NicotineAddictionSystem.TryToAdvanceAddiction(this.NicotineAddictionSystem.GetAddictionAmountOnUse(), 3, DFManagedEffectType.Nicotine, true);
+            this.NarcoticAddictionSystem.TryToAdvanceAddiction(this.NarcoticAddictionSystem.GetAddictionAmountOnUse(), 6, DFManagedEffectType.Narcotic, true);
+        }
+        //#endif
+    }
+
+    private final func IsQuestSleep(journalEntryUpdate: DFJournalEntryUpdate) -> Bool {
+        //DFProfile();
+
+        // Judy: Talkin' Bout A Revolution - Waking up after crashing on Judy's couch
+        if this.JournalEntryUpdateEquals(journalEntryUpdate, this.journalEntryUpdate_Sleep_sq026) { return true; }
+
+        // Panam: With A Little Help From My Friends - Waking up after sleeping under stars
+        if this.JournalEntryUpdateEquals(journalEntryUpdate, this.journalEntryUpdate_Sleep_sq027) { return true; }
+
+        // Judy: Pyramid Song - Waking up after sleeping in the cottage
+        if this.JournalEntryUpdateEquals(journalEntryUpdate, this.journalEntryUpdate_Sleep_sq030) { return true; }
+
+        // Phantom Liberty: Lucretia My Reflection - Waking up after sleeping on the mattress in the safehouse
+        if this.JournalEntryUpdateEquals(journalEntryUpdate, this.journalEntryUpdate_Sleep_q302) { return true; }
+
+        // River: Following the River - Waking up after spending the night at River's
+        // River is always a friend after this quest, so we don't have to watch for a specific quest outcome.
+        if this.JournalEntryUpdateEquals(journalEntryUpdate, this.journalEntryUpdate_Sleep_sq029) { return true; }
+
+        // River: The Hunt - Waking up after sleeping at Joss' place
+        if this.JournalEntryUpdateEquals(journalEntryUpdate, this.journalEntryUpdate_Sleep_sq021) { return true; }
+
+        // Panam: Ghost Town - Slept in upstairs room of Sunset Motel
+        if this.JournalEntryUpdateEquals(journalEntryUpdate, this.journalEntryUpdate_Sleep_q103a) { return true; }
+
+        // Panam: Ghost Town - Slept in downstairs room of Sunset Motel
+        if this.JournalEntryUpdateEquals(journalEntryUpdate, this.journalEntryUpdate_Sleep_q103b) { return true; }
+
+        // Panam: Riders On The Storm - Slept in the abandoned farmhouse on the couch with Panam
+        if this.JournalEntryUpdateEquals(journalEntryUpdate, this.journalEntryUpdate_Sleep_sq004) { return true; }
+
+        return false;
+    }
+
+    //#if feature:humanity_loss
+    private final func HandleHumanityLossQuestUpdate(journalEntryUpdate: DFJournalEntryUpdate) -> Void {
+        //DFProfile();
+        if this.JournalEntryUpdateEquals(journalEntryUpdate, this.journalEntryUpdate_JackieDeath_q005) {
             this.HumanityLossConditionSystem.IncreaseHumanityLoss(DFHumanityLossCostType.OneTimeEventPivotal);
+
+        } else if this.JournalEntryUpdateEquals(journalEntryUpdate, this.journalEntryUpdate_Cross_sq023) {
+            if this.QuestsSystem.GetFact(n"sq023_telem_bd_not_nailing") == 1 {
+                this.HumanityLossConditionSystem.IncreaseHumanityLoss(DFHumanityLossCostType.OneTimeEventMinor);
+            } else if this.QuestsSystem.GetFact(n"sq023_telem_bd_yes_nailing") == 1 {
+                this.HumanityLossConditionSystem.IncreaseHumanityLoss(DFHumanityLossCostType.OneTimeEventMajor);
+            }
+
+        } else if this.JournalEntryUpdateEquals(journalEntryUpdate, this.journalEntryUpdate_Sleep_sq026) ||
+                  this.JournalEntryUpdateEquals(journalEntryUpdate, this.journalEntryUpdate_Sleep_sq027) ||
+                  this.JournalEntryUpdateEquals(journalEntryUpdate, this.journalEntryUpdate_Sleep_sq004) {
+            this.HumanityLossConditionSystem.RestoreHumanityLoss(DFHumanityLossRestorationType.OneTimeEventMinor);
+
+        } else if this.JournalEntryUpdateEquals(journalEntryUpdate, this.journalEntryUpdate_Suicide_sq026) {
+            // Both Sides, Now - Evelyn's suicide
+            this.HumanityLossConditionSystem.IncreaseHumanityLoss(DFHumanityLossCostType.OneTimeEventMajor);
+
+        } else if this.JournalEntryUpdateEquals(journalEntryUpdate, this.journalEntryUpdate_Sleep_sq029) {
+            this.HumanityLossConditionSystem.RestoreHumanityLoss(DFHumanityLossRestorationType.OneTimeEventMajor);
+
+        } else if this.JournalEntryUpdateEquals(journalEntryUpdate, this.journalEntryUpdate_Funeral_sq018) {
+            // Participate in Jackie's Funeral
+            this.HumanityLossConditionSystem.RestoreHumanityLoss(DFHumanityLossRestorationType.OneTimeEventPivotal);
+
+        } else if this.JournalEntryUpdateEquals(journalEntryUpdate, this.journalEntryUpdate_XBD_STSWatNID04) {
+            // Gig: Dirty Biz
+            this.HumanityLossConditionSystem.IncreaseHumanityLoss(DFHumanityLossCostType.OneTimeEventMajor);
+
+        } else if this.JournalEntryUpdateEquals(journalEntryUpdate, this.journalEntryUpdate_BD_sq021) {
+            // The Hunt (Finish BD)
+            this.HumanityLossConditionSystem.IncreaseHumanityLoss(DFHumanityLossCostType.OneTimeEventMinor);
         }
     }
+    //#endif
 
     private final func JournalEntryUpdateEquals(journalUpdateA: DFJournalEntryUpdate, journalUpdateB: DFJournalEntryUpdate) -> Bool {
         //DFProfile();
@@ -1376,15 +1380,23 @@ public final class DFInteractionSystem extends DFSystem {
         let queuedEnergyChange: DFQueuedNeedValueChange;
         queuedEnergyChange.value = 100.0;
         queuedEnergyChange.isSoftCapRestrictedChange = true;
+        this.EnergySystem.QueueContextuallyDelayedNeedValueChange(queuedEnergyChange);
 
+        //#if feature:nerve
+        this.QueueNerveRecoveryFromQuest();
+        //#endif
+    }
+
+    //#if feature:nerve
+    private final func QueueNerveRecoveryFromQuest() -> Void {
+        //DFProfile();
         let queuedNerveChange: DFQueuedNeedValueChange;
         queuedNerveChange.value = 100.0;
         queuedNerveChange.forceMomentaryUIDisplay = true;
         queuedNerveChange.isSoftCapRestrictedChange = true;
-
-        this.EnergySystem.QueueContextuallyDelayedNeedValueChange(queuedEnergyChange);
         this.NerveSystem.QueueContextuallyDelayedNeedValueChange(queuedNerveChange);
     }
+    //#endif
 
     public final func CheckHotscene() -> Void {
     /*  Reproducible crash with code below - Needs debugging
@@ -1476,6 +1488,7 @@ public final class DFInteractionSystem extends DFSystem {
     }
 }
 
+//#if feature:humanity_loss
 @wrapMethod(DialogHubLogicController)
 private final func UpdateDialogHubData() -> Void {
     //DFProfile();
@@ -1651,3 +1664,4 @@ private final func PrependHumanityLossRestoreIconWidget(currController: ref<Capt
 
     this.m_humanityLossHolder = humanityLossHolder;
 }
+//#endif
