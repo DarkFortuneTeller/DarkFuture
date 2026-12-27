@@ -1250,7 +1250,10 @@ public abstract class DFNeedSystemBase extends DFSystem {
     public func SuspendFX() -> Void {
         //DFProfile();
         this.UnregisterAllNeedFXCallbacks();
+
+        //#if feature:nerve
         this.PlayerStateService.UpdateCriticalNeedEffects();
+        //#endif
     }
 
     public func ReapplyFX() -> Void {
@@ -1260,7 +1263,9 @@ public abstract class DFNeedSystemBase extends DFSystem {
             this.UpdateInsufficientNeedRepeatFXCallback(this.GetNeedStage());
         }
 
+        //#if feature:nerve
         this.PlayerStateService.UpdateCriticalNeedEffects();
+        //#endif
     }
 
     public func UpdateNeedFX(opt suppressRecoveryNotification: Bool) -> Void {
@@ -1336,7 +1341,9 @@ public abstract class DFNeedSystemBase extends DFSystem {
             }
         }
 
+        //#if feature:nerve
         this.PlayerStateService.UpdateCriticalNeedEffects();
+        //#endif
 
         if this.GameStateService.IsValidGameState(this, true) {
             // TODOFUTURE - Blink the bar, make more visually apparent
@@ -1409,7 +1416,11 @@ public abstract class DFNeedSystemBase extends DFSystem {
         // :(
 
         this.inDeathState = true;
+
+        //#if feature:nerve
         this.PlayerStateService.PlayCriticalNeedEffects();
+        //#endif
+
         this.PlayerStateService.StopOutOfBreathSFX();
 
         this.QueueCriticalNeedSFXDeath();

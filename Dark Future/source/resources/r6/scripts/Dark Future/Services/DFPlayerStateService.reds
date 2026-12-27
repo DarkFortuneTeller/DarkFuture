@@ -101,7 +101,11 @@ public struct DFManagedEffectDefinition {
 public struct DFManagedEffectItemDefinition {
     public let itemRecordTag: CName;
     public let energyChangeWhileActive: Float;
+
+    //#if feature:nerve
     public let nerveChangeWhenApplied: Float;
+    //#endif
+
     public let stackCountDef: DFManagedEffectStackCountDef;
     public let excessStackDef: DFManagedEffectExcessStackDef;
 }
@@ -566,8 +570,12 @@ public final class DFPlayerStateService extends DFSystem {
     //#endif
 
     public persistent let hasShownBasicNeedsTutorial: Bool = false;
+
+    //#if feature:nerve
     public persistent let hasShownNerveTutorial: Bool = false;
     private persistent let playerInOverdose: Bool = false;
+    //#endif
+
     private persistent let managedEffectsState: array<DFManagedEffect>;
 
     private let managedEffectDefinitions: array<DFManagedEffectDefinition>;
@@ -581,16 +589,18 @@ public final class DFPlayerStateService extends DFSystem {
 
     private let BlackboardSystem: ref<BlackboardSystem>;
     private let PreventionSystem: ref<PreventionSystem>;
-    private let AudioSystem: ref<AudioSystem>;
     private let StatPoolsSystem: ref<StatPoolsSystem>;
     private let QuestsSystem: ref<QuestsSystem>;
     private let MainSystem: ref<DFMainSystem>;
     private let HydrationSystem: ref<DFHydrationSystem>;
     private let NutritionSystem: ref<DFNutritionSystem>;
     private let EnergySystem: ref<DFEnergySystem>;
-    private let NerveSystem: ref<DFNerveSystem>;
     private let GameStateService: ref<DFGameStateService>;
-    private let NotificationService: ref<DFNotificationService>;
+
+    //#if feature:nerve
+    private let NerveSystem: ref<DFNerveSystem>;
+    private let AudioSystem: ref<AudioSystem>;
+    //#endif
 
     //#if feature:addictions
     private let NicotineAddictionSystem: ref<DFNicotineAddictionSystem>;
@@ -602,9 +612,6 @@ public final class DFPlayerStateService extends DFSystem {
     private let BlackboardDefs: ref<AllBlackboardDefinitions>;
     private let HUDProgressBarBlackboard: ref<IBlackboard>;
     private let locomotionListener: ref<CallbackHandle>;
-
-    private const let criticalNeedFXThreshold: Float = 10.0;
-    private let playingCriticalNeedFX: Bool = false;
 
     private let playerInDanger: Bool = false;
     private let lastLocomotionState: Int32 = 0;
@@ -746,63 +753,54 @@ public final class DFPlayerStateService extends DFSystem {
         let beerTier1ItemDef: DFManagedEffectItemDefinition;
         beerTier1ItemDef.itemRecordTag = n"DarkFutureManagedConsumableAlcoholBeerTier1";
         beerTier1ItemDef.energyChangeWhileActive = -this.Settings.energyAlcoholTier1;
-        beerTier1ItemDef.nerveChangeWhenApplied = this.Settings.nerveAlcoholTier1Rev4;
         beerTier1ItemDef.excessStackDef = alcoholItemExcessStackDef;
         beerTier1ItemDef.stackCountDef = beerStackCountDef;
 
         let beerTier2ItemDef: DFManagedEffectItemDefinition;
         beerTier2ItemDef.itemRecordTag = n"DarkFutureManagedConsumableAlcoholBeerTier2";
         beerTier2ItemDef.energyChangeWhileActive = -this.Settings.energyAlcoholTier1;
-        beerTier2ItemDef.nerveChangeWhenApplied = this.Settings.nerveAlcoholTier2Rev4;
         beerTier2ItemDef.excessStackDef = alcoholItemExcessStackDef;
         beerTier2ItemDef.stackCountDef = beerStackCountDef;
 
         let beerTier3ItemDef: DFManagedEffectItemDefinition;
         beerTier3ItemDef.itemRecordTag = n"DarkFutureManagedConsumableAlcoholBeerTier3";
         beerTier3ItemDef.energyChangeWhileActive = -this.Settings.energyAlcoholTier1;
-        beerTier3ItemDef.nerveChangeWhenApplied = this.Settings.nerveAlcoholTier3Rev4;
         beerTier3ItemDef.excessStackDef = alcoholItemExcessStackDef;
         beerTier3ItemDef.stackCountDef = beerStackCountDef;
 
         let wineCocktailTier1ItemDef: DFManagedEffectItemDefinition;
         wineCocktailTier1ItemDef.itemRecordTag = n"DarkFutureManagedConsumableAlcoholWineCocktailTier1";
         wineCocktailTier1ItemDef.energyChangeWhileActive = -this.Settings.energyAlcoholTier1;
-        wineCocktailTier1ItemDef.nerveChangeWhenApplied = this.Settings.nerveAlcoholTier1Rev4;
         wineCocktailTier1ItemDef.excessStackDef = alcoholItemExcessStackDef;
         wineCocktailTier1ItemDef.stackCountDef = wineCocktailStackCountDef;
 
         let wineCocktailTier2ItemDef: DFManagedEffectItemDefinition;
         wineCocktailTier2ItemDef.itemRecordTag = n"DarkFutureManagedConsumableAlcoholWineCocktailTier2";
         wineCocktailTier2ItemDef.energyChangeWhileActive = -this.Settings.energyAlcoholTier1;
-        wineCocktailTier2ItemDef.nerveChangeWhenApplied = this.Settings.nerveAlcoholTier2Rev4;
         wineCocktailTier2ItemDef.excessStackDef = alcoholItemExcessStackDef;
         wineCocktailTier2ItemDef.stackCountDef = wineCocktailStackCountDef;
 
         let wineCocktailTier3ItemDef: DFManagedEffectItemDefinition;
         wineCocktailTier3ItemDef.itemRecordTag = n"DarkFutureManagedConsumableAlcoholWineCocktailTier3";
         wineCocktailTier3ItemDef.energyChangeWhileActive = -this.Settings.energyAlcoholTier1;
-        wineCocktailTier3ItemDef.nerveChangeWhenApplied = this.Settings.nerveAlcoholTier3Rev4;
         wineCocktailTier3ItemDef.excessStackDef = alcoholItemExcessStackDef;
         wineCocktailTier3ItemDef.stackCountDef = wineCocktailStackCountDef;
 
         let liquorTier1ItemDef: DFManagedEffectItemDefinition;
         liquorTier1ItemDef.itemRecordTag = n"DarkFutureManagedConsumableAlcoholLiquorTier1";
         liquorTier1ItemDef.energyChangeWhileActive = -this.Settings.energyAlcoholTier1;
-        liquorTier1ItemDef.nerveChangeWhenApplied = this.Settings.nerveAlcoholTier1Rev4;
         liquorTier1ItemDef.excessStackDef = alcoholItemExcessStackDef;
         liquorTier1ItemDef.stackCountDef = liquorStackCountDef;
 
         let liquorTier2ItemDef: DFManagedEffectItemDefinition;
         liquorTier2ItemDef.itemRecordTag = n"DarkFutureManagedConsumableAlcoholLiquorTier2";
         liquorTier2ItemDef.energyChangeWhileActive = -this.Settings.energyAlcoholTier1;
-        liquorTier2ItemDef.nerveChangeWhenApplied = this.Settings.nerveAlcoholTier2Rev4;
         liquorTier2ItemDef.excessStackDef = alcoholItemExcessStackDef;
         liquorTier2ItemDef.stackCountDef = liquorStackCountDef;
 
         let liquorTier3ItemDef: DFManagedEffectItemDefinition;
         liquorTier3ItemDef.itemRecordTag = n"DarkFutureManagedConsumableAlcoholLiquorTier3";
         liquorTier3ItemDef.energyChangeWhileActive = -this.Settings.energyAlcoholTier1;
-        liquorTier3ItemDef.nerveChangeWhenApplied = this.Settings.nerveAlcoholTier3Rev4;
         liquorTier3ItemDef.excessStackDef = alcoholItemExcessStackDef;
         liquorTier3ItemDef.stackCountDef = liquorStackCountDef;
 
@@ -818,7 +816,6 @@ public final class DFPlayerStateService extends DFSystem {
         let nicotineItemDef: DFManagedEffectItemDefinition;
         nicotineItemDef.itemRecordTag = n"DarkFutureManagedConsumableNicotine";
         nicotineItemDef.energyChangeWhileActive = this.Settings.energyNicotineTier1;
-        nicotineItemDef.nerveChangeWhenApplied = this.Settings.nerveCigarettesRev3;
         nicotineItemDef.excessStackDef = nicotineItemExcessStackDef;
         nicotineItemDef.stackCountDef = nicotineStackCountDef;
 
@@ -856,44 +853,61 @@ public final class DFPlayerStateService extends DFSystem {
         let mrWhiteyItemDef: DFManagedEffectItemDefinition;
         mrWhiteyItemDef.itemRecordTag = n"DarkFutureManagedConsumableNarcoticMrWhitey";
         mrWhiteyItemDef.energyChangeWhileActive = this.Settings.energyNarcoticTier1;
-        mrWhiteyItemDef.nerveChangeWhenApplied = this.Settings.nerveNarcoticsRev2;
         mrWhiteyItemDef.excessStackDef = narcoticItemExcessStackDef;
         mrWhiteyItemDef.stackCountDef = mrWhiteyStackCountDef;
 
         let narcoticPillItemDef: DFManagedEffectItemDefinition;
         narcoticPillItemDef.itemRecordTag = n"DarkFutureManagedConsumableNarcoticNarcoticPill";
         narcoticPillItemDef.energyChangeWhileActive = this.Settings.energyNarcoticTier1;
-        narcoticPillItemDef.nerveChangeWhenApplied = this.Settings.nerveNarcoticsRev2;
         narcoticPillItemDef.excessStackDef = narcoticItemExcessStackDef;
         narcoticPillItemDef.stackCountDef = narcoticPillStackCountDef;
 
         let glitterItemDef: DFManagedEffectItemDefinition;
         glitterItemDef.itemRecordTag = n"DarkFutureManagedConsumableNarcoticGlitter";
         glitterItemDef.energyChangeWhileActive = this.Settings.energyNarcoticTier1;
-        glitterItemDef.nerveChangeWhenApplied = this.Settings.nerveNarcoticsRev2;
         glitterItemDef.excessStackDef = narcoticItemExcessStackDef;
         glitterItemDef.stackCountDef = glitterStackCountDef;
 
         let blackLaceV0ItemDef: DFManagedEffectItemDefinition;
         blackLaceV0ItemDef.itemRecordTag = n"DarkFutureManagedConsumableNarcoticBlackLaceV0";
         blackLaceV0ItemDef.energyChangeWhileActive = this.Settings.energyNarcoticTier1;
-        blackLaceV0ItemDef.nerveChangeWhenApplied = this.Settings.nerveNarcoticsRev2;
         blackLaceV0ItemDef.excessStackDef = narcoticItemExcessStackDef;
         blackLaceV0ItemDef.stackCountDef = blackLaceV0StackCountDef;
 
         let blackLaceV1ItemDef: DFManagedEffectItemDefinition;
         blackLaceV1ItemDef.itemRecordTag = n"DarkFutureManagedConsumableNarcoticBlackLaceV1";
         blackLaceV1ItemDef.energyChangeWhileActive = this.Settings.energyNarcoticTier1;
-        blackLaceV1ItemDef.nerveChangeWhenApplied = this.Settings.nerveNarcoticsRev2;
         blackLaceV1ItemDef.excessStackDef = narcoticItemExcessStackDef;
         blackLaceV1ItemDef.stackCountDef = blackLaceV1StackCountDef;
 
         let compat_juiceItemDef: DFManagedEffectItemDefinition;
         compat_juiceItemDef.itemRecordTag = n"DarkFutureManagedConsumableNarcoticCompatibilityJuice";
         compat_juiceItemDef.energyChangeWhileActive = blackLaceV0ItemDef.energyChangeWhileActive;
-        compat_juiceItemDef.nerveChangeWhenApplied = blackLaceV0ItemDef.nerveChangeWhenApplied;
         compat_juiceItemDef.excessStackDef = blackLaceV0ItemDef.excessStackDef;
         compat_juiceItemDef.stackCountDef = blackLaceV0ItemDef.stackCountDef;
+
+        //#if feature:nerve
+        beerTier1ItemDef.nerveChangeWhenApplied = this.Settings.nerveAlcoholTier1Rev4;
+        beerTier2ItemDef.nerveChangeWhenApplied = this.Settings.nerveAlcoholTier2Rev4;
+        beerTier3ItemDef.nerveChangeWhenApplied = this.Settings.nerveAlcoholTier3Rev4;
+
+        wineCocktailTier1ItemDef.nerveChangeWhenApplied = this.Settings.nerveAlcoholTier1Rev4;
+        wineCocktailTier2ItemDef.nerveChangeWhenApplied = this.Settings.nerveAlcoholTier2Rev4;
+        wineCocktailTier3ItemDef.nerveChangeWhenApplied = this.Settings.nerveAlcoholTier3Rev4;
+
+        liquorTier1ItemDef.nerveChangeWhenApplied = this.Settings.nerveAlcoholTier1Rev4;
+        liquorTier2ItemDef.nerveChangeWhenApplied = this.Settings.nerveAlcoholTier2Rev4;
+        liquorTier3ItemDef.nerveChangeWhenApplied = this.Settings.nerveAlcoholTier3Rev4;
+
+        nicotineItemDef.nerveChangeWhenApplied = this.Settings.nerveCigarettesRev3;
+
+        mrWhiteyItemDef.nerveChangeWhenApplied = this.Settings.nerveNarcoticsRev2;
+        narcoticPillItemDef.nerveChangeWhenApplied = this.Settings.nerveNarcoticsRev2;
+        glitterItemDef.nerveChangeWhenApplied = this.Settings.nerveNarcoticsRev2;
+        blackLaceV0ItemDef.nerveChangeWhenApplied = this.Settings.nerveNarcoticsRev2;
+        blackLaceV1ItemDef.nerveChangeWhenApplied = this.Settings.nerveNarcoticsRev2;
+        compat_juiceItemDef.nerveChangeWhenApplied = blackLaceV0ItemDef.nerveChangeWhenApplied;
+        //#endif
 
         ArrayPush(this.managedEffectItemDefinitions, caffeine1ItemDef);
         ArrayPush(this.managedEffectItemDefinitions, caffeine2ItemDef);
@@ -1061,7 +1075,11 @@ public final class DFPlayerStateService extends DFSystem {
         this.UpdateFastTravelState();
         this.ClearStaminaCosts();
         this.StopOutOfBreathEffects();
+
+        //#if feature:nerve
         this.StopCriticalNeedEffects(true);
+        //#endif
+
         this.StopManagedEffectVFX();
     }
 
@@ -1071,17 +1089,19 @@ public final class DFPlayerStateService extends DFSystem {
         this.BlackboardSystem = GameInstance.GetBlackboardSystem(gameInstance);
         this.PreventionSystem = this.player.GetPreventionSystem();
         this.DelaySystem = GameInstance.GetDelaySystem(gameInstance);
-        this.AudioSystem = GameInstance.GetAudioSystem(gameInstance);
         this.StatPoolsSystem = GameInstance.GetStatPoolsSystem(gameInstance);
         this.QuestsSystem = GameInstance.GetQuestsSystem(gameInstance);
         this.MainSystem = DFMainSystem.GetInstance(gameInstance);
         this.HydrationSystem = DFHydrationSystem.GetInstance(gameInstance);
         this.NutritionSystem = DFNutritionSystem.GetInstance(gameInstance);
         this.EnergySystem = DFEnergySystem.GetInstance(gameInstance);
-        this.NerveSystem = DFNerveSystem.GetInstance(gameInstance);
         this.Settings = DFSettings.GetInstance(gameInstance);
         this.GameStateService = DFGameStateService.GetInstance(gameInstance);
-        this.NotificationService = DFNotificationService.GetInstance(gameInstance);
+
+        //#if feature:nerve
+        this.NerveSystem = DFNerveSystem.GetInstance(gameInstance);
+        this.AudioSystem = GameInstance.GetAudioSystem(gameInstance);
+        //#endif
 
         //#if feature:addictions
         this.NicotineAddictionSystem = DFNicotineAddictionSystem.GetInstance(gameInstance);
@@ -1094,7 +1114,10 @@ public final class DFPlayerStateService extends DFSystem {
         //DFProfile();
         this.UpdateFastTravelState();
         this.StopOutOfBreathEffects();
-        this.ShowIncompatibilityWarnings();
+
+        //#if feature:humanity_loss
+        this.CheckWannabeEdgerunnerIncompatibility();
+        //#endif
 
         //#if feature:addictions
         this.SetAddictionTreatmentEffectDuration(this.addictionTreatmentEffectDurationInGameHours);
@@ -1180,9 +1203,11 @@ public final class DFPlayerStateService extends DFSystem {
             DFMainSystem.Get().CheckForInvalidConfiguration();
         }
 
+        //#if feature:nerve
         if ArrayContains(changedSettings, "criticalNeedVFXEnabled") {
             this.UpdateCriticalNeedEffects();
         }
+        //#endif
     }
 
     //
@@ -1358,7 +1383,12 @@ public final class DFPlayerStateService extends DFSystem {
 
     public final func GetInOverdose() -> Bool {
         //DFProfile();
+
+        //#if feature:nerve
         return this.playerInOverdose;
+        //#else
+        //return false;
+        //#endif
     }
 
     //#if feature:nerve
@@ -1670,10 +1700,14 @@ public final class DFPlayerStateService extends DFSystem {
         return DFGetHasEuphoria();
     }
 
+    //#if feature:nerve
     //
     // Critical Need Effects
     //
+    private const let criticalNeedFXThreshold: Float = 10.0;
+    private let playingCriticalNeedFX: Bool = false;
     private let updateCriticalNeedEffectsLock: RWLock;
+
     public final func UpdateCriticalNeedEffects() -> Void {
         //DFProfile();
         RWLock.Acquire(this.updateCriticalNeedEffectsLock);
@@ -1688,7 +1722,6 @@ public final class DFPlayerStateService extends DFSystem {
             if this.GetInOverdose() && nerveValue != -1.0 {
                 shouldPlayCriticalFX = true;
             }
-
 
             if shouldPlayCriticalFX {
                 this.PlayCriticalNeedEffects();
@@ -1734,6 +1767,7 @@ public final class DFPlayerStateService extends DFSystem {
         //DFProfile();
         GameObjectEffectHelper.BreakEffectLoopEvent(this.player, n"cool_perk_focused_state_fullscreen");
     }
+    //#endif
 
     //
     // Managed Effects
@@ -2815,6 +2849,7 @@ public final class DFPlayerStateService extends DFSystem {
         GameObject.SetAudioParameter(this.player, n"vfx_fullscreen_drugged_level", 0.00);
     }
 
+    //#if feature:humanity_loss
     //
     // Compatibility
     //
@@ -2831,7 +2866,7 @@ public final class DFPlayerStateService extends DFSystem {
         return false;
     }
 
-    private final func ShowIncompatibilityWarnings() -> Void {
+    private final func CheckWannabeEdgerunnerIncompatibility() -> Void {
         //DFProfile();
 
         // Invalid Configuration Checks
@@ -2848,8 +2883,9 @@ public final class DFPlayerStateService extends DFSystem {
         warning.title = GetLocalizedTextByKey(n"DarkFutureWarningWannabeEdgerunnerTitle");
         warning.message = GetLocalizedTextByKey(n"DarkFutureWarningWannabeEdgerunner");
         warning.iconID = t"";
-        this.NotificationService.QueueTutorial(warning);
+        DFNotificationService.Get().QueueTutorial(warning);
     }
+    //#endif
 
     //
     //  Registration
