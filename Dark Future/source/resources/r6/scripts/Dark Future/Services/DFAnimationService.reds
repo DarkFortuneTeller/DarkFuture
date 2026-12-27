@@ -17,14 +17,9 @@ import DarkFuture.Settings.{
     DFCrashAnimSetting
 }
 import DarkFuture.Main.{
-    DFMainSystem,
-    DFNeedsDatum,
     DFAddictionDatum,
     DFAddictionUpdateDatum,
-    DFHumanityLossDatum,
-    DFBiocorruptionDatum,
     MainSystemItemConsumedEvent,
-    DFFutureHoursData,
     DFTimeSkipData,
     DFTimeSkipType
 }
@@ -44,20 +39,20 @@ import DarkFuture.Conditions.{
     DFBiocorruptionConditionSystem,
     DFQueuedCrashType
 }
+
+//#if feature:blackout
 import DarkFuture.Gameplay.{
-    DFInteractionSystem,
-    DFImpairedDrivingSystem
+    DFBlackoutSystem,
+    DFBlackoutAnimDatum
 }
+//#endif
 
 //#if feature:relax
 import DarkFuture.Gameplay.DFRelaxActionSystem
 //#endif
 
 //#if feature:basic_needs
-import DarkFuture.Needs.{
-    DFEnergySystem,
-    DFGetHasNausea
-}
+import DarkFuture.Needs.DFGetHasNausea
 //#endif
 
 // AudioSystem - Don't play item action sounds immediately, instead allow the Animation Service
@@ -259,30 +254,8 @@ public final func DFSetRestrictionOverride(override: Bool) -> Void {
     }
 }
 
-// VehicleComponent - Add a method to force dismount the player from a bike.
-//                    Modified version of VehicleComponent.OnDelayedBikeKnockOffEvent().
-//
-@addMethod(VehicleComponent)
-public final func DarkFutureForceBikeDismount(player: ref<PlayerPuppet>) -> Void {
-    //DFProfile();
-    DFLogNoSystem(DFSystemlessDebugEnabled(), this, "####### FORCING BIKE DISMOUNT");
-    let bike: ref<BikeObject> = this.GetVehicle() as BikeObject;
-    let driver: ref<GameObject> = VehicleComponent.GetDriverMounted(bike.GetGame(), this.GetVehicle().GetEntityID());
-    if driver != null {
-        if IsDefined(driver as PlayerPuppet) {
-            DFLogNoSystem(DFSystemlessDebugEnabled(), this, "####### EXECUTING");
-            // Apply a collision vector that is offset by a few degrees to ensure that V is sent clear of the bike.
-            let collisionForceVector: Vector4 = -bike.GetLinearVelocity();
-            bike.AddCollisionForce(collisionForceVector);
-        } else {
-            DFLogNoSystem(DFSystemlessDebugEnabled(), this, "####### DRIVER NOT PLAYERPUPPET");
-        }
-    } else {
-        DFLogNoSystem(DFSystemlessDebugEnabled(), this, "####### DRIVER NULL");
-    }
-    this.ToggleVehicleSystems(false, false, false);
-}
-
+//#if feature:blackout
+// Keep this wrapper here to preserve its ordering with the Impaired Driving unmount hook.
 // VehicleObject - Check for animations when exiting a vehicle.
 //
 @wrapMethod(VehicleObject)
@@ -292,45 +265,12 @@ protected cb func OnUnmountingEvent(evt: ref<UnmountingEvent>) -> Bool {
 
     let mountChild: ref<GameObject> = GameInstance.FindEntityByID(this.GetGame(), evt.request.lowLevelMountingInfo.childId) as GameObject;
     if IsSystemEnabledAndRunning(DFAnimationService.Get()) && IsDefined(mountChild) && mountChild.IsPlayer() {
-        DFAnimationService.Get().CheckIfPlayerShouldBlackOut();
+        DFBlackoutSystem.Get().CheckIfPlayerShouldBlackOut();
     }
 
     return r;
 }
-
-public class BlackoutForceBikeDismountRecheckAnimValidityDelayCallback extends DFDelayCallback {
-    public static func Create() -> ref<DFDelayCallback> {
-        //DFProfile();
-        return new BlackoutForceBikeDismountRecheckAnimValidityDelayCallback();
-    }
-
-    public func InvalidateDelayID() -> Void {
-        //DFProfile();
-        DFAnimationService.Get().blackoutForceBikeDismountRecheckAnimValidityDelayID = GetInvalidDelayID();
-    }
-
-    public func Callback() -> Void {
-        //DFProfile();
-        DFAnimationService.Get().OnBlackoutForceBikeDismountCheckAnimValidity();
-    }
-}
-
-public class ContextuallyDelayedBlackoutAnimationDelayCallback extends DFDelayCallback {
-    public static func Create() -> ref<DFDelayCallback> {
-        //DFProfile();
-        return new ContextuallyDelayedBlackoutAnimationDelayCallback();
-    }
-
-    public func InvalidateDelayID() -> Void {
-        //DFProfile();
-        DFAnimationService.Get().contextuallyDelayedBlackoutAnimationDelayID = GetInvalidDelayID();
-    }
-
-    public func Callback() -> Void {
-        //DFProfile();
-        DFAnimationService.Get().TryToQueueBlackoutAnimation();
-    }
-}
+//#endif
 
 public class ContextuallyDelayedAddictionWithdrawalAnimationDelayCallback extends DFDelayCallback {
     public let addictionData: DFAddictionDatum;
@@ -404,41 +344,16 @@ private enum DFCrashAnimSeverity {
     Vomit = 2
 }
 
-private enum DFBlackoutAnimType {
-    Invalid = 0,
-    Full = 1,
-    Blocked = 2,
-    Vehicle = 3,
-    Bike = 4,
-    VehicleMoving = 5,
-    AutoDrive = 6
-}
-
-private enum DFBlackoutAnimFullSubtype {
-    Invalid = 0,
-    Back = 1,
-    Left = 2,
-    Right = 3
-}
-
-private enum DFBlackoutBikeDismountAnimType {
-    Invalid = 0,
-    Limited = 1,
-    Blocked = 2,
-    Full = 3
-}
-
 public struct DFAnimDatum {
     let type: DFAnimType;
     let consumableAnimData: DFConsumableAnimDatum;
+
+    //#if feature:blackout
     let blackoutAnimData: DFBlackoutAnimDatum;
+    //#endif
+
     let withdrawalAnimData: DFWithdrawalAnimDatum;
     let crashAnimData: DFCrashAnimDatum;
-}
-
-private struct DFBlackoutAnimDatum {
-    let type: DFBlackoutAnimType;
-    let subType: DFBlackoutAnimFullSubtype;
 }
 
 private struct DFWithdrawalAnimDatum {
@@ -526,15 +441,12 @@ public final class DFAnimationService extends DFSystem {
     private persistent let futureAllowedWithdrawalAnims: DFFutureAllowedWithdrawalAnims;
 
     private let QuestsSystem: ref<QuestsSystem>;
-    private let AutoDriveSystem: ref<AutoDriveSystem>;
     private let GameStateService: ref<DFGameStateService>;
     private let PlayerStateService: ref<DFPlayerStateService>;
     private let NotificationService: ref<DFNotificationService>;
-    private let EnergySystem: ref<DFEnergySystem>;
     private let NicotineAddictionSystem: ref<DFNicotineAddictionSystem>;
     private let AlcoholAddictionSystem: ref<DFAlcoholAddictionSystem>;
     private let NarcoticAddictionSystem: ref<DFNarcoticAddictionSystem>;
-    private let ImpairedDrivingSystem: ref<DFImpairedDrivingSystem>;
     private let BiocorruptionCondition: ref<DFBiocorruptionConditionSystem>;
 
     //#if feature:relax
@@ -546,8 +458,6 @@ public final class DFAnimationService extends DFSystem {
     private let queuedBlackoutAnim: DFAnimDatum;
     private let queuedWithdrawalAnim: DFAnimDatum;
     private let queuedCrashAnim: DFAnimDatum;
-    private let blackoutMotorcycleSequenceFailsafeCounter: Int32 = 0;
-    private let shouldRestoreRadioAfterBlackout: Bool = false;
 
     private let consumableAnimData: array<DFConsumableAnimDatum>;
     private let queuedFallbackFX: DFConsumableAnimFX;
@@ -555,24 +465,19 @@ public final class DFAnimationService extends DFSystem {
 
     private let factListenerAnimQuestPhaseDebugMessageID: Uint32;
     private let factListenerPlayQueuedAnimByID: Uint32;
-    private let factListenerPlayBlackoutAnim: Uint32;
     private let factListenerPlayWithdrawalAnim: Uint32;
     private let factListenerPlayCrashAnim: Uint32;
 
     public let processAnimQueueDelayID: DelayID;
     public let processFallbackFXQueueDelayID: DelayID;
     public let unsetRadioRestrictionOverrideDelayID: DelayID;
-    public let contextuallyDelayedBlackoutAnimationDelayID: DelayID;
     public let contextuallyDelayedAddictionWithdrawalAnimationDelayID: DelayID;
-    public let blackoutForceBikeDismountRecheckAnimValidityDelayID: DelayID;
     public let contextuallyDelayedCrashAnimationDelayID: DelayID;
     private const let processAnimQueueDelayInterval: Float = 0.01;
     private const let processAnimQueueDelayIntervalSlow: Float = 0.5;
     private const let processFallbackFXQueueDelayInterval: Float = 0.01;
     private const let unsetRadioRestrictionOverrideDelayInterval: Float = 0.5;
-    private const let contextuallyDelayedBlackoutAnimationDelayInterval: Float = 0.25;
     private const let contextuallyDelayedAddictionWithdrawalAnimationDelayInterval: Float = 0.25;
-    private const let blackoutForceBikeDismountRecheckAnimValidityDelayInterval: Float = 0.5;
     private const let contextuallyDelayedCrashAnimationDelayInterval: Float = 1.0;
     private const let maxPlaybackCountFood: Int32 = 1;
     private const let maxPlaybackCountDrugs: Int32 = 1;
@@ -628,15 +533,12 @@ public final class DFAnimationService extends DFSystem {
         //DFProfile();
         let gameInstance: GameInstance = GetGameInstance();
         this.QuestsSystem = gameInstance.GetQuestsSystem();
-        this.AutoDriveSystem = GameInstance.GetScriptableSystemsContainer(gameInstance).Get(NameOf<AutoDriveSystem>()) as AutoDriveSystem;
         this.GameStateService = DFGameStateService.GetInstance(gameInstance);
         this.PlayerStateService = DFPlayerStateService.GetInstance(gameInstance);
         this.NotificationService = DFNotificationService.GetInstance(gameInstance);
-        this.EnergySystem = DFEnergySystem.GetInstance(gameInstance);
         this.NicotineAddictionSystem = DFNicotineAddictionSystem.GetInstance(gameInstance);
         this.AlcoholAddictionSystem = DFAlcoholAddictionSystem.GetInstance(gameInstance);
         this.NarcoticAddictionSystem = DFNarcoticAddictionSystem.GetInstance(gameInstance);
-        this.ImpairedDrivingSystem = DFImpairedDrivingSystem.GetInstance(gameInstance);
         this.BiocorruptionCondition = DFBiocorruptionConditionSystem.GetInstance(gameInstance);
 
         //#if feature:relax
@@ -654,7 +556,7 @@ public final class DFAnimationService extends DFSystem {
         //DFProfile();
         this.factListenerAnimQuestPhaseDebugMessageID = this.QuestsSystem.RegisterListener(this.GetAnimDebugQuestPhaseGraphMessageIDQuestFact(), this, n"OnAnimDebugMessage");
         this.factListenerPlayQueuedAnimByID = this.QuestsSystem.RegisterListener(this.GetPlayQueuedAnimByIDActionQuestFact(), this, n"OnPlayQueuedAnimByID");
-        this.factListenerPlayBlackoutAnim = this.QuestsSystem.RegisterListener(this.GetStartBlackoutFactAction(), this, n"OnPlayBlackoutAnimFactChanged");
+
         this.factListenerPlayWithdrawalAnim = this.QuestsSystem.RegisterListener(this.GetStartWithdrawalFactAction(), this, n"OnPlayWithdrawalAnimFactChanged");
         this.factListenerPlayCrashAnim = this.QuestsSystem.RegisterListener(this.GetStartCrashFactAction(), this, n"OnPlayCrashAnimFactChanged");
     }
@@ -669,9 +571,6 @@ public final class DFAnimationService extends DFSystem {
         this.QuestsSystem.UnregisterListener(this.GetPlayQueuedAnimByIDActionQuestFact(), this.factListenerPlayQueuedAnimByID);
         this.factListenerPlayQueuedAnimByID = 0u;
 
-        this.QuestsSystem.UnregisterListener(this.GetStartBlackoutFactAction(), this.factListenerPlayBlackoutAnim);
-        this.factListenerPlayBlackoutAnim = 0u;
-
         this.QuestsSystem.UnregisterListener(this.GetStartWithdrawalFactAction(), this.factListenerPlayWithdrawalAnim);
         this.factListenerPlayWithdrawalAnim = 0u;
 
@@ -684,8 +583,7 @@ public final class DFAnimationService extends DFSystem {
         this.UnregisterProcessAnimQueueCallback();
         this.UnregisterProcessFallbackFXQueueCallback();
         this.UnregisterUnsetRadioRestrictionOverrideCallback();
-        this.UnregisterContextuallyDelayedBlackoutAnimation();
-        this.UnregisterBlackoutForceBikeDismountRecheckAnimValidity();
+
         this.UnregisterContextuallyDelayedAddictionWithdrawalAnimation();
         this.UnregisterContextuallyDelayedCrashAnimation();
     }
@@ -723,16 +621,6 @@ public final class DFAnimationService extends DFSystem {
             this.ClearQueuedAnims(withdrawalFlags);
         }
 
-        if ArrayContains(changedSettings, "blackoutEnabled") {
-            this.UnregisterBlackoutForceBikeDismountRecheckAnimValidity();
-            this.UnregisterContextuallyDelayedBlackoutAnimation();
-            let blackoutFlags: DFClearQueuedAnimFlags;
-            blackoutFlags.clearBlackout = true;
-            blackoutFlags.clearCrash = true;
-            this.ClearQueuedAnims(blackoutFlags);
-            this.CheckIfPlayerShouldBlackOut();
-        }
-
         if ArrayContains(changedSettings, "crashAnimationSetting") {
             this.UnregisterContextuallyDelayedCrashAnimation();
             let crashFlags: DFClearQueuedAnimFlags;
@@ -755,7 +643,7 @@ public final class DFAnimationService extends DFSystem {
     //
     //  Relax Action
     //
-    private final func IsInRelaxActionMode() -> Bool {
+    public final func IsInRelaxActionMode() -> Bool {
         //DFProfile();
 
         //#if feature:relax
@@ -976,256 +864,43 @@ public final class DFAnimationService extends DFSystem {
         return anim;
     }
 
+    //#if feature:blackout
     //
     // Blackout Animations
     //
     public final func TryToQueueBlackoutAnimation() -> Void {
         //DFProfile();
-        if DFRunGuard(this) { return; }
-
-        DFLog(this, "-----------");
-        DFLog(this, "-----------");
-        DFLog(this, "TryToStartBlackoutAnimation");
-        DFLog(this, "-----------");
-        DFLog(this, "-----------");
-
-        if NotEquals(this.Settings.blackoutEnabled, true) {
-            DFLog(this, "    Setting disabled!");
-            return;
-        }
-
-        if NotEquals(this.queuedBlackoutAnim.type, DFAnimType.Invalid) {
-            DFLog(this, "    Ignoring request, a blackout animation is already queued!");
-            return;
-        }
-
-        if Equals(this.currentlyPlayingAnimType, DFAnimType.Blackout) {
-            DFLog(this, "    Ignoring request, a blackout animation is currently playing!");
-            return;
-        }
-
-        let gs: GameState = this.GameStateService.GetGameState(this);
-        if Equals(gs, GameState.Valid) {
-            DFLog(this, "    Game State is Valid, continuing.");
-        } else if Equals(gs, GameState.TemporarilyInvalid) {
-            DFLog(this, "    Game State is Temporarily Invalid, checking again.");
-            this.RegisterContextuallyDelayedBlackoutAnimation();
-            return;
-        }
-
-        if this.ImpairedDrivingSystem.controlLossHappeningNow {
-            DFLog(this, "    Impaired driving action in progress, checking again.");
-            this.RegisterContextuallyDelayedBlackoutAnimation();
-            return;
-        }
-
-        let gameInstance: GameInstance = GetGameInstance();
-
-        let vehicleObj: wref<VehicleObject>;
-        VehicleComponent.GetVehicle(gameInstance, this.player, vehicleObj);
-        let vc: wref<VehicleComponent> = vehicleObj.GetVehicleComponent();
-
-        if !this.IsPlayerInAllowedStateForBlackoutAnimation() {
-            DFLog(this, "    Player is not in allowed state for blackout animation, checking again.");
-            this.RegisterContextuallyDelayedBlackoutAnimation();
-            return;
-        }
-
-        let blackoutAnim: DFAnimDatum;
-        blackoutAnim.type = DFAnimType.Blackout;
-
-        let hasSpaceBehind: Bool = this.PlayerHasSpaceBehind(0.90, 1.50, 1.25);
-        let hasSpaceLeft: Bool = this.PlayerHasSpaceLeft(0.90, 1.50, 1.25);
-        let hasSpaceRight: Bool = this.PlayerHasSpaceRight(0.90, 1.50, 1.25);
-        let cliffBehind: Bool = this.IsCliffBehind();
-        let floorTooSteep: Bool = this.IsFloorTooSteep();
-
-        let validFullAnims: array<DFBlackoutAnimFullSubtype>;
-        if !floorTooSteep {
-            if !cliffBehind && hasSpaceBehind {
-                DFLog(this, "    Full - Back allowed!");
-                ArrayPush(validFullAnims, DFBlackoutAnimFullSubtype.Back);
-            }
-
-            if hasSpaceLeft {
-                DFLog(this, "    Full - Left allowed!");
-                ArrayPush(validFullAnims, DFBlackoutAnimFullSubtype.Left);
-            }
-
-            if hasSpaceRight {
-                DFLog(this, "    Full - Right allowed!");
-                ArrayPush(validFullAnims, DFBlackoutAnimFullSubtype.Right);
-            }
-        }
-
-        if IsDefined(vehicleObj) && IsDefined(vc) {
-            if vehicleObj.IsQuest() {
-                DFLog(this, "    In a quest vehicle, checking again.");
-                this.RegisterContextuallyDelayedBlackoutAnimation();
-                return;
-
-            } else if vehicleObj == (vehicleObj as BikeObject) {
-                let recordID: TweakDBID = vc.GetVehicle().GetRecordID();
-                let vehicleRecord: ref<Vehicle_Record> = TweakDBInterface.GetVehicleRecord(recordID);
-                let vehicleDataPackage: ref<VehicleDataPackage_Record> = vehicleRecord.VehDataPackage();
-                let collisionForce: Vector4 = -vehicleObj.GetLinearVelocity();
-
-                if Vector4.Length(collisionForce) > (vehicleDataPackage.KnockOffForce() * 1.5) && Vector4.Length(collisionForce) <= (vehicleDataPackage.KnockOffForce() * 1.75) {
-                    DFLog(this, "    On a motorcycle and within speed tolerance; starting sequence!");
-                    vc.DarkFutureForceBikeDismount(this.player);
-                    this.RegisterBlackoutForceBikeDismountCheckAnimValidity();
-                } else {
-                    DFLog(this, "    On a motorcycle, but going too fast/slow for forced dismount!");
-                    if Vector4.Length(collisionForce) > (vehicleDataPackage.KnockOffForce() * 1.75) {
-                        DFLog(this, "        Forcing brakes!");
-                        vehicleObj.ForceBrakesUntilStoppedOrFor(4.0);
-                    }
-
-                    this.RegisterContextuallyDelayedBlackoutAnimation();
-                    return;
-                }
-            } else if VehicleComponent.IsDriver(gameInstance, this.player) {
-                if this.AutoDriveSystem.GetAutodriveEnabled() {
-                    if this.AutoDriveSystem.GetAutodriveIsDelamain() {
-                        DFLog(this, "    In a Delamain! Checking again.");
-                        this.RegisterContextuallyDelayedBlackoutAnimation();
-                    } else {
-                        DFLog(this, "    In a vehicle (moving) with AutoDrive; stopping vehicle and starting sequence!");
-                        this.AutoDriveSystem.SetAutodriveEnabled(false);
-                        vehicleObj.ForceBrakesUntilStoppedOrFor(4.0);
-                        blackoutAnim.blackoutAnimData.type = DFBlackoutAnimType.AutoDrive;
-                        this.QueueAnimation(blackoutAnim);
-                    }
-
-                } else if this.GetVehicleSpeedInMph(vehicleObj) > 1 {
-                    DFLog(this, "    In a vehicle (moving); starting sequence!");
-                    vehicleObj.ForceBrakesUntilStoppedOrFor(4.0);
-                    blackoutAnim.blackoutAnimData.type = DFBlackoutAnimType.VehicleMoving;
-                    this.QueueAnimation(blackoutAnim);
-                } else {
-                    DFLog(this, "    In a vehicle (stationary); playing anim!");
-                    blackoutAnim.blackoutAnimData.type = DFBlackoutAnimType.Vehicle;
-                    this.QueueAnimation(blackoutAnim);
-                }
-            } else {
-                DFLog(this, "    Passenger in a vehicle, checking again.");
-                this.RegisterContextuallyDelayedBlackoutAnimation();
-            }
-        } else if ArraySize(validFullAnims) > 0 {
-            DFLog(this, "    Playing full anim!");
-            blackoutAnim.blackoutAnimData.type = DFBlackoutAnimType.Full;
-            blackoutAnim.blackoutAnimData.subType = validFullAnims[RandRangeInclusive(0, ArraySize(validFullAnims) - 1)];
-
-            this.QueueAnimation(blackoutAnim);
-
-        } else {
-            DFLog(this, "    Playing blocked anim!");
-
-            blackoutAnim.blackoutAnimData.type = DFBlackoutAnimType.Blocked;
-            this.QueueAnimation(blackoutAnim);
-        }
+        DFBlackoutSystem.Get().TryToQueueBlackoutAnimation();
     }
 
-    private final func GetVehicleSpeedInMph(vehicleObj: ref<VehicleObject>) -> Int32 {
+    public final func ClearQueuedBlackoutAndCrash() -> Void {
         //DFProfile();
-        let speedValue: Int32 = -1;
-
-        if IsDefined(vehicleObj) {
-            let rawSpeed: Float = vehicleObj.GetCurrentSpeed();
-            let velocity: Float = AbsF(rawSpeed);
-            let multiplier: Float = GameInstance.GetStatsDataSystem(GetGameInstance()).GetValueFromCurve(n"vehicle_ui", velocity, n"speed_to_multiplier");
-            speedValue = RoundMath(velocity * multiplier);
-        }
-
-        return speedValue;
+        let blackoutFlags: DFClearQueuedAnimFlags;
+        blackoutFlags.clearBlackout = true;
+        blackoutFlags.clearCrash = true;
+        this.ClearQueuedAnims(blackoutFlags);
     }
 
-    private final func GetLastBlackoutHoursSleptFact() -> CName {
+    public final func IsBlackoutPlaying() -> Bool {
         //DFProfile();
-        return n"df_fact_last_blackout_hours_slept";
+        return Equals(this.currentlyPlayingAnimType, DFAnimType.Blackout);
     }
 
-    private final func OnPlayBlackoutAnimFactChanged(value: Int32) -> Void {
+    public final func IsBlackoutQueued() -> Bool {
         //DFProfile();
-        if value == 0 {
-            // Clear the notification queue prior to blacking out.
-            this.NotificationService.ClearAllNotificationQueues();
-
-            // Calculate future hours.
-            let calculatedFutureHours: DFFutureHoursData = DFInteractionSystem.Get().GetCalculatedValuesForFutureHours(DFTimeSkipType.Blackout, GameTime.Hours(GameInstance.GetTimeSystem(GetGameInstance()).GetGameTime()));
-
-            // "Sleep"
-            let hoursSlept: Int32 = this.QuestsSystem.GetFact(this.GetLastBlackoutHoursSleptFact());
-            let tsd: DFTimeSkipData;
-            tsd.hoursSkipped = hoursSlept;
-            tsd.targetNeedValues = calculatedFutureHours.futureNeedsData[hoursSlept - 1];
-            tsd.targetAddictionValues = calculatedFutureHours.futureAddictionData[hoursSlept - 1];
-            tsd.targetHumanityLossValues = calculatedFutureHours.futureHumanityLossData[hoursSlept - 1];
-            tsd.targetBiocorruptionValues = calculatedFutureHours.futureBiocorruptionData[hoursSlept - 1];
-            tsd.timeSkipType = DFTimeSkipType.Blackout;
-            tsd.skipSevereNeedMessage = true;
-            DFMainSystem.Get().DispatchTimeSkipFinishedEvent(tsd);
-
-            // Standard time skip handling.
-            GameTimeUtils.FastForwardPlayerState(this.player);
-
-            // Restore radio.
-            this.HandleRadioOnBlackout(true);
-
-            // Tell the rest of the system that the animation finished playing.
-            this.OnAnimFinishedPlaying();
-        }
+        return NotEquals(this.queuedBlackoutAnim.type, DFAnimType.Invalid);
     }
 
-    public final func OnBlackoutForceBikeDismountCheckAnimValidity() -> Void {
+    public final func GetNextBlackoutShouldIncludeCrashFact() -> CName {
         //DFProfile();
-        if (this.player.IsMovingHorizontally() || this.player.IsMovingVertically() || VehicleComponent.IsMountedToVehicle(GetGameInstance(), this.player)) && this.blackoutMotorcycleSequenceFailsafeCounter < 50 {
-            DFLog(this, "    Player still moving, trying again. Failsafe counter: " + ToString(this.blackoutMotorcycleSequenceFailsafeCounter));
-            this.blackoutMotorcycleSequenceFailsafeCounter += 1;
-            this.RegisterBlackoutForceBikeDismountCheckAnimValidity();
-            return;
-        }
-
-        // Reset the counter.
-        this.blackoutMotorcycleSequenceFailsafeCounter = 0;
-
-        if !this.IsPlayerInAllowedStateForForcedBikeDismountBlackoutAnimation() {
-            DFLog(this, "    Player in invalid state after dismount (such as swimming); playing alternative anim!");
-            this.QuestsSystem.SetFact(this.GetBlackoutForceBikeDismountAnimValidityStateFact(), EnumInt<DFBlackoutBikeDismountAnimType>(DFBlackoutBikeDismountAnimType.Limited));
-
-        } else if this.IsFloorTooSteep() || !this.PlayerHasSpaceBehind(0.90, 1.50, 1.25) || this.IsCliffBehind() {
-            DFLog(this, "    Floor too steep or no room behind; playing blocked anim!");
-            this.QuestsSystem.SetFact(this.GetBlackoutForceBikeDismountAnimValidityStateFact(), EnumInt<DFBlackoutBikeDismountAnimType>(DFBlackoutBikeDismountAnimType.Blocked));
-
-        } else {
-            DFLog(this, "    Playing full anim!");
-            this.QuestsSystem.SetFact(this.GetBlackoutForceBikeDismountAnimValidityStateFact(), EnumInt<DFBlackoutBikeDismountAnimType>(DFBlackoutBikeDismountAnimType.Full));
-        }
-
-        let blackoutAnim: DFAnimDatum;
-        blackoutAnim.type = DFAnimType.Blackout;
-        blackoutAnim.blackoutAnimData.type = DFBlackoutAnimType.Bike;
-        this.QueueAnimation(blackoutAnim);
+        return n"df_fact_next_blackout_include_vomit";
     }
+    //#endif
 
-    private final func HandleRadioOnBlackout(turnOn: Bool) -> Void {
-        //DFProfile();
-        DFLog(this, "    Handling radio: " + ToString(turnOn));
-        if turnOn {
-            if this.shouldRestoreRadioAfterBlackout {
-                this.shouldRestoreRadioAfterBlackout = false;
-                DarkFutureSendRadioEvent(this.player, true, false, 0);
-            }
-        } else {
-            let pocketRadio: ref<PocketRadio> = this.player.GetPocketRadio();
-            if pocketRadio.IsActive() {
-                this.shouldRestoreRadioAfterBlackout = true;
-                DarkFutureSendRadioEvent(this.player, false, false, -1);
-            }
-        }
-    }
-
-    private final func IsFloorTooSteep() -> Bool {
+    //
+    // Terrain checks shared by blackout and crash animations
+    //
+    public final func IsFloorTooSteep() -> Bool {
         //DFProfile();
         let floorAngle: Float;
         if SpatialQueriesHelper.GetFloorAngle(this.player, floorAngle) && floorAngle >= TDB.GetFloat(t"AIGeneralSettings.maxAllowedIncapacitatedFloorAngle") {
@@ -1254,112 +929,6 @@ public final class DFAnimationService extends DFSystem {
         return false;
     }
 
-    public final func IsCliffBehind() -> Bool {
-        //DFProfile();
-        let raycastResult: TraceResult;
-        let floorAngle: Float;
-        let playerWorldPos: Vector4 = this.player.GetWorldPosition();
-        let startPosition: Vector4 = playerWorldPos + Vector4(0.00, 0.00, 0.00, 0.00);
-        let endPosition: Vector4 = playerWorldPos + Vector4(0.00, 0.00, -1.5, 0.00);
-        if GameInstance.GetSpatialQueriesSystem(GetGameInstance()).SyncRaycastByCollisionGroup(startPosition, endPosition, n"Static", raycastResult, true, false) {
-            floorAngle = Vector4.GetAngleBetween(Cast<Vector4>(raycastResult.normal), this.player.GetWorldUp());
-            if floorAngle >= TDB.GetFloat(t"AIGeneralSettings.maxAllowedIncapacitatedFloorAngle") {
-                DFLog(this, "      - Cliff behind!");
-                return true;
-            } else {
-                return false;
-            }
-        };
-        return false;
-    }
-
-    private final func PlayerHasSpaceBehind(areaWidth: Float, areaLength: Float, areaHeight: Float) -> Bool {
-        //DFProfile();
-        let gameInstance: GameInstance = GetGameInstance();
-        let SQS: ref<SpatialQueriesSystem> = GameInstance.GetSpatialQueriesSystem(gameInstance);
-
-        let boxDimensions: Vector4;
-        let boxOrientation: EulerAngles;
-        let fitTestOvelap: TraceResult;
-        let overlapSuccessStatic: Bool;
-        let overlapSuccessVehicle: Bool;
-        let queryDirection: Vector4 = this.player.GetWorldForward() * -1.0;
-        queryDirection.Z = 0.00;
-        queryDirection = Vector4.Normalize(queryDirection);
-        boxDimensions.X = areaWidth * 0.50;
-        boxDimensions.Y = areaLength * 0.50;
-        boxDimensions.Z = areaHeight * 0.50;
-        let queryPosition: Vector4 = this.player.GetWorldPosition();
-        queryPosition.Z += boxDimensions.Z + 0.6; // Ground clearance
-        queryPosition += boxDimensions.Y * queryDirection;
-        boxOrientation = Quaternion.ToEulerAngles(Quaternion.BuildFromDirectionVector(queryDirection));
-        overlapSuccessStatic = SQS.Overlap(boxDimensions, queryPosition, boxOrientation, n"Static", fitTestOvelap);
-        overlapSuccessVehicle = SQS.Overlap(boxDimensions, queryPosition, boxOrientation, n"Vehicle", fitTestOvelap);
-        let hasSpace: Bool = !overlapSuccessStatic && !overlapSuccessVehicle;
-        if !hasSpace {
-            DFLog(this, "      - Not enough space behind!");
-        }
-        return hasSpace;
-    }
-
-    private final func PlayerHasSpaceLeft(areaWidth: Float, areaLength: Float, areaHeight: Float) -> Bool {
-        //DFProfile();
-        let gameInstance: GameInstance = GetGameInstance();
-        let SQS: ref<SpatialQueriesSystem> = GameInstance.GetSpatialQueriesSystem(gameInstance);
-
-        let boxDimensions: Vector4;
-        let boxOrientation: EulerAngles;
-        let fitTestOvelap: TraceResult;
-        let overlapSuccessStatic: Bool;
-        let overlapSuccessVehicle: Bool;
-        let queryDirection: Vector4 = this.player.GetWorldRight() * -1.0;
-        queryDirection.Z = 0.00;
-        queryDirection = Vector4.Normalize(queryDirection);
-        boxDimensions.X = areaWidth * 0.50;
-        boxDimensions.Y = areaLength * 0.50;
-        boxDimensions.Z = areaHeight * 0.50;
-        let queryPosition: Vector4 = this.player.GetWorldPosition();
-        queryPosition.Z += boxDimensions.Z + 0.6; // Ground clearance
-        queryPosition += boxDimensions.Y * queryDirection;
-        boxOrientation = Quaternion.ToEulerAngles(Quaternion.BuildFromDirectionVector(queryDirection));
-        overlapSuccessStatic = SQS.Overlap(boxDimensions, queryPosition, boxOrientation, n"Static", fitTestOvelap);
-        overlapSuccessVehicle = SQS.Overlap(boxDimensions, queryPosition, boxOrientation, n"Vehicle", fitTestOvelap);
-        let hasSpace: Bool = !overlapSuccessStatic && !overlapSuccessVehicle;
-        if !hasSpace {
-            DFLog(this, "      - Not enough space behind!");
-        }
-        return hasSpace;
-    }
-
-    private final func PlayerHasSpaceRight(areaWidth: Float, areaLength: Float, areaHeight: Float) -> Bool {
-        //DFProfile();
-        let gameInstance: GameInstance = GetGameInstance();
-        let SQS: ref<SpatialQueriesSystem> = GameInstance.GetSpatialQueriesSystem(gameInstance);
-
-        let boxDimensions: Vector4;
-        let boxOrientation: EulerAngles;
-        let fitTestOvelap: TraceResult;
-        let overlapSuccessStatic: Bool;
-        let overlapSuccessVehicle: Bool;
-        let queryDirection: Vector4 = this.player.GetWorldRight();
-        queryDirection.Z = 0.00;
-        queryDirection = Vector4.Normalize(queryDirection);
-        boxDimensions.X = areaWidth * 0.50;
-        boxDimensions.Y = areaLength * 0.50;
-        boxDimensions.Z = areaHeight * 0.50;
-        let queryPosition: Vector4 = this.player.GetWorldPosition();
-        queryPosition.Z += boxDimensions.Z + 0.6; // Ground clearance
-        queryPosition += boxDimensions.Y * queryDirection;
-        boxOrientation = Quaternion.ToEulerAngles(Quaternion.BuildFromDirectionVector(queryDirection));
-        overlapSuccessStatic = SQS.Overlap(boxDimensions, queryPosition, boxOrientation, n"Static", fitTestOvelap);
-        overlapSuccessVehicle = SQS.Overlap(boxDimensions, queryPosition, boxOrientation, n"Vehicle", fitTestOvelap);
-        let hasSpace: Bool = !overlapSuccessStatic && !overlapSuccessVehicle;
-        if !hasSpace {
-            DFLog(this, "      - Not enough space behind!");
-        }
-        return hasSpace;
-    }
-
     private final func PlayerHasSpaceInFront() -> Bool {
         //DFProfile();
         let hasSpace: Bool = SpatialQueriesHelper.HasSpaceInFront(this.player, 0.6, 0.90, 1.50, 1.25);
@@ -1367,49 +936,6 @@ public final class DFAnimationService extends DFSystem {
             DFLog(this, "      - Not enough space in front!");
         }
         return hasSpace;
-    }
-
-    private final func IsExitVehicleBlocked() -> Bool {
-        //DFProfile();
-        let vehicle: ref<VehicleObject>;
-        let vehicleWeak: wref<VehicleObject>;
-        let gameInstance: GameInstance = GetGameInstance();
-
-        if StatusEffectSystem.ObjectHasStatusEffectWithTag(this.player, n"VehicleScene") {
-            return true;
-        };
-        if StatusEffectSystem.ObjectHasStatusEffectWithTag(this.player, n"VehicleCombat") {
-            return true;
-        };
-        if StatusEffectSystem.ObjectHasStatusEffectWithTag(this.player, n"VehicleBlockExit") {
-            return true;
-        };
-        if GameInstance.GetPhotoModeSystem(gameInstance).IsPhotoModeActive() {
-            return true;
-        };
-        if GameInstance.GetRacingSystem(gameInstance).IsRaceInProgress() {
-            return true;
-        };
-
-        VehicleComponent.GetVehicle(gameInstance, this.player, vehicleWeak);
-        vehicle = vehicleWeak;
-        if IsDefined(vehicle) && vehicle.IsFlippedOver() && vehicle.RecordHasTag(n"Important") {
-            return true;
-        };
-
-        return false;
-    }
-
-    public final func CheckIfPlayerShouldBlackOut() -> Void {
-        //DFProfile();
-        if this.Settings.blackoutEnabled && this.EnergySystem.GetNeedValue() == 0.0 {
-            this.TryToQueueBlackoutAnimation();
-        }
-    }
-
-    public final func IsBlackoutQueued() -> Bool {
-        //DFProfile();
-        return NotEquals(this.queuedBlackoutAnim.type, DFAnimType.Invalid);
     }
 
     //
@@ -1771,16 +1297,6 @@ public final class DFAnimationService extends DFSystem {
         return n"df_fact_action_play_anim_by_id";
     }
 
-    private final func GetFullBlackoutAnimSubtypeFactAction() -> CName {
-        //DFProfile();
-        return n"df_fact_blackout_anim_full_subtype";
-    }
-
-    private final func GetStartBlackoutFactAction() -> CName {
-        //DFProfile();
-        return n"df_fact_start_blackout_anim";
-    }
-
     private final func GetStartCrashFactAction() -> CName {
         //DFProfile();
         return n"df_fact_start_crash_anim";
@@ -1789,21 +1305,6 @@ public final class DFAnimationService extends DFSystem {
     private final func GetCrashAnimSeverityFact() -> CName {
         //DFProfile();
         return n"df_fact_crash_anim_severity";
-    }
-
-    public final func GetNextBlackoutShouldIncludeCrashFact() -> CName {
-        //DFProfile();
-        return n"df_fact_next_blackout_include_vomit";
-    }
-
-    private final func GetBlackoutForceBikeDismountCheckAnimValidityFactAction() -> CName {
-        //DFProfile();
-        return n"df_fact_action_blackout_force_bike_dismount_check_anim_validity";
-    }
-
-    private final func GetBlackoutForceBikeDismountAnimValidityStateFact() -> CName {
-        //DFProfile();
-        return n"df_fact_blackout_force_bike_dismount_anim_validity_state";
     }
 
     private final func GetAddictionWithdrawalAnimSeverityFact() -> CName {
@@ -2109,16 +1610,6 @@ public final class DFAnimationService extends DFSystem {
         RegisterDFDelayCallback(this.DelaySystem, UnsetRadioRestrictionOverrideDelayCallback.Create(), this.unsetRadioRestrictionOverrideDelayID, this.unsetRadioRestrictionOverrideDelayInterval);
     }
 
-    private final func RegisterContextuallyDelayedBlackoutAnimation() -> Void {
-        //DFProfile();
-        RegisterDFDelayCallback(this.DelaySystem, ContextuallyDelayedBlackoutAnimationDelayCallback.Create(), this.contextuallyDelayedBlackoutAnimationDelayID, this.contextuallyDelayedBlackoutAnimationDelayInterval);
-    }
-
-    public final func RegisterBlackoutForceBikeDismountCheckAnimValidity() -> Void {
-        //DFProfile();
-        RegisterDFDelayCallback(this.DelaySystem, BlackoutForceBikeDismountRecheckAnimValidityDelayCallback.Create(), this.blackoutForceBikeDismountRecheckAnimValidityDelayID, this.blackoutForceBikeDismountRecheckAnimValidityDelayInterval);
-    }
-
     public final func RegisterContextuallyDelayedAddictionWithdrawalAnimation(addictionData: DFAddictionDatum, timeSkipType: DFTimeSkipType) -> Void {
         //DFProfile();
         RegisterDFDelayCallback(this.DelaySystem, ContextuallyDelayedAddictionWithdrawalAnimationDelayCallback.Create(addictionData, timeSkipType), this.contextuallyDelayedAddictionWithdrawalAnimationDelayID, this.contextuallyDelayedAddictionWithdrawalAnimationDelayInterval);
@@ -2145,16 +1636,6 @@ public final class DFAnimationService extends DFSystem {
     private final func UnregisterUnsetRadioRestrictionOverrideCallback() -> Void {
         //DFProfile();
         UnregisterDFDelayCallback(this.DelaySystem, this.unsetRadioRestrictionOverrideDelayID);
-    }
-
-    private final func UnregisterContextuallyDelayedBlackoutAnimation() -> Void {
-        //DFProfile();
-        UnregisterDFDelayCallback(this.DelaySystem, this.contextuallyDelayedBlackoutAnimationDelayID);
-    }
-
-    private final func UnregisterBlackoutForceBikeDismountRecheckAnimValidity() -> Void {
-        //DFProfile();
-        UnregisterDFDelayCallback(this.DelaySystem, this.blackoutForceBikeDismountRecheckAnimValidityDelayID);
     }
 
     private final func UnregisterContextuallyDelayedAddictionWithdrawalAnimation() -> Void {
@@ -2260,23 +1741,6 @@ public final class DFAnimationService extends DFSystem {
         DFLog(this, "        allowedGroundCondition (expected true): " + ToString(allowedGroundCondition));
         DFLog(this, "        isUploadingQuickhacks (expected false): " + ToString(isUploadingQuickhacks));
         DFLog(this, "        isPlayerPursuedByNCPD (expected false): " + ToString(isPlayerPursuedByNCPD));
-
-        return false;
-    }
-
-    public final func IsPlayerInAllowedStateForForcedBikeDismountBlackoutAnimation() -> Bool {
-        //DFProfile();
-        let validGameState: Bool = this.GameStateService.IsValidGameState(this);
-        let isSwimming: Bool = PlayerPuppet.IsSwimming(this.player);
-
-        if validGameState &&
-            !isSwimming {
-                return true;
-        }
-
-        DFLog(this, "    Returning false. State: ");
-        DFLog(this, "        validGameState (expected true): " + ToString(validGameState));
-        DFLog(this, "        isSwimming (expected false): "  + ToString(isSwimming));
 
         return false;
     }
@@ -2479,43 +1943,6 @@ public final class DFAnimationService extends DFSystem {
 
         DFLog(this, "    Returning false. State: ");
         DFLog(this, "        noDialogueChoiceHubsShown (Expected: true): " + ToString(noDialogueChoiceHubsShown) + ", overridden by inRelaxActionMode: " + ToString(inRelaxActionMode));
-
-        return false;
-    }
-
-    public final func IsPlayerInAllowedStateForBlackoutAnimation() -> Bool {
-        //DFProfile();
-        let bbDefs: ref<AllBlackboardDefinitions> = GetAllBlackboardDefs();
-
-        let psmBBoard: ref<IBlackboard> = this.player.GetPlayerStateMachineBlackboard();
-        let uiBBoard: ref<IBlackboard> = GameInstance.GetBlackboardSystem(GetGameInstance()).Get(bbDefs.UIInteractions);
-        let dialogChoiceHubs: DialogChoiceHubs = FromVariant<DialogChoiceHubs>(uiBBoard.GetVariant(bbDefs.UIInteractions.DialogChoiceHubs));
-        let noDialogueChoiceHubsShown: Bool = ArraySize(dialogChoiceHubs.choiceHubs) == 0;
-        let inRelaxActionMode: Bool = this.IsInRelaxActionMode();
-
-        let variantData: Variant = psmBBoard.GetVariant(GetAllBlackboardDefs().PlayerStateMachine.SecurityZoneData);
-        let securityData: SecurityAreaData;
-        if IsDefined(variantData) {
-            securityData = FromVariant<SecurityAreaData>(variantData);
-        };
-
-        let blockTimeSkip: Bool = psmBBoard.GetInt(bbDefs.PlayerStateMachine.Combat) == 1 ||
-                                  StatusEffectSystem.ObjectHasStatusEffectWithTag(this.player, n"NoTimeSkip") ||
-                                  this.player.IsMovingVertically() ||
-                                  PlayerPuppet.IsSwimming(this.player) ||
-                                  securityData.securityAreaType > ESecurityAreaType.SAFE ||
-                                  GameInstance.GetPhoneManager(GetGameInstance()).IsPhoneCallActive() ||
-                                  psmBBoard.GetBool(bbDefs.PlayerStateMachine.Carrying);
-
-        if this.IsPlayerInAllowedStateForAnyAnimation(true, this.IsExitVehicleBlocked()) &&
-            (noDialogueChoiceHubsShown || inRelaxActionMode) &&
-            (!blockTimeSkip || inRelaxActionMode) {
-                return true;
-        }
-
-        DFLog(this, "    Returning false. State: ");
-        DFLog(this, "        noDialogueChoiceHubsShown (Expected: true): " + ToString(noDialogueChoiceHubsShown) + ", overridden by inRelaxActionMode: " + ToString(inRelaxActionMode));
-        DFLog(this, "        blockTimeSkip (Expected: false): " + ToString(blockTimeSkip) + ", overridden by inRelaxActionMode: " + ToString(inRelaxActionMode));
 
         return false;
     }
@@ -2798,17 +2225,20 @@ public final class DFAnimationService extends DFSystem {
         // and always play last in a specific sequence.
         let shouldProcessQueue: Bool = false;
         let shouldUnqueueWithdrawalAnim: Bool = false;
-        let shouldClearOverdoseNotification: Bool = false;
         let invalidAnim: DFAnimDatum;
         let slow: Bool;
 
         if Equals(anim.type, DFAnimType.Blackout) {
+            //#if feature:blackout
             this.queuedBlackoutAnim = anim;
             shouldProcessQueue = true;
             // Don't play Withdrawal animation with Blackout.
             shouldUnqueueWithdrawalAnim = true;
-            shouldClearOverdoseNotification = true;
             this.ForceStopRelaxActionMode();
+
+            // This type of notification feels out of place after waking up, so clear it now.
+            this.NotificationService.ClearOverdoseNotification();
+            //#endif
 
         } else if Equals(anim.type, DFAnimType.Crash) {
             this.queuedCrashAnim = anim;
@@ -2842,11 +2272,6 @@ public final class DFAnimationService extends DFSystem {
                 ArrayInsert(this.queuedAnims, 0, anim);
                 shouldProcessQueue = true;
             }
-        }
-
-        if shouldClearOverdoseNotification {
-            // This type of notification feels out of place after waking up, so clear it now.
-            this.NotificationService.ClearOverdoseNotification();
         }
 
         if shouldUnqueueWithdrawalAnim {
@@ -2946,10 +2371,12 @@ public final class DFAnimationService extends DFSystem {
             this.QuestsSystem.SetFact(this.GetPlayQueuedAnimByIDActionQuestFact(), anim.consumableAnimData.id);
 
         } else if Equals(anim.type, DFAnimType.Blackout) {
-            this.HandleRadioOnBlackout(false);
+            //#if feature:blackout
+            let blackoutSystem: ref<DFBlackoutSystem> = DFBlackoutSystem.Get();
+            blackoutSystem.HandleRadioOnBlackout(false);
             this.currentlyPlayingAnimType = DFAnimType.Blackout;
-            this.QuestsSystem.SetFact(this.GetFullBlackoutAnimSubtypeFactAction(), EnumInt<DFBlackoutAnimFullSubtype>(anim.blackoutAnimData.subType));
-            this.QuestsSystem.SetFact(this.GetStartBlackoutFactAction(), EnumInt<DFBlackoutAnimType>(anim.blackoutAnimData.type));
+            blackoutSystem.Play(anim.blackoutAnimData);
+            //#endif
 
         } else if Equals(anim.type, DFAnimType.Withdrawal) {
             // Set first time playback and message data, and clear flags that would have allowed this anim to play in the future.

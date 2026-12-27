@@ -27,6 +27,7 @@ import DarkFuture.Gameplay.{
     DFRandomEncounterSystem,
     DFStashCraftingSystem,
     DFModCompatSystem,
+    DFBlackoutSystem,
     DFImpairedDrivingSystem,
     DFRelaxActionSystem
 }
@@ -381,6 +382,9 @@ public final class DFMainSystem extends ScriptableSystem {
         ArrayPush(systems, DFStashCraftingSystem.GetInstance(gameInstance));
         ArrayPush(systems, DFRandomEncounterSystem.GetInstance(gameInstance));
         ArrayPush(systems, DFRelaxActionSystem.GetInstance(gameInstance));
+
+        // Energy can request a blackout during InitSpecific.
+        ArrayPush(systems, DFBlackoutSystem.GetInstance(gameInstance));
 
         // Basic Needs
         ArrayPush(systems, DFHydrationSystem.GetInstance(gameInstance));
