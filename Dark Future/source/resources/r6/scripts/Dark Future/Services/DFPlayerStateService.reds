@@ -50,6 +50,10 @@ import DarkFuture.Conditions.{
 }
 import DarkFuture.Gameplay.DFInteractionSystem
 
+//#if feature:hud_needs
+import DarkFuture.UI.DFHUDSystem
+//#endif
+
 enum DFOutOfBreathReason {
     LowHydrationNotification = 0,
     SprintingDashingWithLowHydration = 1,
@@ -1205,6 +1209,29 @@ public final class DFPlayerStateService extends DFSystem {
         }
     }
 
+    public final func ReportDangerStateChanged() -> Void {
+        //DFProfile();
+        if DFRunGuard(this, true) { return; }
+
+        // Apply delayed Nerve loss before refreshing the bars. Humanity Loss uses the same danger state.
+
+        //#if feature:nerve
+        let dangerState: DFPlayerDangerState = this.GetPlayerDangerState();
+        this.NerveSystem.OnDangerStateChanged(dangerState);
+        //#endif
+
+        //#if feature:hud_needs
+        let hudSystem: ref<DFHUDSystem> = DFHUDSystem.Get();
+        if !DFRunGuard(hudSystem, true) {
+            hudSystem.RefreshHUDUIVisibility();
+        }
+        //#endif
+
+        //#if feature:humanity_loss
+        this.HumanityLossConditionSystem.OnDangerStateChanged(dangerState);
+        //#endif
+    }
+
     public final func GetPlayerDangerState() -> DFPlayerDangerState {
         //DFProfile();
         let dangerState: DFPlayerDangerState;
@@ -1302,11 +1329,13 @@ public final class DFPlayerStateService extends DFSystem {
         return this.playerInOverdose;
     }
 
+    //#if feature:nerve
     public final func SetOverdoseState(inOverdose: Bool) -> Void {
         //DFProfile();
         this.playerInOverdose = inOverdose;
         this.UpdateCriticalNeedEffects();
     }
+    //#endif
 
     //
     //  Breathing Effects
@@ -1376,12 +1405,14 @@ public final class DFPlayerStateService extends DFSystem {
         this.playingOutOfBreathFX = false;
     }
 
+    //#if feature:nerve
     public final func StopOutOfBreathSFXIfBreathingFXPlaying() -> Void {
         //DFProfile();
         if this.playingOutOfBreathFX {
             this.StopOutOfBreathSFX();
         }
     }
+    //#endif
 
     public final func StopOutOfBreathSFX() -> Void {
         //DFProfile();
@@ -1684,10 +1715,12 @@ public final class DFPlayerStateService extends DFSystem {
         return this.managedEffectsState;
     }
 
+    //#if feature:nerve
     public final func GetManagedEffectsStateAtIndex(idx: Int32) -> DFManagedEffect {
         //DFProfile();
         return this.managedEffectsState[idx];
     }
+    //#endif
 
     public final func GetManagedEffectByType(type: DFManagedEffectType) -> DFManagedEffect {
         //DFProfile();
@@ -2162,6 +2195,7 @@ public final class DFPlayerStateService extends DFSystem {
         this.RegisterManagedEffectReconciliationDebounceDelayCallback();
     }
 
+    //#if feature:biocorruption
     public final func SwitchManagedEffectModeOfType(mode: DFManagedEffectMode, type: DFManagedEffectType, opt skipStatusEffectReconcile: Bool) -> Void {
         //DFProfile();
         let i: Int32 = 0;
@@ -2177,6 +2211,7 @@ public final class DFPlayerStateService extends DFSystem {
             this.ReconcileManagedStatusEffects();
         }
     }
+    //#endif
 
     public final func GetAddictionSystemFromManagedEffectType(type: DFManagedEffectType) -> ref<DFAddictionSystemBase> {
         //DFProfile();
@@ -2194,6 +2229,7 @@ public final class DFPlayerStateService extends DFSystem {
         }
     }
 
+    //#if feature:addictions
     public final func SetManagedEffectToleranceCountToMaxByType(type: DFManagedEffectType) -> Void {
         //DFProfile();
         let i: Int32 = 0;
@@ -2207,6 +2243,7 @@ public final class DFPlayerStateService extends DFSystem {
 
         this.ReconcileManagedStatusEffects();
     }
+    //#endif
 
     public final func OnManagedEffectRemoved(evt: ref<RemoveStatusEffect>) -> Void {
         //DFProfile();
@@ -2917,7 +2954,7 @@ public final class DFPlayerStateService extends DFSystem {
 //  Base Game Methods
 //
 
-//  PlayerPuppet - Let the Nerve System and Bar know when Combat state changes. (Counts as being "In Danger".)
+//  PlayerPuppet - Combat counts as being in danger.
 //
 // TODOLOCK
 @wrapMethod(PlayerPuppet)
@@ -2925,22 +2962,12 @@ protected cb func OnCombatStateChanged(newState: Int32) -> Bool {
     //DFProfile();
     let result: Bool = wrappedMethod(newState);
 
-    this.DFReportDangerStateChanged();
+    DFPlayerStateService.Get().ReportDangerStateChanged();
 
     return result;
 }
 
-@addMethod(PlayerPuppet)
-public final func DFReportDangerStateChanged() -> Void {
-    //DFProfile();
-    let gameInstance: GameInstance = GetGameInstance();
-
-    let dangerState: DFPlayerDangerState = DFPlayerStateService.GetInstance(gameInstance).GetPlayerDangerState();
-    DFNerveSystem.GetInstance(gameInstance).OnDangerStateChanged(dangerState);
-    DFHumanityLossConditionSystem.GetInstance(gameInstance).OnDangerStateChanged(dangerState);
-}
-
-//  HUDProgressBarController - Let the Nerve System and Bar know when the player is being traced by a Quickhack that was uploaded undetected. (Counts as being "In Danger".)
+//  HUDProgressBarController - Being traced after an undetected Quickhack also counts as being in danger.
 //
 // TODOLOCK
 @wrapMethod(HUDProgressBarController)
@@ -2948,17 +2975,7 @@ public final func UpdateProgressBarActive(active: Bool) -> Void {
     //DFProfile();
     wrappedMethod(active);
 
-    this.DFReportDangerStateChanged();
-}
-
-@addMethod(HUDProgressBarController)
-public final func DFReportDangerStateChanged() -> Void {
-    //DFProfile();
-    let gameInstance: GameInstance = GetGameInstance();
-
-    let dangerState: DFPlayerDangerState = DFPlayerStateService.GetInstance(gameInstance).GetPlayerDangerState();
-    DFNerveSystem.GetInstance(gameInstance).OnDangerStateChanged(dangerState);
-    DFHumanityLossConditionSystem.GetInstance(gameInstance).OnDangerStateChanged(dangerState);
+    DFPlayerStateService.Get().ReportDangerStateChanged();
 }
 
 //  GameObject - Let other systems know that a player OnDamageReceived event occurred. (Used by the Injury system.)

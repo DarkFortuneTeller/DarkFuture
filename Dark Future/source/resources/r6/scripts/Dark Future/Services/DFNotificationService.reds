@@ -386,6 +386,7 @@ public final class DFNotificationService extends DFSystem {
         ArrayClear(this.messageQueue);
     }
 
+    //#if feature:addictions
     public final func ClearOutOfCombatAudioNotifications() -> Void {
         //DFProfile();
         let i: Int32 = ArraySize(this.outOfCombatNotificationQueue) - 1;
@@ -396,6 +397,7 @@ public final class DFNotificationService extends DFSystem {
             i -= 1;
         }
     }
+    //#endif
 
     public final func QueueNotification(notification: DFNotification, opt forceImmediatePlayback: Bool) -> Void {
         //DFProfile();
@@ -808,10 +810,11 @@ public final class DFNotificationService extends DFSystem {
         // q001_sc_01_biomon_close
     }
 
+    //#if feature:blackout
     //
     //  Overdose
     //
-    public final func ClearOverdoseNotification() -> Void {
+    public final func ClearOverdoseNotificationFromBlackout() -> Void {
         //DFProfile();
         let i: Int32 = ArraySize(this.inCombatNotificationQueue) - 1;
         while i >= 0 {
@@ -831,6 +834,7 @@ public final class DFNotificationService extends DFSystem {
             i -= 1;
         }
     }
+    //#endif
 
     //
     //  Registration

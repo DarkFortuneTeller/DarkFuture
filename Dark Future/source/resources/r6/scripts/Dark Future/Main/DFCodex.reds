@@ -10,6 +10,10 @@ module DarkFuture.Main
 import DarkFuture.Logging.*
 import DarkFuture.Settings.*
 
+//#if feature:conditions_base
+import DarkFuture.Conditions.DFConditionSystemBase
+//#endif
+
 public abstract class DFCodex {
     public static func UpdateEntries() -> Void {
         //DFProfile();
@@ -43,7 +47,7 @@ public abstract class DFCodex {
         //#endif
 
         //#if feature:conditions_base
-        DFCodex.SetEntry(journal, "codex/tutorials/playercharacter/conditions", DFCodex.ShowConditionsOverview(settings));
+        DFCodex.SetEntry(journal, "codex/tutorials/playercharacter/conditions", DFConditionSystemBase.ShouldShowConditionsOverview(settings));
         //#endif
 
         //#if feature:injury
@@ -70,24 +74,6 @@ public abstract class DFCodex {
             DFCodex.SetEntry(journal, "codex/tutorials/exploration/fasttravel_metrogatesonly", metroOnly);
         }
         //#endif
-    }
-
-    private static func ShowConditionsOverview(settings: ref<DFSettings>) -> Bool {
-        //DFProfile();
-
-        //#if feature:injury
-        if settings.injuryConditionEnabled {
-            return true;
-        }
-        //#endif
-
-        //#if feature:humanity_loss
-        if settings.humanityLossConditionEnabled {
-            return true;
-        }
-        //#endif
-
-        return false;
     }
 
     private static func SetEntry(journal: ref<JournalManager>, path: String, enabled: Bool, opt descriptionSuffix: String) -> Void {

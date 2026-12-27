@@ -494,22 +494,6 @@ public final class DFAnimationService extends DFSystem {
         //#endif
     }
 
-    private final func ForceStopRelaxActionMode() -> Void {
-        //DFProfile();
-
-        //#if feature:relax
-        this.RelaxActionSystem.ForceStopRelaxActionMode();
-        //#endif
-    }
-
-    private final func NotifyRelaxActionPlaybackFinished() -> Void {
-        //DFProfile();
-
-        //#if feature:relax
-        this.RelaxActionSystem.OnConsumeAnimFinished();
-        //#endif
-    }
-
     //
     //  Consumable Animations
     //
@@ -529,15 +513,7 @@ public final class DFAnimationService extends DFSystem {
         this.SetNextConsumedItemIsForcedAnimPlayback(false);
 
         // Find the animation to queue.
-        let anim: DFAnimDatum;
-        for tag in itemRecord.Tags() {
-            let consumableAnimData: DFConsumableAnimDatum = this.FindConsumableAnimByTag(tag);
-            if NotEquals(consumableAnimData.type, DFConsumableAnimType.Invalid) {
-                anim.type = DFAnimType.Consumable;
-                anim.consumableAnimData = consumableAnimData;
-                break;
-            }
-        }
+        let anim: DFAnimDatum = this.FindConsumableAnimForItem(itemRecord);
 
         if DFRunGuard(this) {
             DFLog(this, "    RETURNING: RunGuard");
@@ -665,46 +641,6 @@ public final class DFAnimationService extends DFSystem {
         }
     }
 
-    public func GetAnimFromItemTDBIDIfPlaybackValid(itemTDBID: TweakDBID) -> DFAnimDatum {
-        //DFProfile();
-        // Grab the Consumable Animation more directly, with far fewer opportunities
-        // to bail out. The assumption is that most necessary sanity checks have already
-        // been performed.
-        let cannotPlay: Bool = false;
-
-        // Find the animation to queue.
-        let anim: DFAnimDatum;
-        let tags: array<CName> = TweakDBInterface.GetItemRecord(itemTDBID).Tags();
-        for tag in tags {
-            let consumableAnimData: DFConsumableAnimDatum = this.FindConsumableAnimByTag(tag);
-            if NotEquals(consumableAnimData.type, DFConsumableAnimType.Invalid) {
-                anim.type = DFAnimType.Consumable;
-                anim.consumableAnimData = consumableAnimData;
-                break;
-            }
-        }
-
-        if DFRunGuard(this) {
-            DFLog(this, "    RETURNING: RunGuard");
-            cannotPlay = true;
-        }
-
-        if !this.IsPlayerInAllowedStateForRelaxActionAnimation() {
-            DFLog(this, "    RETURNING: AllowedState");
-            cannotPlay = true;
-        }
-
-        if cannotPlay {
-            // Failsafe
-            this.QuestsSystem.SetFact(n"df_fact_immersive_item_consume", 0);
-            // TODO - Show warning
-            let invalidAnim: DFAnimDatum;
-            return invalidAnim;
-        }
-
-        return anim;
-    }
-
     //#if feature:blackout
     //
     // Blackout Animations
@@ -717,10 +653,6 @@ public final class DFAnimationService extends DFSystem {
     public final func QueueBlackoutAnim(anim: DFBlackoutAnimDatum) -> Void {
         //DFProfile();
         this.animQueue.blackout = anim;
-        this.ForceStopRelaxActionMode();
-
-        // This type of notification feels out of place after waking up, so clear it now.
-        DFNotificationService.Get().ClearOverdoseNotification();
         this.OnAnimationQueued(DFAnimType.Blackout);
     }
 
@@ -789,7 +721,6 @@ public final class DFAnimationService extends DFSystem {
     public final func QueueCrashAnim(anim: DFCrashAnimDatum) -> Void {
         //DFProfile();
         this.animQueue.crash = anim;
-        this.ForceStopRelaxActionMode();
         this.OnAnimationQueued(DFAnimType.Crash);
     }
 
@@ -807,7 +738,6 @@ public final class DFAnimationService extends DFSystem {
     public final func QueueWithdrawalAnim(anim: DFWithdrawalAnimDatum) -> Void {
         //DFProfile();
         this.animQueue.withdrawal = anim;
-        this.ForceStopRelaxActionMode();
         this.OnAnimationQueued(DFAnimType.Withdrawal);
     }
 
@@ -834,11 +764,6 @@ public final class DFAnimationService extends DFSystem {
     private final func GetPlayQueuedAnimByIDActionQuestFact() -> CName {
         //DFProfile();
         return n"df_fact_action_play_anim_by_id";
-    }
-
-    public final func GetAnimPlaybackCountRemainingFact() -> CName {
-        //DFProfile();
-        return n"df_fact_anim_playback_count_remaining";
     }
 
     public final func OnAnimDebugMessage(value: Int32) -> Void {
@@ -872,9 +797,11 @@ public final class DFAnimationService extends DFSystem {
             // Tell the rest of the system that the animation finished playing.
             this.OnAnimFinishedPlaying();
 
+            //#if feature:relax
             // Signal to the Relax Action system that playback is finished. This will
             // trigger other actions.
-            this.NotifyRelaxActionPlaybackFinished();
+            this.RelaxActionSystem.OnConsumeAnimFinished();
+            //#endif
         }
     }
 
@@ -1023,6 +950,21 @@ public final class DFAnimationService extends DFSystem {
         ArrayPush(this.consumableAnimData, DFConsumableAnimDatum(DFConsumableAnimType.EatDrinkThinPackagedLeftHand, DFConsumableAnimSubType.EatDrinkThinPackagedLeftHand, DFConsumableAnimPropType.ThinPackagedFood, DFConsumableAnimPropSubType.ThinPackagedGenericLarge, DFConsumableAnimCooldownExceptionType.None, EnumInt(DFEatDrinkThinPackagedLeftHandAnimID.ThinPackagedGenericLarge), n"DarkFutureAnimFoodThinPackagedGenericLarge", 900, fallbackEatFX, this.maxPlaybackCountFood, false));
         ArrayPush(this.consumableAnimData, DFConsumableAnimDatum(DFConsumableAnimType.EatDrinkThinPackagedLeftHand, DFConsumableAnimSubType.EatDrinkThinPackagedLeftHand, DFConsumableAnimPropType.ThinPackagedFood, DFConsumableAnimPropSubType.SynthSnackNoLabel, DFConsumableAnimCooldownExceptionType.None, EnumInt(DFEatDrinkThinPackagedLeftHandAnimID.SynthSnackNoLabel), n"DarkFutureAnimFoodSynthSnackNoLabel", 900, fallbackEatFX, this.maxPlaybackCountFood, false));
         ArrayPush(this.consumableAnimData, DFConsumableAnimDatum(DFConsumableAnimType.EatDrinkThinPackagedLeftHand, DFConsumableAnimSubType.EatDrinkThinPackagedLeftHand, DFConsumableAnimPropType.ThinPackagedFood, DFConsumableAnimPropSubType.CandyBar, DFConsumableAnimCooldownExceptionType.None, EnumInt(DFEatDrinkThinPackagedLeftHandAnimID.CandyBar), n"DarkFutureAnimFoodCandyBar", 900, fallbackEatFX, this.maxPlaybackCountFood, false));
+    }
+
+    public final func FindConsumableAnimForItem(itemRecord: wref<Item_Record>) -> DFAnimDatum {
+        //DFProfile();
+        let anim: DFAnimDatum;
+        for tag in itemRecord.Tags() {
+            let consumableAnimData: DFConsumableAnimDatum = this.FindConsumableAnimByTag(tag);
+            if NotEquals(consumableAnimData.type, DFConsumableAnimType.Invalid) {
+                anim.type = DFAnimType.Consumable;
+                anim.consumableAnimData = consumableAnimData;
+                break;
+            }
+        }
+
+        return anim;
     }
 
     private final func FindConsumableAnimByTag(tag: CName) -> DFConsumableAnimDatum {
@@ -1217,168 +1159,6 @@ public final class DFAnimationService extends DFSystem {
 
         DFLog(this, "    Returning false. State: ");
         DFLog(this, "        isMoving (expected false): " + ToString(isMoving));
-
-        return false;
-    }
-
-    public final func IsPlayerInAllowedStateForRelaxActionModeEnterAndShowMessage() -> Bool {
-        //DFProfile();
-        let gameInstance: GameInstance = GetGameInstance();
-        let bbDefs: ref<AllBlackboardDefinitions> = GetAllBlackboardDefs();
-
-        let validGameState: Bool = this.GameStateService.IsValidGameState(this);
-
-        let bboard: ref<IBlackboard> = GameInstance.GetBlackboardSystem(gameInstance).GetLocalInstanced(this.player.GetEntityID(), bbDefs.PlayerStateMachine);
-        let upperBodyState: Int32 = bboard.GetInt(bbDefs.PlayerStateMachine.UpperBody);
-        let inLoreAnimationScene: Bool = bboard.GetBool(bbDefs.PlayerStateMachine.IsInLoreAnimationScene);
-        let psmLocomotion: Int32 = bboard.GetInt(bbDefs.PlayerStateMachine.Locomotion);
-        let isCrouching: Bool = psmLocomotion == 1;
-        let isSprinting: Bool = psmLocomotion == 2;
-        let isJumping: Bool = psmLocomotion == 4;
-        let isCrouchSprinting: Bool = psmLocomotion == 11;
-        let isCrouchDodging: Bool = psmLocomotion == 12;
-        let meleeState: Int32 = bboard.GetInt(bbDefs.PlayerStateMachine.MeleeWeapon);
-        let leftRangedState: Int32 = bboard.GetInt(bbDefs.PlayerStateMachine.LeftWeapon);
-        let rightRangedState: Int32 = bboard.GetInt(bbDefs.PlayerStateMachine.RightWeapon);
-
-        let isCarryingBody: Bool = bboard.GetInt(bbDefs.PlayerStateMachine.BodyCarrying) > 0;
-        let isControllingDevice: Bool = bboard.GetBool(bbDefs.PlayerStateMachine.IsControllingDevice);
-        let isControllingCamera: Bool = bboard.GetBool(bbDefs.PlayerStateMachine.IsControllingCamera);
-        let isForceOpeningDoor: Bool = bboard.GetBool(bbDefs.PlayerStateMachine.IsForceOpeningDoor);
-
-        let locomotionState: gamePSMDetailedLocomotionStates = IntEnum<gamePSMDetailedLocomotionStates>(bboard.GetInt(bbDefs.PlayerStateMachine.LocomotionDetailed));
-        let isLocomotionStateAllowed: Bool = Equals(locomotionState, gamePSMDetailedLocomotionStates.Stand);
-
-        let combatGadgetState: Int32 = bboard.GetInt(bbDefs.PlayerStateMachine.CombatGadget);
-        let leftHandCyberwareState: Int32 = bboard.GetInt(bbDefs.PlayerStateMachine.LeftHandCyberware);
-
-        let isPlayerInsideElevator: Bool = bboard.GetBool(bbDefs.PlayerStateMachine.IsPlayerInsideElevator);
-        let isPlayerInsideMovingElevator: Bool = bboard.GetBool(bbDefs.PlayerStateMachine.IsPlayerInsideMovingElevator);
-        isPlayerInsideElevator = isPlayerInsideElevator || isPlayerInsideMovingElevator;
-
-        let isOnGround: Bool = bboard.GetBool(bbDefs.PlayerStateMachine.IsOnGround);
-        let uploadingQuickHackIDs: array<TweakDBID> = FromVariant<array<TweakDBID>>(bboard.GetVariant(bbDefs.PlayerStateMachine.UploadingQuickHackIDs));
-        let isUploadingQuickhacks: Bool = ArraySize(uploadingQuickHackIDs) > 0;
-
-        let isInCombat: Bool = this.player.IsInCombat();
-        let isReplacer: Bool = this.player.IsReplacer();
-        let allowedSceneTier: Bool = PlayerPuppet.GetSceneTier(this.player) <= 2;
-        let isSwimming: Bool = PlayerPuppet.IsSwimming(this.player);
-        let isMountedToVehicle: Bool = VehicleComponent.IsMountedToVehicle(gameInstance, this.player);
-
-        let isPlayerInWorkspot: Bool = GameInstance.GetWorkspotSystem(gameInstance).IsActorInWorkspot(this.player);
-        let isPhoneCallActive: Bool = GameInstance.GetPhoneManager(gameInstance).IsPhoneCallActive();
-        let isPlayerPursuedByNCPD: Bool = this.player.GetPreventionSystem().IsChasingPlayer();
-
-        let uiInteractionsBboard: ref<IBlackboard> = GameInstance.GetBlackboardSystem(gameInstance).Get(bbDefs.UIInteractions);
-        let dialogChoiceHubs: DialogChoiceHubs = FromVariant<DialogChoiceHubs>(uiInteractionsBboard.GetVariant(bbDefs.UIInteractions.DialogChoiceHubs));
-        let noDialogueChoiceHubsShown: Bool = ArraySize(dialogChoiceHubs.choiceHubs) == 0;
-
-        if isInCombat ||
-            inLoreAnimationScene ||
-            isForceOpeningDoor ||
-            (!isLocomotionStateAllowed && !isCrouching && !isPlayerInWorkspot && !isSprinting && !isJumping && !isCrouchSprinting && !isCrouchDodging) ||
-            combatGadgetState != 0 ||
-            leftHandCyberwareState != 0 ||
-            isPhoneCallActive ||
-            isPlayerInsideElevator ||
-            !isOnGround ||
-            isUploadingQuickhacks ||
-            isPlayerPursuedByNCPD {
-                // Show message
-                let UISystem: ref<UISystem> = GameInstance.GetUISystem(GetGameInstance());
-                let notificationEvent: ref<UIInGameNotificationEvent> = new UIInGameNotificationEvent();
-                notificationEvent.m_notificationType = UIInGameNotificationType.ActionRestriction;
-                UISystem.QueueEvent(notificationEvent);
-
-        }
-
-
-        if validGameState &&
-            !isInCombat &&
-            meleeState == 0 &&
-            leftRangedState == 0 &&
-            rightRangedState == 0 &&
-            noDialogueChoiceHubsShown &&
-            !isReplacer &&
-            !inLoreAnimationScene &&
-            !isCrouching &&
-            !isCarryingBody &&
-            !isControllingDevice &&
-            !isControllingCamera &&
-            !isForceOpeningDoor &&
-            allowedSceneTier &&
-            !isSwimming &&
-            !isMountedToVehicle &&
-            !isPlayerInWorkspot &&
-            upperBodyState != 4 &&
-            isLocomotionStateAllowed &&
-            combatGadgetState == 0 &&
-            leftHandCyberwareState == 0 &&
-            !isPhoneCallActive &&
-            !isPlayerInsideElevator &&
-            isOnGround &&
-            !isUploadingQuickhacks &&
-            !isPlayerPursuedByNCPD {
-                return true;
-        }
-
-        DFLog(this, "    Returning false. State: ");
-        DFLog(this, "        validGameState (expected true): " + ToString(validGameState));
-        DFLog(this, "        isInCombat (expected false): "  + ToString(isInCombat));
-        DFLog(this, "        meleeState (expected 0): " + ToString(meleeState));
-        DFLog(this, "        leftRangedState (expected 0): " + ToString(leftRangedState));
-        DFLog(this, "        rightRangedState (expected 0): " + ToString(rightRangedState));
-        DFLog(this, "        noDialogueChoiceHubsShown (expected true): " + ToString(noDialogueChoiceHubsShown));
-        DFLog(this, "        isReplacer (expected false): "  + ToString(isReplacer));
-        DFLog(this, "        inLoreAnimationScene (expected false): " + ToString(inLoreAnimationScene));
-        DFLog(this, "        isCrouching (expected false): " + ToString(isCrouching));
-        DFLog(this, "        isCarryingBody (expected false): " + ToString(isCarryingBody));
-        DFLog(this, "        isControllingDevice (expected false): " + ToString(isControllingDevice));
-        DFLog(this, "        isControllingCamera (expected false): " + ToString(isControllingCamera));
-        DFLog(this, "        isForceOpeningDoor (expected false): " + ToString(isForceOpeningDoor));
-        DFLog(this, "        allowedSceneTier (expected true): " + ToString(allowedSceneTier));
-        DFLog(this, "        isSwimming (expected false): "  + ToString(isSwimming));
-        DFLog(this, "        isMountedToVehicle (expected false): "  + ToString(isMountedToVehicle));
-        DFLog(this, "        isPlayerInWorkspot (expected false): "  + ToString(isPlayerInWorkspot));
-        DFLog(this, "        upperBodyState (expected != 4): " + ToString(upperBodyState));
-        DFLog(this, "        isLocomotionStateAllowed (expected true): " + ToString(isLocomotionStateAllowed));
-        DFLog(this, "        combatGadgetState (expected 0): " + ToString(combatGadgetState));
-        DFLog(this, "        leftHandCyberwareState (expected 0): " + ToString(leftHandCyberwareState));
-        DFLog(this, "        isPhoneCallActive (expected false): " + ToString(isPhoneCallActive));
-        DFLog(this, "        isPlayerInsideElevator (expected false): " + ToString(isPlayerInsideElevator));
-        DFLog(this, "        isOnGround (expected true): " + ToString(isOnGround));
-        DFLog(this, "        isUploadingQuickhacks (expected false): " + ToString(isUploadingQuickhacks));
-        DFLog(this, "        isPlayerPursuedByNCPD (expected false): " + ToString(isPlayerPursuedByNCPD));
-
-        return false;
-    }
-
-    public final func IsPlayerInAllowedStateForRelaxActionAnimation() -> Bool {
-        //DFProfile();
-        // By this point we already know that the player isn't moving, in an elevator, etc.
-        // Only check for states that might change since we last checked.
-
-        let gameInstance: GameInstance = GetGameInstance();
-
-        let validGameState: Bool = this.GameStateService.IsValidGameState(this);
-
-        let isInCombat: Bool = this.player.IsInCombat();
-        let isPhoneCallActive: Bool = GameInstance.GetPhoneManager(gameInstance).IsPhoneCallActive();
-        let isPlayerPursuedByNCPD: Bool = this.player.GetPreventionSystem().IsChasingPlayer();
-
-        if validGameState &&
-            !isInCombat &&
-            !isPhoneCallActive &&
-            !isPlayerPursuedByNCPD {
-                return true;
-        }
-
-        DFLog(this, "    Returning false. State: ");
-        DFLog(this, "        validGameState (expected true): " + ToString(validGameState));
-        DFLog(this, "        isInCombat (expected false): "  + ToString(isInCombat));
-        DFLog(this, "        isPhoneCallActive (expected false): " + ToString(isPhoneCallActive));
-        DFLog(this, "        isPlayerPursuedByNCPD (expected false): " + ToString(isPlayerPursuedByNCPD));
 
         return false;
     }
@@ -1651,6 +1431,20 @@ public final class DFAnimationService extends DFSystem {
 
     private final func OnAnimationQueued(animType: DFAnimType) -> Void {
         //DFProfile();
+
+        //#if feature:relax
+        if NotEquals(animType, DFAnimType.Consumable) {
+            this.RelaxActionSystem.ForceStopRelaxActionMode();
+        }
+        //#endif
+
+        //#if feature:blackout
+        if Equals(animType, DFAnimType.Blackout) {
+            // This type of notification feels out of place after waking up, so clear it now.
+            DFNotificationService.Get().ClearOverdoseNotificationFromBlackout();
+        }
+        //#endif
+
         DFLog(this, "OnAnimationQueued: " + ToString(animType) + ", queue: " + ToString(this.animQueue));
         let debounce: Bool = false;
 

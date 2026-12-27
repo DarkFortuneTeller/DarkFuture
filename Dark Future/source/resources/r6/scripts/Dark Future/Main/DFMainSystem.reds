@@ -352,7 +352,10 @@ public final class DFMainSystem extends ScriptableSystem {
             // Player Replacer / Act 2 Handling - If Late Init is already Done, start all systems.
             if this.lateInitDone {
                 this.StartAll();
+
+                //#if feature:dark_future_general
                 this.RefreshAlwaysOnEffects();
+                //#endif
             }
         }
     }
@@ -362,7 +365,10 @@ public final class DFMainSystem extends ScriptableSystem {
         if !this.lateInitDone {
             this.lateInitDone = true;
             this.StartAll();
+
+            //#if feature:dark_future_general
             this.RefreshAlwaysOnEffects();
+            //#endif
         }
     }
 
@@ -439,8 +445,10 @@ public final class DFMainSystem extends ScriptableSystem {
         // Lifecycle Hook - Start
         this.DispatchLifecycleInitEvent();
 
+        //#if feature:dark_future_general
         // Perform pre-start tasks.
         this.DoPreStartUpTasks();
+        //#endif
 
         for system in this.GetManagedSystems(gameInstance) {
             system.Init(this.player);
@@ -452,9 +460,12 @@ public final class DFMainSystem extends ScriptableSystem {
         // Lifecycle Hook - Done
         this.DispatchLifecycleInitDoneEvent();
 
+        //#if feature:basic_needs
         // Invalid Config Check
         this.CheckForInvalidConfiguration();
+        //#endif
 
+        //#if feature:dark_future_general
         // Codex Entries
         this.UpdateCodexEntries();
 
@@ -469,14 +480,19 @@ public final class DFMainSystem extends ScriptableSystem {
             this.Perform20UpgradeTasks();
             this.TryToInfer20Upgrade();
         }
+        //#endif
 
+        //#if feature:update_videos
         if this.lastKnownVersion < 3.0 {
             this.Perform30UpgradeTasks();
         }
+        //#endif
 
         this.lastKnownVersion = this.version;
 
-        GameInstance.GetQuestsSystem(gameInstance).SetFact(n"dark_future_enabled", 1);
+        //#if feature:dark_future_general
+        this.SetDarkFutureEnabledFact(gameInstance, true);
+        //#endif
     }
 
     private final func ResumeAll() -> Void {
@@ -494,10 +510,14 @@ public final class DFMainSystem extends ScriptableSystem {
         // Lifecycle Hook - Done
         this.DispatchLifecycleResumeDoneEvent();
 
+        //#if feature:basic_needs
         // Invalid Config Check
         this.CheckForInvalidConfiguration();
+        //#endif
 
-        GameInstance.GetQuestsSystem(gameInstance).SetFact(n"dark_future_enabled", 1);
+        //#if feature:dark_future_general
+        this.SetDarkFutureEnabledFact(gameInstance, true);
+        //#endif
     }
 
     private final func SuspendAll() -> Void {
@@ -519,16 +539,27 @@ public final class DFMainSystem extends ScriptableSystem {
         // Lifecycle Hook - Done
         this.DispatchLifecycleSuspendDoneEvent();
 
-        GameInstance.GetQuestsSystem(gameInstance).SetFact(n"dark_future_enabled", 0);
+        //#if feature:dark_future_general
+        this.SetDarkFutureEnabledFact(gameInstance, false);
+        //#endif
+    }
+
+    //#if feature:dark_future_general
+    private final func GetDarkFutureEnabledFact() -> CName {
+        //DFProfile();
+        return n"dark_future_enabled";
+    }
+
+    private final func SetDarkFutureEnabledFact(gameInstance: GameInstance, enabled: Bool) -> Void {
+        //DFProfile();
+        GameInstance.GetQuestsSystem(gameInstance).SetFact(this.GetDarkFutureEnabledFact(), enabled ? 1 : 0);
     }
 
     private final func RefreshAlwaysOnEffects() -> Void {
         //DFProfile();
-
-        //#if feature:dark_future_general
         DFAlwaysOnEffects.Refresh(this.player, this.debugEnabled);
-        //#endif
     }
+    //#endif
 
     public final func OnSettingChanged(changedSettings: array<String>) -> Void {
         //DFProfile();
@@ -546,32 +577,31 @@ public final class DFMainSystem extends ScriptableSystem {
             } else {
                 this.SuspendAll();
             }
+
+            //#if feature:dark_future_general
             this.RefreshAlwaysOnEffects();
+            //#endif
         }
     }
 
+    //#if feature:carry_weight
     public final func UpdateStrengthSkillBonuses() -> Void {
         //DFProfile();
-
-        //#if feature:carry_weight
         DFCarryWeight.UpdateStrengthSkillBonuses(this.player, this.debugEnabled);
-        //#endif
     }
+    //#endif
 
+    //#if feature:basic_needs
     public final func CheckForInvalidConfiguration() -> Void {
         //DFProfile();
-
-        //#if feature:basic_needs
         DFStartupMessages.CheckNeedThresholds();
-        //#endif
     }
+    //#endif
 
+    //#if feature:dark_future_general
     public final func UpdateCodexEntries() -> Void {
         //DFProfile();
-
-        //#if feature:dark_future_general
         DFCodex.UpdateEntries();
-        //#endif
     }
 
     private final func DoPreStartUpTasks() -> Void {
@@ -639,18 +669,18 @@ public final class DFMainSystem extends ScriptableSystem {
         // We no longer rely on Fast Travel locks. Improves uninstallation.
         FastTravelSystem.RemoveFastTravelLock(n"DarkFuture", GetGameInstance());
     }
+    //#endif
 
+    //#if feature:update_videos
     private final func Perform30UpgradeTasks() -> Void {
         //DFProfile();
-
-        //#if feature:update_videos
         let settings: ref<DFSettings> = DFSettings.Get();
         if (DFGameStateService.Get().hasShownActivationMessage && settings.upgradeMessagesEnabled) ||
            (settings.forceShowUpgradeMessageOnNewGame && this.lastKnownVersion < 3.0) {
             this.TryToShowUpgradeMessage_30();
         }
-        //#endif
     }
+    //#endif
 
     public final func DispatchPlayerDeathEvent() -> Void {
         //DFProfile();
@@ -716,10 +746,9 @@ public final class DFMainSystem extends ScriptableSystem {
         GameInstance.GetCallbackSystem().DispatchEvent(MainSystemLifecycleSuspendDoneEvent.Create());
     }
 
+    //#if feature:dark_future_general
     private final func TryToShowActivationMessageAndBars() -> Void {
         //DFProfile();
-
-        //#if feature:dark_future_general
         // Legacy 1.x saves tracked activation on the game state service.
         if DFGameStateService.Get().hasShownActivationMessage {
             this.hasShownActivationMessage = true;
@@ -729,8 +758,8 @@ public final class DFMainSystem extends ScriptableSystem {
             this.hasShownActivationMessage = true;
             DFStartupMessages.ShowActivationMessageAndBars();
         }
-        //#endif
     }
+    //#endif
 
     //#if feature:update_videos
     private final func TryToShowUpgradeMessage_20() -> Void {

@@ -158,6 +158,24 @@ public abstract class DFConditionSystemBase extends DFSystem {
 
     public let queueAllFutureProgressionNotifications: Bool = false;
 
+    public static func ShouldShowConditionsOverview(settings: ref<DFSettings>) -> Bool {
+        //DFProfile();
+
+        //#if feature:injury
+        if settings.injuryConditionEnabled {
+            return true;
+        }
+        //#endif
+
+        //#if feature:humanity_loss
+        if settings.humanityLossConditionEnabled {
+            return true;
+        }
+        //#endif
+
+        return false;
+    }
+
     //
     //  DFSystem Required Methods
     //

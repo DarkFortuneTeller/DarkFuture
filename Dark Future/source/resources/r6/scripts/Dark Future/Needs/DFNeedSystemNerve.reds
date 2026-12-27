@@ -231,7 +231,6 @@ class DFNerveSystemEventListener extends DFNeedSystemEventListener {
 
 public final class DFNerveSystem extends DFNeedSystemBase {
     private let StatPoolsSystem: ref<StatPoolsSystem>;
-    private let HUDSystem: ref<DFHUDSystem>;
     private let HydrationSystem: ref<DFHydrationSystem>;
     private let NutritionSystem: ref<DFNutritionSystem>;
     private let EnergySystem: ref<DFEnergySystem>;
@@ -310,7 +309,6 @@ public final class DFNerveSystem extends DFNeedSystemBase {
 
         let gameInstance: GameInstance = GetGameInstance();
         this.StatPoolsSystem = GameInstance.GetStatPoolsSystem(gameInstance);
-        this.HUDSystem = DFHUDSystem.GetInstance(gameInstance);
         this.HydrationSystem = DFHydrationSystem.GetInstance(gameInstance);
         this.NutritionSystem = DFNutritionSystem.GetInstance(gameInstance);
         this.EnergySystem = DFEnergySystem.GetInstance(gameInstance);
@@ -1036,7 +1034,6 @@ public final class DFNerveSystem extends DFNeedSystemBase {
         }
 
         this.AutoSetUpdateMode();
-        this.HUDSystem.RefreshHUDUIVisibility();
         this.lastDangerState = dangerState;
     }
 

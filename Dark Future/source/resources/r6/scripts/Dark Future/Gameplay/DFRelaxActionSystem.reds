@@ -28,6 +28,7 @@ import DarkFuture.Conditions.{
 }
 import DarkFuture.Services.{
     DFAnimationService,
+    DFGameStateService,
     DFAnimDatum,
     DFAnimType,
     DFConsumableAnimSubType,
@@ -383,6 +384,7 @@ public final class DFRelaxActionSystem extends DFSystem {
     private let UIInventorySystem: ref<UIInventoryScriptableSystem>;
     private let TransactionSystem: ref<TransactionSystem>;
     private let AnimationService: ref<DFAnimationService>;
+    private let GameStateService: ref<DFGameStateService>;
     private let BiocorruptionCondition: ref<DFBiocorruptionConditionSystem>;
 
     private let lastConsumedTDBID: TweakDBID;
@@ -452,6 +454,7 @@ public final class DFRelaxActionSystem extends DFSystem {
         this.QuestsSystem = GameInstance.GetQuestsSystem(gameInstance);
         this.TransactionSystem = GameInstance.GetTransactionSystem(gameInstance);
         this.AnimationService = DFAnimationService.GetInstance(gameInstance);
+        this.GameStateService = DFGameStateService.GetInstance(gameInstance);
         this.BiocorruptionCondition = DFBiocorruptionConditionSystem.GetInstance(gameInstance);
     }
 
@@ -781,6 +784,11 @@ public final class DFRelaxActionSystem extends DFSystem {
         return n"df_fact_immersive_item_consume";
     }
 
+    private final func GetAnimPlaybackCountRemainingFact() -> CName {
+        //DFProfile();
+        return n"df_fact_anim_playback_count_remaining";
+    }
+
     private final func GetSetForceLastPlaybackActionFact() -> CName {
         //DFProfile();
         return n"df_fact_action_set_force_last_playback";
@@ -983,7 +991,7 @@ public final class DFRelaxActionSystem extends DFSystem {
         //DFProfile();
         if value > 0 {
             this.animPlaybackCountRemaining = 1;
-            this.QuestsSystem.SetFact(this.AnimationService.GetAnimPlaybackCountRemainingFact(), 1);
+            this.QuestsSystem.SetFact(this.GetAnimPlaybackCountRemainingFact(), 1);
 
             // Allow the graph to continue.
             this.QuestsSystem.SetFact(this.GetSetForceLastPlaybackActionFact(), 0);
@@ -994,7 +1002,7 @@ public final class DFRelaxActionSystem extends DFSystem {
         //DFProfile();
         if value > 0 {
             this.animPlaybackCountRemaining = 0;
-            this.QuestsSystem.SetFact(this.AnimationService.GetAnimPlaybackCountRemainingFact(), 0);
+            this.QuestsSystem.SetFact(this.GetAnimPlaybackCountRemainingFact(), 0);
 
             // Allow the graph to continue.
             this.QuestsSystem.SetFact(this.GetClearPlaybackCountActionFact(), 0);
@@ -1068,6 +1076,67 @@ public final class DFRelaxActionSystem extends DFSystem {
         return t"";
     }
 
+    private final func IsPlayerInAllowedStateForRelaxActionAnimation() -> Bool {
+        //DFProfile();
+        // By this point we already know that the player isn't moving, in an elevator, etc.
+        // Only check for states that might change since we last checked.
+
+        let gameInstance: GameInstance = GetGameInstance();
+
+        let validGameState: Bool = this.GameStateService.IsValidGameState(this);
+
+        let isInCombat: Bool = this.player.IsInCombat();
+        let isPhoneCallActive: Bool = GameInstance.GetPhoneManager(gameInstance).IsPhoneCallActive();
+        let isPlayerPursuedByNCPD: Bool = this.player.GetPreventionSystem().IsChasingPlayer();
+
+        if validGameState &&
+            !isInCombat &&
+            !isPhoneCallActive &&
+            !isPlayerPursuedByNCPD {
+                return true;
+        }
+
+        DFLog(this, "    Returning false. State: ");
+        DFLog(this, "        validGameState (expected true): " + ToString(validGameState));
+        DFLog(this, "        isInCombat (expected false): "  + ToString(isInCombat));
+        DFLog(this, "        isPhoneCallActive (expected false): " + ToString(isPhoneCallActive));
+        DFLog(this, "        isPlayerPursuedByNCPD (expected false): " + ToString(isPlayerPursuedByNCPD));
+
+        return false;
+    }
+
+    private final func GetAnimFromItemTDBIDIfPlaybackValid(itemTDBID: TweakDBID) -> DFAnimDatum {
+        //DFProfile();
+        // Grab the Consumable Animation more directly, with far fewer opportunities
+        // to bail out. The assumption is that most necessary sanity checks have already
+        // been performed.
+        let cannotPlay: Bool = false;
+
+        // Find the animation to queue.
+        let itemRecord: wref<Item_Record> = TweakDBInterface.GetItemRecord(itemTDBID);
+        let anim: DFAnimDatum = this.AnimationService.FindConsumableAnimForItem(itemRecord);
+
+        if DFRunGuard(this.AnimationService) {
+            DFLog(this, "    RETURNING: RunGuard");
+            cannotPlay = true;
+        }
+
+        if !this.IsPlayerInAllowedStateForRelaxActionAnimation() {
+            DFLog(this, "    RETURNING: AllowedState");
+            cannotPlay = true;
+        }
+
+        if cannotPlay {
+            // Failsafe
+            this.QuestsSystem.SetFact(this.GetConsumeItemFact(), 0);
+            // TODO - Show warning
+            let invalidAnim: DFAnimDatum;
+            return invalidAnim;
+        }
+
+        return anim;
+    }
+
     private final func SetUpDataAndQueueAnimForItem(itemTDBID: TweakDBID) {
         //DFProfile();
         if !ItemID.IsValid(ItemID.FromTDBID(itemTDBID)) {
@@ -1075,7 +1144,7 @@ public final class DFRelaxActionSystem extends DFSystem {
             return;
         }
 
-        let anim: DFAnimDatum = this.AnimationService.GetAnimFromItemTDBIDIfPlaybackValid(itemTDBID);
+        let anim: DFAnimDatum = this.GetAnimFromItemTDBIDIfPlaybackValid(itemTDBID);
 
         if NotEquals(anim.type, DFAnimType.Invalid) {
             anim.consumableAnimData.fromRelaxAction = true;
@@ -1085,7 +1154,7 @@ public final class DFRelaxActionSystem extends DFSystem {
             } else {
                 // This is a new item, start from the beginning.
                 this.animPlaybackCountRemaining = anim.consumableAnimData.maxPlaybackCount;
-                this.QuestsSystem.SetFact(this.AnimationService.GetAnimPlaybackCountRemainingFact(), this.animPlaybackCountRemaining);
+                this.QuestsSystem.SetFact(this.GetAnimPlaybackCountRemainingFact(), this.animPlaybackCountRemaining);
             }
 
             this.lastConsumedTDBID = itemTDBID;
@@ -1101,7 +1170,7 @@ public final class DFRelaxActionSystem extends DFSystem {
 
         if !this.Settings.relaxActionEnableMultiStepConsumption {
             this.animPlaybackCountRemaining = 1;
-            this.QuestsSystem.SetFact(this.AnimationService.GetAnimPlaybackCountRemainingFact(), 1);
+            this.QuestsSystem.SetFact(this.GetAnimPlaybackCountRemainingFact(), 1);
         }
 
         if this.animPlaybackCountRemaining > 0 {
@@ -1215,12 +1284,143 @@ public final class DFRelaxActionSystem extends DFSystem {
     public final func DecrementAnimPlaybackCountRemaining() -> Void {
         //DFProfile();
         this.animPlaybackCountRemaining -= 1;
-        this.QuestsSystem.SetFact(this.AnimationService.GetAnimPlaybackCountRemainingFact(), this.animPlaybackCountRemaining);
+        this.QuestsSystem.SetFact(this.GetAnimPlaybackCountRemainingFact(), this.animPlaybackCountRemaining);
     }
 
     public final func GetInRelaxActionMode() -> Bool {
         //DFProfile();
         return this.QuestsSystem.GetFact(this.GetRelaxActionModeFact()) > 0;
+    }
+
+    private final func IsPlayerInAllowedStateForRelaxActionModeEnterAndShowMessage() -> Bool {
+        //DFProfile();
+        let gameInstance: GameInstance = GetGameInstance();
+        let bbDefs: ref<AllBlackboardDefinitions> = GetAllBlackboardDefs();
+
+        let validGameState: Bool = this.GameStateService.IsValidGameState(this);
+
+        let bboard: ref<IBlackboard> = GameInstance.GetBlackboardSystem(gameInstance).GetLocalInstanced(this.player.GetEntityID(), bbDefs.PlayerStateMachine);
+        let upperBodyState: Int32 = bboard.GetInt(bbDefs.PlayerStateMachine.UpperBody);
+        let inLoreAnimationScene: Bool = bboard.GetBool(bbDefs.PlayerStateMachine.IsInLoreAnimationScene);
+        let psmLocomotion: Int32 = bboard.GetInt(bbDefs.PlayerStateMachine.Locomotion);
+        let isCrouching: Bool = psmLocomotion == 1;
+        let isSprinting: Bool = psmLocomotion == 2;
+        let isJumping: Bool = psmLocomotion == 4;
+        let isCrouchSprinting: Bool = psmLocomotion == 11;
+        let isCrouchDodging: Bool = psmLocomotion == 12;
+        let meleeState: Int32 = bboard.GetInt(bbDefs.PlayerStateMachine.MeleeWeapon);
+        let leftRangedState: Int32 = bboard.GetInt(bbDefs.PlayerStateMachine.LeftWeapon);
+        let rightRangedState: Int32 = bboard.GetInt(bbDefs.PlayerStateMachine.RightWeapon);
+
+        let isCarryingBody: Bool = bboard.GetInt(bbDefs.PlayerStateMachine.BodyCarrying) > 0;
+        let isControllingDevice: Bool = bboard.GetBool(bbDefs.PlayerStateMachine.IsControllingDevice);
+        let isControllingCamera: Bool = bboard.GetBool(bbDefs.PlayerStateMachine.IsControllingCamera);
+        let isForceOpeningDoor: Bool = bboard.GetBool(bbDefs.PlayerStateMachine.IsForceOpeningDoor);
+
+        let locomotionState: gamePSMDetailedLocomotionStates = IntEnum<gamePSMDetailedLocomotionStates>(bboard.GetInt(bbDefs.PlayerStateMachine.LocomotionDetailed));
+        let isLocomotionStateAllowed: Bool = Equals(locomotionState, gamePSMDetailedLocomotionStates.Stand);
+
+        let combatGadgetState: Int32 = bboard.GetInt(bbDefs.PlayerStateMachine.CombatGadget);
+        let leftHandCyberwareState: Int32 = bboard.GetInt(bbDefs.PlayerStateMachine.LeftHandCyberware);
+
+        let isPlayerInsideElevator: Bool = bboard.GetBool(bbDefs.PlayerStateMachine.IsPlayerInsideElevator);
+        let isPlayerInsideMovingElevator: Bool = bboard.GetBool(bbDefs.PlayerStateMachine.IsPlayerInsideMovingElevator);
+        isPlayerInsideElevator = isPlayerInsideElevator || isPlayerInsideMovingElevator;
+
+        let isOnGround: Bool = bboard.GetBool(bbDefs.PlayerStateMachine.IsOnGround);
+        let uploadingQuickHackIDs: array<TweakDBID> = FromVariant<array<TweakDBID>>(bboard.GetVariant(bbDefs.PlayerStateMachine.UploadingQuickHackIDs));
+        let isUploadingQuickhacks: Bool = ArraySize(uploadingQuickHackIDs) > 0;
+
+        let isInCombat: Bool = this.player.IsInCombat();
+        let isReplacer: Bool = this.player.IsReplacer();
+        let allowedSceneTier: Bool = PlayerPuppet.GetSceneTier(this.player) <= 2;
+        let isSwimming: Bool = PlayerPuppet.IsSwimming(this.player);
+        let isMountedToVehicle: Bool = VehicleComponent.IsMountedToVehicle(gameInstance, this.player);
+
+        let isPlayerInWorkspot: Bool = GameInstance.GetWorkspotSystem(gameInstance).IsActorInWorkspot(this.player);
+        let isPhoneCallActive: Bool = GameInstance.GetPhoneManager(gameInstance).IsPhoneCallActive();
+        let isPlayerPursuedByNCPD: Bool = this.player.GetPreventionSystem().IsChasingPlayer();
+
+        let uiInteractionsBboard: ref<IBlackboard> = GameInstance.GetBlackboardSystem(gameInstance).Get(bbDefs.UIInteractions);
+        let dialogChoiceHubs: DialogChoiceHubs = FromVariant<DialogChoiceHubs>(uiInteractionsBboard.GetVariant(bbDefs.UIInteractions.DialogChoiceHubs));
+        let noDialogueChoiceHubsShown: Bool = ArraySize(dialogChoiceHubs.choiceHubs) == 0;
+
+        if isInCombat ||
+            inLoreAnimationScene ||
+            isForceOpeningDoor ||
+            (!isLocomotionStateAllowed && !isCrouching && !isPlayerInWorkspot && !isSprinting && !isJumping && !isCrouchSprinting && !isCrouchDodging) ||
+            combatGadgetState != 0 ||
+            leftHandCyberwareState != 0 ||
+            isPhoneCallActive ||
+            isPlayerInsideElevator ||
+            !isOnGround ||
+            isUploadingQuickhacks ||
+            isPlayerPursuedByNCPD {
+                // Show message
+                let UISystem: ref<UISystem> = GameInstance.GetUISystem(GetGameInstance());
+                let notificationEvent: ref<UIInGameNotificationEvent> = new UIInGameNotificationEvent();
+                notificationEvent.m_notificationType = UIInGameNotificationType.ActionRestriction;
+                UISystem.QueueEvent(notificationEvent);
+        }
+
+        if validGameState &&
+            !isInCombat &&
+            meleeState == 0 &&
+            leftRangedState == 0 &&
+            rightRangedState == 0 &&
+            noDialogueChoiceHubsShown &&
+            !isReplacer &&
+            !inLoreAnimationScene &&
+            !isCrouching &&
+            !isCarryingBody &&
+            !isControllingDevice &&
+            !isControllingCamera &&
+            !isForceOpeningDoor &&
+            allowedSceneTier &&
+            !isSwimming &&
+            !isMountedToVehicle &&
+            !isPlayerInWorkspot &&
+            upperBodyState != 4 &&
+            isLocomotionStateAllowed &&
+            combatGadgetState == 0 &&
+            leftHandCyberwareState == 0 &&
+            !isPhoneCallActive &&
+            !isPlayerInsideElevator &&
+            isOnGround &&
+            !isUploadingQuickhacks &&
+            !isPlayerPursuedByNCPD {
+                return true;
+        }
+
+        DFLog(this, "    Returning false. State: ");
+        DFLog(this, "        validGameState (expected true): " + ToString(validGameState));
+        DFLog(this, "        isInCombat (expected false): "  + ToString(isInCombat));
+        DFLog(this, "        meleeState (expected 0): " + ToString(meleeState));
+        DFLog(this, "        leftRangedState (expected 0): " + ToString(leftRangedState));
+        DFLog(this, "        rightRangedState (expected 0): " + ToString(rightRangedState));
+        DFLog(this, "        noDialogueChoiceHubsShown (expected true): " + ToString(noDialogueChoiceHubsShown));
+        DFLog(this, "        isReplacer (expected false): "  + ToString(isReplacer));
+        DFLog(this, "        inLoreAnimationScene (expected false): " + ToString(inLoreAnimationScene));
+        DFLog(this, "        isCrouching (expected false): " + ToString(isCrouching));
+        DFLog(this, "        isCarryingBody (expected false): " + ToString(isCarryingBody));
+        DFLog(this, "        isControllingDevice (expected false): " + ToString(isControllingDevice));
+        DFLog(this, "        isControllingCamera (expected false): " + ToString(isControllingCamera));
+        DFLog(this, "        isForceOpeningDoor (expected false): " + ToString(isForceOpeningDoor));
+        DFLog(this, "        allowedSceneTier (expected true): " + ToString(allowedSceneTier));
+        DFLog(this, "        isSwimming (expected false): "  + ToString(isSwimming));
+        DFLog(this, "        isMountedToVehicle (expected false): "  + ToString(isMountedToVehicle));
+        DFLog(this, "        isPlayerInWorkspot (expected false): "  + ToString(isPlayerInWorkspot));
+        DFLog(this, "        upperBodyState (expected != 4): " + ToString(upperBodyState));
+        DFLog(this, "        isLocomotionStateAllowed (expected true): " + ToString(isLocomotionStateAllowed));
+        DFLog(this, "        combatGadgetState (expected 0): " + ToString(combatGadgetState));
+        DFLog(this, "        leftHandCyberwareState (expected 0): " + ToString(leftHandCyberwareState));
+        DFLog(this, "        isPhoneCallActive (expected false): " + ToString(isPhoneCallActive));
+        DFLog(this, "        isPlayerInsideElevator (expected false): " + ToString(isPlayerInsideElevator));
+        DFLog(this, "        isOnGround (expected true): " + ToString(isOnGround));
+        DFLog(this, "        isUploadingQuickhacks (expected false): " + ToString(isUploadingQuickhacks));
+        DFLog(this, "        isPlayerPursuedByNCPD (expected false): " + ToString(isPlayerPursuedByNCPD));
+
+        return false;
     }
 
     private final func TryToStartRelaxActionMode() -> Void {
@@ -1231,7 +1431,7 @@ public final class DFRelaxActionSystem extends DFSystem {
         DFLog(this, "[~][~][~][~][~][~][~][~][~][~]");
         DFLog(this, "[~][~][~][~][~][~][~][~][~][~]");
 
-        if this.AnimationService.IsPlayerInAllowedStateForRelaxActionModeEnterAndShowMessage() {
+        if this.IsPlayerInAllowedStateForRelaxActionModeEnterAndShowMessage() {
             this.QuestsSystem.SetFact(this.GetRelaxActionModeFact(), 1);
         }
     }
