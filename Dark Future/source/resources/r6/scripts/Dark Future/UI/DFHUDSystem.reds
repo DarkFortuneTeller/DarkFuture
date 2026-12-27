@@ -294,6 +294,27 @@ protected cb func OnOpenWheelRequest(evt: ref<QuickSlotButtonHoldStartEvent>) ->
     return wrappedMethod(evt);
 }
 
+@addMethod(inkCooldownGameController)
+private final func DFCreateActiveEffectTab(carousel: ref<inkHorizontalPanel>, widgetName: CName, type: DFRadialMenuActiveEffectType, titleKey: CName) -> DFRadialMenuActiveEffectTab {
+    //DFProfile();
+    let tab: ref<inkRectangle> = new inkRectangle();
+    tab.SetName(widgetName);
+    tab.SetStyle(r"base\\gameplay\\gui\\common\\main_colors.inkstyle");
+    tab.BindProperty(n"tintColor", n"MainColors.PanelRed");
+    tab.SetOpacity(0.2);
+    tab.SetAnchor(inkEAnchor.TopLeft);
+    tab.SetAnchorPoint(Vector2(0.0, 0.0));
+    tab.SetHAlign(inkEHorizontalAlign.Fill);
+    tab.SetVAlign(inkEVerticalAlign.Bottom);
+    tab.SetMargin(5.0, 0.0, 5.0, 0.0);
+    tab.SetSizeRule(inkESizeRule.Stretch);
+    tab.SetSize(Vector2(2.0, 6.0));
+    tab.SetFitToContent(false);
+    tab.Reparent(carousel);
+
+    return DFRadialMenuActiveEffectTab(type, tab, titleKey);
+}
+
 @wrapMethod(inkCooldownGameController)
 protected cb func OnInitialize() -> Bool {
     //DFProfile();
@@ -344,56 +365,12 @@ protected cb func OnInitialize() -> Bool {
     leftLine.Reparent(carousel);
 
     // Content Tabs Start
-    let tabOne: ref<inkRectangle> = new inkRectangle();
-    tabOne.SetName(n"tabOne");
-    tabOne.SetStyle(r"base\\gameplay\\gui\\common\\main_colors.inkstyle");
-    tabOne.BindProperty(n"tintColor", n"MainColors.PanelRed");
-    tabOne.SetOpacity(0.2);
-    tabOne.SetAnchor(inkEAnchor.TopLeft);
-    tabOne.SetAnchorPoint(Vector2(0.0, 0.0));
-    tabOne.SetHAlign(inkEHorizontalAlign.Fill);
-    tabOne.SetVAlign(inkEVerticalAlign.Bottom);
-    tabOne.SetMargin(5.0, 0.0, 5.0, 0.0);
-    tabOne.SetSizeRule(inkESizeRule.Stretch);
-    tabOne.SetSize(Vector2(2.0, 6.0));
-    tabOne.SetFitToContent(false);
-    tabOne.Reparent(carousel);
+    ArrayPush(contentTabArray, this.DFCreateActiveEffectTab(carousel, n"tabOne", DFRadialMenuActiveEffectType.StatusEffects, n"DarkFutureShortTermEffectsTitle"));
+    ArrayPush(contentTabArray, this.DFCreateActiveEffectTab(carousel, n"tabTwo", DFRadialMenuActiveEffectType.LongTermEffects, n"DarkFutureLongTermEffectsTitle"));
 
-    ArrayPush(contentTabArray, DFRadialMenuActiveEffectTab(DFRadialMenuActiveEffectType.StatusEffects, tabOne));
-
-    let tabTwo: ref<inkRectangle> = new inkRectangle();
-    tabTwo.SetName(n"tabTwo");
-    tabTwo.SetStyle(r"base\\gameplay\\gui\\common\\main_colors.inkstyle");
-    tabTwo.BindProperty(n"tintColor", n"MainColors.PanelRed");
-    tabTwo.SetOpacity(0.2);
-    tabTwo.SetAnchor(inkEAnchor.TopLeft);
-    tabTwo.SetAnchorPoint(Vector2(0.0, 0.0));
-    tabTwo.SetHAlign(inkEHorizontalAlign.Fill);
-    tabTwo.SetVAlign(inkEVerticalAlign.Bottom);
-    tabTwo.SetMargin(5.0, 0.0, 5.0, 0.0);
-    tabTwo.SetSizeRule(inkESizeRule.Stretch);
-    tabTwo.SetSize(Vector2(2.0, 6.0));
-    tabTwo.SetFitToContent(false);
-    tabTwo.Reparent(carousel);
-
-    ArrayPush(contentTabArray, DFRadialMenuActiveEffectTab(DFRadialMenuActiveEffectType.LongTermEffects, tabTwo));
-
-    let tabThree: ref<inkRectangle> = new inkRectangle();
-    tabThree.SetName(n"tabThree");
-    tabThree.SetStyle(r"base\\gameplay\\gui\\common\\main_colors.inkstyle");
-    tabThree.BindProperty(n"tintColor", n"MainColors.PanelRed");
-    tabThree.SetOpacity(0.2);
-    tabThree.SetAnchor(inkEAnchor.TopLeft);
-    tabThree.SetAnchorPoint(Vector2(0.0, 0.0));
-    tabThree.SetHAlign(inkEHorizontalAlign.Fill);
-    tabThree.SetVAlign(inkEVerticalAlign.Bottom);
-    tabThree.SetMargin(5.0, 0.0, 5.0, 0.0);
-    tabThree.SetSizeRule(inkESizeRule.Stretch);
-    tabThree.SetSize(Vector2(2.0, 6.0));
-    tabThree.SetFitToContent(false);
-    tabThree.Reparent(carousel);
-
-    ArrayPush(contentTabArray, DFRadialMenuActiveEffectTab(DFRadialMenuActiveEffectType.Conditions, tabThree));
+    //#if feature:conditions_base
+    ArrayPush(contentTabArray, this.DFCreateActiveEffectTab(carousel, n"tabThree", DFRadialMenuActiveEffectType.Conditions, n"DarkFutureConditionsMenuItem"));
+    //#endif
 
     // Content Tabs End
 
@@ -524,6 +501,7 @@ public enum DFRadialMenuActiveEffectType {
 public struct DFRadialMenuActiveEffectTab {
     public let type: DFRadialMenuActiveEffectType;
     public let widget: ref<inkRectangle>;
+    public let titleKey: CName;
 }
 
 //
@@ -1301,28 +1279,27 @@ public final class DFHUDSystem extends DFSystem {
 
     public final func CycleRadialMenuActiveEffectType(opt reverse: Bool) -> Void {
         //DFProfile();
-        if IsDefined(this.cooldownController) {
-            // Set the active effect type.
+        let tabCount: Int32 = ArraySize(this.cooldownContentTabs);
+        if !IsDefined(this.cooldownController) || tabCount < 2 {
+            return;
+        }
 
-            if reverse {
-                if Equals(this.cooldownController.DarkFutureActiveEffectType, DFRadialMenuActiveEffectType.StatusEffects) {
-                    this.cooldownController.DarkFutureActiveEffectType = DFRadialMenuActiveEffectType.Conditions;
-                } else if Equals(this.cooldownController.DarkFutureActiveEffectType, DFRadialMenuActiveEffectType.Conditions) {
-                    this.cooldownController.DarkFutureActiveEffectType = DFRadialMenuActiveEffectType.LongTermEffects;
-                } else if Equals(this.cooldownController.DarkFutureActiveEffectType, DFRadialMenuActiveEffectType.LongTermEffects) {
-                    this.cooldownController.DarkFutureActiveEffectType = DFRadialMenuActiveEffectType.StatusEffects;
+        // Cycle in the same order as the tabs in the carousel.
+        let currentIndex: Int32 = 0;
+        while currentIndex < tabCount {
+            if Equals(this.cooldownContentTabs[currentIndex].type, this.cooldownController.DarkFutureActiveEffectType) {
+                let nextIndex: Int32 = reverse ? currentIndex - 1 : currentIndex + 1;
+                if nextIndex < 0 {
+                    nextIndex = tabCount - 1;
+                } else if nextIndex == tabCount {
+                    nextIndex = 0;
                 }
-            } else {
-                if Equals(this.cooldownController.DarkFutureActiveEffectType, DFRadialMenuActiveEffectType.StatusEffects) {
-                    this.cooldownController.DarkFutureActiveEffectType = DFRadialMenuActiveEffectType.LongTermEffects;
-                } else if Equals(this.cooldownController.DarkFutureActiveEffectType, DFRadialMenuActiveEffectType.LongTermEffects) {
-                    this.cooldownController.DarkFutureActiveEffectType = DFRadialMenuActiveEffectType.Conditions;
-                } else if Equals(this.cooldownController.DarkFutureActiveEffectType, DFRadialMenuActiveEffectType.Conditions) {
-                    this.cooldownController.DarkFutureActiveEffectType = DFRadialMenuActiveEffectType.StatusEffects;
-                }
+
+                this.cooldownController.DarkFutureActiveEffectType = this.cooldownContentTabs[nextIndex].type;
+                this.UpdateRadialMenuActiveEffects();
+                return;
             }
-
-            this.UpdateRadialMenuActiveEffects();
+            currentIndex += 1;
         }
     }
 
@@ -1340,22 +1317,15 @@ public final class DFHUDSystem extends DFSystem {
 
     public final func ForceRadialMenuActiveEffectTitle(type: DFRadialMenuActiveEffectType) -> Void {
         //DFProfile();
-        if IsDefined(this.cooldownController) {
-            // Update the title text based on the new effect type.
-            if Equals(type, DFRadialMenuActiveEffectType.StatusEffects) {
-                (inkWidgetRef.Get(this.cooldownController.m_cooldownTitle) as inkText).SetText(GetLocalizedTextByKey(n"DarkFutureShortTermEffectsTitle"));
-
-            } else if Equals(type, DFRadialMenuActiveEffectType.LongTermEffects) {
-                (inkWidgetRef.Get(this.cooldownController.m_cooldownTitle) as inkText).SetText(GetLocalizedTextByKey(n"DarkFutureLongTermEffectsTitle"));
-
-            } else if Equals(type, DFRadialMenuActiveEffectType.Conditions) {
-                (inkWidgetRef.Get(this.cooldownController.m_cooldownTitle) as inkText).SetText(GetLocalizedTextByKey(n"DarkFutureConditionsMenuItem"));
-            }
+        if !IsDefined(this.cooldownController) {
+            return;
         }
 
-        // Update the tab highlighting.
+        // Update the title and tab highlighting together.
         for tab in this.cooldownContentTabs {
-            if Equals(tab.type, this.cooldownController.DarkFutureActiveEffectType) {
+            if Equals(tab.type, type) {
+                let title: ref<inkText> = inkWidgetRef.Get(this.cooldownController.m_cooldownTitle) as inkText;
+                title.SetText(GetLocalizedTextByKey(tab.titleKey));
                 tab.widget.BindProperty(n"tintColor", n"MainColors.PanelBlue");
                 tab.widget.SetOpacity(1.0);
             } else {
@@ -1370,27 +1340,7 @@ public final class DFHUDSystem extends DFSystem {
         if IsDefined(this.cooldownController) {
 
             if !this.cooldownController.DarkFutureOpening {
-                // Update the title text based on the new effect type.
-                if Equals(this.cooldownController.DarkFutureActiveEffectType, DFRadialMenuActiveEffectType.StatusEffects) {
-                    (inkWidgetRef.Get(this.cooldownController.m_cooldownTitle) as inkText).SetText(GetLocalizedTextByKey(n"DarkFutureShortTermEffectsTitle"));
-
-                } else if Equals(this.cooldownController.DarkFutureActiveEffectType, DFRadialMenuActiveEffectType.LongTermEffects) {
-                    (inkWidgetRef.Get(this.cooldownController.m_cooldownTitle) as inkText).SetText(GetLocalizedTextByKey(n"DarkFutureLongTermEffectsTitle"));
-
-                } else if Equals(this.cooldownController.DarkFutureActiveEffectType, DFRadialMenuActiveEffectType.Conditions) {
-                    (inkWidgetRef.Get(this.cooldownController.m_cooldownTitle) as inkText).SetText(GetLocalizedTextByKey(n"DarkFutureConditionsMenuItem"));
-                }
-
-                // Update the tab highlighting.
-                for tab in this.cooldownContentTabs {
-                    if Equals(tab.type, this.cooldownController.DarkFutureActiveEffectType) {
-                        tab.widget.BindProperty(n"tintColor", n"MainColors.PanelBlue");
-                        tab.widget.SetOpacity(1.0);
-                    } else {
-                        tab.widget.BindProperty(n"tintColor", n"MainColors.PanelRed");
-                        tab.widget.SetOpacity(0.2);
-                    }
-                }
+                this.ForceRadialMenuActiveEffectTitle(this.cooldownController.DarkFutureActiveEffectType);
             }
 
             // SFX
