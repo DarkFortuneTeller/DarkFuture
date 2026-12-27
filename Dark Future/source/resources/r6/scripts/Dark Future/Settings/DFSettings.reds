@@ -8,13 +8,19 @@
 module DarkFuture.Settings
 
 import DarkFuture.Logging.*
+
+//#if feature:hud_needs
 import DarkFuture.Utils.{
     DFBarColorThemeName
 }
+//#endif
+
+//#if feature:vehicle_sleep
 import DarkFuture.Gameplay.{
     EnhancedVehicleSystemCompatPowerBehaviorDriver,
     EnhancedVehicleSystemCompatPowerBehaviorPassenger
 }
+//#endif
 
 public enum DFReducedCarryWeightAmount {
     Full = 0,
@@ -125,6 +131,7 @@ public class DFSettings extends ScriptableSystem {
         //DFProfile();
         DFLogNoSystem(this.debugEnabled, this, "OnSessionStart - Injecting TweakDB updates.");
 
+        //#if feature:ammo
         // Ammo Changes
         //
         if Equals(this.ammoWeightEnabledV2, DFAmmoWeightSetting.EnabledLimitedAmmo) || Equals(this.ammoWeightEnabledV2, DFAmmoWeightSetting.EnabledUnlimitedAmmo) {
@@ -216,7 +223,9 @@ public class DFSettings extends ScriptableSystem {
             TweakDBManager.UpdateRecord(t"DarkFuturePrice.AmmoSniperBuyMult");
             TweakDBManager.UpdateRecord(t"DarkFuturePrice.AmmoSellMult");
         }
+        //#endif
 
+        //#if feature:consumable_items
         // Consumable Basic Needs
         //
         TweakDBManager.SetFlat(t"DarkFutureStatusEffect.ConsumableHydrationTier1_UIData.intValues", [Cast<Int32>(this.hydrationTier1)]);
@@ -365,7 +374,9 @@ public class DFSettings extends ScriptableSystem {
             TweakDBManager.UpdateRecord(t"DarkFuturePrice.IllegalDrugs");
             TweakDBManager.UpdateRecord(t"DarkFuturePrice.EndotrisineMult");
         }
+        //#endif
 
+        //#if feature:injury
         // Trauma Kit
         //
         let healthBoosterOnEquip: array<TweakDBID> = FromVariant<array<TweakDBID>>(TweakDBInterface.GetFlat(t"Items.HealthBooster.OnEquip"));
@@ -382,7 +393,9 @@ public class DFSettings extends ScriptableSystem {
         }
         TweakDBManager.SetFlat(t"Items.HealthBooster.OnEquip", newHealthBoosterOnEquip);
         TweakDBManager.UpdateRecord(t"Items.HealthBooster");
+        //#endif
 
+        //#if feature:humanity_loss
         // Immunosuppressant
         //
         let newImmunosuppressantOnEquip: array<TweakDBID>;
@@ -412,7 +425,9 @@ public class DFSettings extends ScriptableSystem {
         TweakDBManager.SetFlat(t"DarkFutureItem.ImmunosuppressantDrug.OnEquip", newImmunosuppressantOnEquip);
         TweakDBManager.UpdateRecord(t"DarkFutureItem.ImmunosuppressantDrug");
         TweakDBManager.UpdateRecord(t"DarkFutureStatusEffect.Immunosuppressant_UIData");
+        //#endif
 
+        //#if feature:biocorruption
         // Hangover Treatment
         //
         let hangoverTreatmentOnEquip: array<TweakDBID> = FromVariant<array<TweakDBID>>(TweakDBInterface.GetFlat(t"DarkFutureItem.HangoverTreatmentDrug.OnEquip"));
@@ -436,8 +451,10 @@ public class DFSettings extends ScriptableSystem {
         this.ApplyHangoverCureFoodDescriptions();
         this.ApplyHangoverCureDrinkDescriptions();
         */
+        //#endif
     }
 
+    //#if feature:biocorruption
     private final func ApplyHangoverCureFoodDescriptions() -> Void {
         //DFProfile();
         let foodList: array<String> = [
@@ -543,7 +560,9 @@ public class DFSettings extends ScriptableSystem {
             TweakDBManager.UpdateRecord(drinkTDBID);
         }
     }
+    //#endif
 
+    //#if feature:ammo
     private final func ToggleAmmoCrafting(craftingEnabled: Bool) {
         //DFProfile();
         let craftingSystem: ref<CraftingSystem> = CraftingSystem.GetInstance(GetGameInstance());
@@ -554,6 +573,7 @@ public class DFSettings extends ScriptableSystem {
         playerCraftBook.HideRecipe(t"Ammo.RifleAmmo", !this.ammoCraftingEnabled);
         playerCraftBook.HideRecipe(t"Ammo.SniperRifleAmmo", !this.ammoCraftingEnabled);
     }
+    //#endif
 
     //
     //  CHANGE TRACKING
@@ -993,8 +1013,10 @@ public class DFSettings extends ScriptableSystem {
             GameInstance.GetCallbackSystem().DispatchEvent(SettingChangedEvent.Create(changedSettings));
         }
 
+        //#if feature:ammo
         DFLogNoSystem(this.debugEnabled, this, "        ...updating ammo crafting recipe availability...");
         this.ToggleAmmoCrafting(this.ammoCraftingEnabled);
+        //#endif
 
         DFLogNoSystem(this.debugEnabled, this, "        ...done!");
     }
