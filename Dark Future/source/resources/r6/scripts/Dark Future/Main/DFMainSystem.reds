@@ -16,10 +16,7 @@ import DarkFuture.Services.{
     DFCyberwareService,
     DFNotificationService,
     DFPlayerStateService,
-    DFAnimationService,
-    DFTutorial,
-    DFBarUIDisplay,
-    DFNotification
+    DFAnimationService
 }
 import DarkFuture.Gameplay.{
     DFInteractionSystem,
@@ -49,8 +46,7 @@ import DarkFuture.Conditions.{
 }
 import DarkFuture.UI.{
     DFHUDSystem,
-    DFRevisedBackpackUISystem,
-    DFHUDBarType
+    DFRevisedBackpackUISystem
 }
 
 public struct DFNeedChangeDatum {
@@ -152,8 +148,10 @@ protected cb func OnLateInit(evt: ref<LateInit>) -> Bool {
     // that might apply status effects.
     DFMainSystem.Get().OnRadialWheelLateInitDone();
 
+    //#if feature:hud_needs
     let widgetSlot: ref<inkWidget> = inkWidgetRef.Get(this.statusEffects.slotAnchorRef);
     DFHUDSystem.Get().SetRadialWheelStatusEffectListWidget(widgetSlot);
+    //#endif
 
     return val;
 }
@@ -617,19 +615,10 @@ public final class DFMainSystem extends ScriptableSystem {
 
     public final func CheckForInvalidConfiguration() -> Void {
         //DFProfile();
-        let settings: ref<DFSettings> = DFSettings.Get();
-        if settings.basicNeedThresholdValue1V2 > settings.basicNeedThresholdValue2V2 &&
-           settings.basicNeedThresholdValue2V2 > settings.basicNeedThresholdValue3V2 &&
-           settings.basicNeedThresholdValue3V2 > settings.basicNeedThresholdValue4V2 {
 
-            // Valid.
-        } else {
-            let warning: DFTutorial;
-            warning.title = GetLocalizedTextByKey(n"DarkFutureErrorInvalidConfigurationTitle");
-            warning.message = GetLocalizedTextByKey(n"DarkFutureErrorInvalidConfigurationBasicNeedThresholds");
-            warning.iconID = t"";
-            DFNotificationService.Get().QueueTutorial(warning);
-        }
+        //#if feature:needs_base
+        DFStartupMessages.CheckNeedThresholds();
+        //#endif
     }
 
     public final func UpdateCodexEntries() -> Void {
@@ -708,12 +697,14 @@ public final class DFMainSystem extends ScriptableSystem {
 
     private final func Perform30UpgradeTasks() -> Void {
         //DFProfile();
-        let Settings: ref<DFSettings> = DFSettings.Get();
-        if (DFGameStateService.Get().hasShownActivationMessage && Settings.upgradeMessagesEnabled) ||
-           (Settings.forceShowUpgradeMessageOnNewGame && this.lastKnownVersion < 3.0) {
-            // This is an upgrade! Show the 3.0 Upgrade message.
+
+        //#if feature:update_videos
+        let settings: ref<DFSettings> = DFSettings.Get();
+        if (DFGameStateService.Get().hasShownActivationMessage && settings.upgradeMessagesEnabled) ||
+           (settings.forceShowUpgradeMessageOnNewGame && this.lastKnownVersion < 3.0) {
             this.TryToShowUpgradeMessage_30();
         }
+        //#endif
     }
 
     public final func DispatchPlayerDeathEvent() -> Void {
@@ -780,50 +771,28 @@ public final class DFMainSystem extends ScriptableSystem {
         GameInstance.GetCallbackSystem().DispatchEvent(MainSystemLifecycleSuspendDoneEvent.Create());
     }
 
-    private final func GetActivationMessageImage() -> TweakDBID {
-        //DFProfile();
-        return t"UIIcon.DarkFutureTutorialWelcome";
-    }
-
     private final func TryToShowActivationMessageAndBars() -> Void {
         //DFProfile();
 
-        // Legacy 1.x Upgrade Handling
+        //#if feature:dark_future_general
+        // Legacy 1.x saves tracked activation on the game state service.
         if DFGameStateService.Get().hasShownActivationMessage {
             this.hasShownActivationMessage = true;
         }
 
         if !this.hasShownActivationMessage {
             this.hasShownActivationMessage = true;
-            this.ShowSystemMessage(
-                n"DarkFutureTutorialActivateTitle",
-                n"DarkFutureTutorialActivate",
-                t"",
-                r"darkfuture\\movies\\dark_future_welcome.bk2"
-            );
-
-            // Also ping the UI once on first start-up.
-            let uiToShow: DFBarUIDisplay;
-            uiToShow.bar = DFHUDBarType.Hydration; // To force all bars to display
-
-            let oneTimeBarDisplay: DFNotification;
-            oneTimeBarDisplay.allowPlaybackInCombat = false;
-            oneTimeBarDisplay.needsUI = uiToShow;
-
-            DFNotificationService.Get().QueueNotification(oneTimeBarDisplay);
+            DFStartupMessages.ShowActivationMessageAndBars();
         }
+        //#endif
     }
 
+    //#if feature:update_videos
     private final func TryToShowUpgradeMessage_20() -> Void {
         //DFProfile();
         if !this.hasShownUpgradeMessage_20 {
             this.hasShownUpgradeMessage_20 = true;
-            this.ShowSystemMessage(
-                n"DarkFutureTutorialActivateUpdateTitle",
-                n"DarkFutureTutorialActivate_V20",
-                t"",
-                r"darkfuture\\movies\\dark_future_update_2_0.bk2"
-            );
+            DFStartupMessages.ShowUpgradeMessage_20();
         }
     }
 
@@ -831,28 +800,8 @@ public final class DFMainSystem extends ScriptableSystem {
         //DFProfile();
         if !this.hasShownUpgradeMessage_30 {
             this.hasShownUpgradeMessage_30 = true;
-            this.ShowSystemMessage(
-                n"DarkFutureTutorialActivateUpdateTitle",
-                n"DarkFutureTutorialActivate_V30",
-                t"",
-                r"darkfuture\\movies\\dark_future_update_3_0.bk2"
-            );
+            DFStartupMessages.ShowUpgradeMessage_30();
         }
     }
-
-    private final func ShowSystemMessage(titleKey: CName, messageKey: CName, opt image: TweakDBID, opt videoPath: ResRef) -> Void {
-        //DFProfile();
-        let tutorial: DFTutorial;
-        tutorial.title = GetLocalizedTextByKey(titleKey);
-        tutorial.message = GetLocalizedTextByKey(messageKey);
-        if NotEquals(image, t"") {
-            tutorial.iconID = image;
-        } else if NotEquals(videoPath, r"") {
-            tutorial.videoType = VideoType.Tutorial_1360x768;
-            let raRef: ResourceAsyncRef = ResourceAsyncRef();
-            ResourceAsyncRef.SetPath(raRef, videoPath);
-            tutorial.video = raRef;
-        }
-        DFNotificationService.Get().QueueTutorial(tutorial);
-    }
+    //#endif
 }
