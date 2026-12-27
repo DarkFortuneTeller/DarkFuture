@@ -44,11 +44,12 @@ import DarkFuture.Needs.{
     DFChangeNeedValueProps,
     DFNeedChangeUIFlags
 }
-import DarkFuture.Conditions.{
-    DFHumanityLossConditionSystem,
-    DFBiocorruptionConditionSystem
-}
+import DarkFuture.Conditions.DFBiocorruptionConditionSystem
 import DarkFuture.Gameplay.DFInteractionSystem
+
+//#if feature:humanity_loss
+import DarkFuture.Conditions.DFHumanityLossConditionSystem
+//#endif
 
 //#if feature:hud_needs
 import DarkFuture.UI.DFHUDSystem
@@ -576,7 +577,6 @@ public final class DFPlayerStateService extends DFSystem {
     private let NicotineAddictionSystem: ref<DFNicotineAddictionSystem>;
     private let AlcoholAddictionSystem: ref<DFAlcoholAddictionSystem>;
     private let NarcoticAddictionSystem: ref<DFNarcoticAddictionSystem>;
-    private let HumanityLossConditionSystem: ref<DFHumanityLossConditionSystem>;
     private let BiocorruptionConditionSystem: ref<DFBiocorruptionConditionSystem>;
 
     public let PSMBlackboard: ref<IBlackboard>;
@@ -633,11 +633,7 @@ public final class DFPlayerStateService extends DFSystem {
     private let managedEffectVFXRecheckDelayInterval_Low_NormalVariance: Float = 12.0;
     private let managedEffectVFXRecheckDelayInterval_Transition: Float = 4.0;
 
-    // Vehicle Speed
-    private let activePlayerVehicleSpeedListener: ref<CallbackHandle>;
-    private let lastActivePlayerVehicleSpeed: Int32 = 0;
-    private let lastActivePlayerVehicle: ref<VehicleObject>;
-    private const let playerVehicleSpeedImpairedDrivingThreshold: Int32 = 40;
+    // Impaired Driving
     public const let impairedDrivingEnergyThreshold: Int32 = 4;
     public let wasAboveImpairedDrivingSpeedThreshold: Bool = false;
 
@@ -994,10 +990,6 @@ public final class DFPlayerStateService extends DFSystem {
         //DFProfile();
         this.PSMBlackboard.UnregisterListenerInt(this.BlackboardDefs.PlayerStateMachine.Locomotion, this.locomotionListener);
         this.locomotionListener = null;
-
-        if IsDefined(this.lastActivePlayerVehicle) {
-            this.UnregisterForVehicleSpeedChange(this.lastActivePlayerVehicle);
-        }
     }
 
     private func SetupDebugLogging() -> Void {
@@ -1063,7 +1055,6 @@ public final class DFPlayerStateService extends DFSystem {
         this.NicotineAddictionSystem = DFNicotineAddictionSystem.GetInstance(gameInstance);
         this.AlcoholAddictionSystem = DFAlcoholAddictionSystem.GetInstance(gameInstance);
         this.NarcoticAddictionSystem = DFNarcoticAddictionSystem.GetInstance(gameInstance);
-        this.HumanityLossConditionSystem = DFHumanityLossConditionSystem.GetInstance(gameInstance);
         this.BiocorruptionConditionSystem = DFBiocorruptionConditionSystem.GetInstance(gameInstance);
     }
 
@@ -1074,7 +1065,6 @@ public final class DFPlayerStateService extends DFSystem {
         this.StopOutOfBreathEffects();
         this.ShowIncompatibilityWarnings();
         this.SetAddictionTreatmentEffectDuration(this.addictionTreatmentEffectDurationInGameHours);
-        this.RegisterForVehicleSpeedChange();
         this.UpdateManagedEffectVFX();
 
         this.PrintManagedEffectsState();
@@ -1228,7 +1218,7 @@ public final class DFPlayerStateService extends DFSystem {
         //#endif
 
         //#if feature:humanity_loss
-        this.HumanityLossConditionSystem.OnDangerStateChanged(dangerState);
+        DFHumanityLossConditionSystem.Get().OnDangerStateChanged(dangerState);
         //#endif
     }
 
@@ -1340,14 +1330,25 @@ public final class DFPlayerStateService extends DFSystem {
     //
     //  Breathing Effects
     //
+    private final func CanPlayOutOfBreathEffects() -> Bool {
+        //DFProfile();
+        if !this.GameStateService.IsValidGameState(this) {
+            return false;
+        }
+
+        //#if feature:nerve
+        // Allow Nerve breathing FX to win over Out Of Breath FX.
+        if this.NerveSystem.currentNerveBreathingFXStage != 0 {
+            return false;
+        }
+        //#endif
+
+        return true;
+    }
+
     private final func TryToPlayOutOfBreathEffectsFromSprinting() -> Void {
         //DFProfile();
-        if this.GameStateService.IsValidGameState(this) {
-            // Allow Nerve breathing FX to win over Out Of Breath FX.
-            if this.NerveSystem.currentNerveBreathingFXStage != 0 {
-                return;
-            }
-
+        if this.CanPlayOutOfBreathEffects() {
             let hydrationStage: Int32 = this.HydrationSystem.GetNeedStage();
             if hydrationStage >= 3 {
                 this.StartOutOfBreathBreathingEffects(DFOutOfBreathReason.SprintingDashingWithLowHydration);
@@ -1361,12 +1362,7 @@ public final class DFPlayerStateService extends DFSystem {
 
     public final func TryToPlayOutOfBreathEffectsFromHydrationNotification() -> Void {
         //DFProfile();
-        if this.GameStateService.IsValidGameState(this) {
-            // Allow Nerve breathing FX to win over Out Of Breath FX.
-            if this.NerveSystem.currentNerveBreathingFXStage != 0 {
-                return;
-            }
-
+        if this.CanPlayOutOfBreathEffects() {
             this.StartOutOfBreathBreathingEffects(DFOutOfBreathReason.LowHydrationNotification);
             this.RegisterOutOfBreathStopCallback();
         }
@@ -1678,33 +1674,6 @@ public final class DFPlayerStateService extends DFSystem {
     private final func StopCriticalNeedVFX() -> Void {
         //DFProfile();
         GameObjectEffectHelper.BreakEffectLoopEvent(this.player, n"cool_perk_focused_state_fullscreen");
-    }
-
-    //
-    // Vehicle Speed
-    //
-    public final func TryToRegisterForVehicleSpeedChange(veh: ref<VehicleObject>) -> Void {
-        //DFProfile();
-        this.lastActivePlayerVehicle = veh;
-
-        if this.GameStateService.IsValidGameState(this) && IsSystemEnabledAndRunning(this) && !veh.IsQuest() {
-            this.RegisterForVehicleSpeedChange();
-        }
-    }
-
-    // TODO - Cleanup
-    private let testVeer: Bool = false;
-    private cb func OnActivePlayerVehicleSpeedValueChanged(rawSpeed: Float) -> Bool {
-        //DFProfile();
-        //DFLog(this, "rawSpeed: " + ToString(rawSpeed));
-        let velocity: Float = AbsF(rawSpeed);
-        let multiplier: Float = GameInstance.GetStatsDataSystem(GetGameInstance()).GetValueFromCurve(n"vehicle_ui", velocity, n"speed_to_multiplier");
-        let speedValue: Int32 = RoundMath(velocity * multiplier);
-
-        // Make other systems aware of the speed value change.
-        this.HumanityLossConditionSystem.OnActivePlayerVehicleSpeedValueChanged(speedValue, this.lastActivePlayerVehicleSpeed);
-
-        this.lastActivePlayerVehicleSpeed = speedValue;
     }
 
     //
@@ -2881,16 +2850,6 @@ public final class DFPlayerStateService extends DFSystem {
         RegisterDFDelayCallback(this.DelaySystem, PlayerStateEffectsDurationUpdateDelayCallback.Create(), this.playerStateEffectsDurationUpdateDelayID, this.playerStateEffectsDurationUpdateIntervalInGameTimeSeconds / this.Settings.timescale);
     }
 
-    private final func RegisterForVehicleSpeedChange() -> Void {
-        //DFProfile();
-        if IsDefined(this.lastActivePlayerVehicle) {
-            let vehicleBlackboard: ref<IBlackboard> = this.lastActivePlayerVehicle.GetBlackboard();
-            if IsDefined(vehicleBlackboard) {
-                this.activePlayerVehicleSpeedListener = vehicleBlackboard.RegisterListenerFloat(GetAllBlackboardDefs().Vehicle.SpeedValue, this, n"OnActivePlayerVehicleSpeedValueChanged");
-            }
-        }
-    }
-
     //#if feature:addictions
     private final func RegisterWithdrawalFeedback(addictionData: DFAddictionDatum, timeSkipType: DFTimeSkipType) -> Void {
         //DFProfile();
@@ -2929,17 +2888,6 @@ public final class DFPlayerStateService extends DFSystem {
     private final func UnregisterPlayerStateEffectsDurationUpdateCallback() -> Void {
         //DFProfile();
         UnregisterDFDelayCallback(this.DelaySystem, this.playerStateEffectsDurationUpdateDelayID);
-    }
-
-    public final func UnregisterForVehicleSpeedChange(veh: ref<VehicleObject>) -> Void {
-        //DFProfile();
-        let vehicleBlackboard: ref<IBlackboard> = veh.GetBlackboard();
-        if IsDefined(vehicleBlackboard) {
-            vehicleBlackboard.UnregisterListenerFloat(GetAllBlackboardDefs().Vehicle.SpeedValue, this.activePlayerVehicleSpeedListener);
-            this.activePlayerVehicleSpeedListener = null;
-            this.lastActivePlayerVehicleSpeed = 0;
-            this.lastActivePlayerVehicle = null;
-        }
     }
 
     //#if feature:addictions
@@ -3104,34 +3052,4 @@ protected final func ActionOpenWorldMap() -> ref<OpenWorldMapDeviceAction> {
     } else {
         return wrappedMethod();
     }
-}
-
-// VehicleObject - Register for vehicle speed changes on mount.
-//
-@wrapMethod(VehicleObject)
-protected cb func OnMountingEvent(evt: ref<MountingEvent>) -> Bool {
-    //DFProfile();
-    let r: Bool = wrappedMethod(evt);
-
-    let mountChild: ref<GameObject> = GameInstance.FindEntityByID(this.GetGame(), evt.request.lowLevelMountingInfo.childId) as GameObject;
-    if IsDefined(mountChild) && mountChild.IsPlayer() && VehicleComponent.IsDriverSlot(evt.request.lowLevelMountingInfo.slotId.id) {
-        DFPlayerStateService.Get().TryToRegisterForVehicleSpeedChange(this);
-    }
-
-    return r;
-}
-
-// VehicleObject - Unregister for vehicle speed changes on unmount.
-//
-@wrapMethod(VehicleObject)
-protected cb func OnUnmountingEvent(evt: ref<UnmountingEvent>) -> Bool {
-    //DFProfile();
-    let r: Bool = wrappedMethod(evt);
-
-    let mountChild: ref<GameObject> = GameInstance.FindEntityByID(this.GetGame(), evt.request.lowLevelMountingInfo.childId) as GameObject;
-    if IsDefined(mountChild) && mountChild.IsPlayer() {
-        DFPlayerStateService.Get().UnregisterForVehicleSpeedChange(this);
-    }
-
-    return r;
 }

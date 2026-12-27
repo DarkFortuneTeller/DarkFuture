@@ -409,7 +409,13 @@ public class DFHumanityLossConditionSystem extends DFConditionSystemBase {
 
     private let warningMessageListener: ref<CallbackHandle>;
     private let lastHumanityLossRestorationChoiceType: Int32 = 0;
+
+    // Vehicle Speed
+    private let activePlayerVehicleSpeedListener: ref<CallbackHandle>;
+    private let lastActivePlayerVehicleSpeed: Int32 = 0;
+    private let lastActivePlayerVehicle: ref<VehicleObject>;
     private const let playerVehicleSpeedHumanityLossRestoreThreshold: Int32 = 140; // MPH
+
     private let lastAutoDriveDistrictEnumName: String = "";
     private let lastMistyCardsOnTableFactValue: Int32 = 0;
 
@@ -561,6 +567,7 @@ public class DFHumanityLossConditionSystem extends DFConditionSystemBase {
         //DFProfile();
         super.InitSpecific(attachedPlayer);
 
+        this.RegisterForVehicleSpeedChange();
         this.RegisterHumanityLossDurationUpdateCallback();
         this.UpdateConditionRepeatFXCallback(this.ShouldRepeatFX());
         this.UpdateSettingsFacts();
@@ -626,6 +633,10 @@ public class DFHumanityLossConditionSystem extends DFConditionSystemBase {
 
         if IsDefined(this.UINotificationsBlackboard) {
             this.UINotificationsBlackboard.UnregisterDelayedListener(this.UINotificationsBlackboardDef.WarningMessage, this.warningMessageListener);
+        }
+
+        if IsDefined(this.lastActivePlayerVehicle) {
+            this.UnregisterForVehicleSpeedChange(this.lastActivePlayerVehicle);
         }
     }
 
@@ -815,7 +826,18 @@ public class DFHumanityLossConditionSystem extends DFConditionSystemBase {
         this.RefreshEndotrisineStatusEffect();
     }
 
-    public final func OnActivePlayerVehicleSpeedValueChanged(speedValueInMph: Int32, lastSpeedValueInMph: Int32) -> Void {
+    private cb func OnActivePlayerVehicleSpeedValueChanged(rawSpeed: Float) -> Bool {
+        //DFProfile();
+        //DFLog(this, "rawSpeed: " + ToString(rawSpeed));
+        let velocity: Float = AbsF(rawSpeed);
+        let multiplier: Float = GameInstance.GetStatsDataSystem(GetGameInstance()).GetValueFromCurve(n"vehicle_ui", velocity, n"speed_to_multiplier");
+        let speedValueInMph: Int32 = RoundMath(velocity * multiplier);
+
+        this.CheckSpeedRestorationThreshold(speedValueInMph, this.lastActivePlayerVehicleSpeed);
+        this.lastActivePlayerVehicleSpeed = speedValueInMph;
+    }
+
+    private final func CheckSpeedRestorationThreshold(speedValueInMph: Int32, lastSpeedValueInMph: Int32) -> Void {
         //DFProfile();
         if DFRunGuard(this) { return; }
 
@@ -2037,6 +2059,74 @@ public class DFHumanityLossConditionSystem extends DFConditionSystemBase {
         //this.TryToDisplayHumanityLossRestorationChoice(DFHumanityLossRestorationActivityType.ConfessionBooth);
         this.TryToRestoreHumanityLossFromConfessionBooth();
     }
+
+    //
+    //  Vehicle Speed Registration
+    //
+    public final func TryToRegisterForVehicleSpeedChange(veh: ref<VehicleObject>) -> Void {
+        //DFProfile();
+        this.lastActivePlayerVehicle = veh;
+
+        // Keep tracking speed while Humanity Loss is suspended so resuming above the threshold isn't a new crossing.
+        if IsDefined(this.PlayerStateService) && IsSystemEnabledAndRunning(this.PlayerStateService) &&
+           this.GameStateService.IsValidGameState(this) && !veh.IsQuest() {
+            this.RegisterForVehicleSpeedChange();
+        }
+    }
+
+    private final func RegisterForVehicleSpeedChange() -> Void {
+        //DFProfile();
+        if IsDefined(this.lastActivePlayerVehicle) {
+            let vehicleBlackboard: ref<IBlackboard> = this.lastActivePlayerVehicle.GetBlackboard();
+            if IsDefined(vehicleBlackboard) {
+                this.activePlayerVehicleSpeedListener = vehicleBlackboard.RegisterListenerFloat(GetAllBlackboardDefs().Vehicle.SpeedValue, this, n"OnActivePlayerVehicleSpeedValueChanged");
+            }
+        }
+    }
+
+    //
+    //  Vehicle Speed Unregistration
+    //
+    public final func UnregisterForVehicleSpeedChange(veh: ref<VehicleObject>) -> Void {
+        //DFProfile();
+        let vehicleBlackboard: ref<IBlackboard> = veh.GetBlackboard();
+        if IsDefined(vehicleBlackboard) {
+            vehicleBlackboard.UnregisterListenerFloat(GetAllBlackboardDefs().Vehicle.SpeedValue, this.activePlayerVehicleSpeedListener);
+            this.activePlayerVehicleSpeedListener = null;
+            this.lastActivePlayerVehicleSpeed = 0;
+            this.lastActivePlayerVehicle = null;
+        }
+    }
+}
+
+// VehicleObject - Register for vehicle speed changes on mount.
+//
+@wrapMethod(VehicleObject)
+protected cb func OnMountingEvent(evt: ref<MountingEvent>) -> Bool {
+    //DFProfile();
+    let r: Bool = wrappedMethod(evt);
+
+    let mountChild: ref<GameObject> = GameInstance.FindEntityByID(this.GetGame(), evt.request.lowLevelMountingInfo.childId) as GameObject;
+    if IsDefined(mountChild) && mountChild.IsPlayer() && VehicleComponent.IsDriverSlot(evt.request.lowLevelMountingInfo.slotId.id) {
+        DFHumanityLossConditionSystem.Get().TryToRegisterForVehicleSpeedChange(this);
+    }
+
+    return r;
+}
+
+// VehicleObject - Unregister for vehicle speed changes on unmount.
+//
+@wrapMethod(VehicleObject)
+protected cb func OnUnmountingEvent(evt: ref<UnmountingEvent>) -> Bool {
+    //DFProfile();
+    let r: Bool = wrappedMethod(evt);
+
+    let mountChild: ref<GameObject> = GameInstance.FindEntityByID(this.GetGame(), evt.request.lowLevelMountingInfo.childId) as GameObject;
+    if IsDefined(mountChild) && mountChild.IsPlayer() {
+        DFHumanityLossConditionSystem.Get().UnregisterForVehicleSpeedChange(this);
+    }
+
+    return r;
 }
 
 // PreventionSystem - Increase the crime value of illegal neutralizations performed while Fury is active.
