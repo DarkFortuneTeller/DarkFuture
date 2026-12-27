@@ -57,6 +57,18 @@ public enum DFAddictionEventType {
     AddictiveItemConsumed = 2
 }
 
+public struct DFAddictionTimeSkipState {
+    public let addictionAmount: Float;
+    public let addictionAmountAsPercentage: Float;
+    public let addictionStage: Int32;
+    public let activeEffectApplied: Bool;
+    public let backoffDuration: Float;
+    public let withdrawalLevel: Int32;
+    public let withdrawalDuration: Float;
+    public let originalWithdrawalLevel: Int32;
+    public let hasLostAddictionAmountToday: Bool;
+}
+
 public struct DFAddictionValueChangedEventDatum {
     public let addictionType: DFAddictionType;
     public let eventType: DFAddictionEventType;
@@ -358,6 +370,112 @@ public abstract class DFAddictionSystemBase extends DFSystem {
         DFLog(this, "OnCyberspaceChanged value = " + ToString(value));
 
         this.ReevaluateSystem();
+    }
+
+    public final func GetInitialTimeSkipState() -> DFAddictionTimeSkipState {
+        //DFProfile();
+        let state: DFAddictionTimeSkipState;
+        state.addictionAmount = this.GetAddictionAmount();
+        state.addictionAmountAsPercentage = this.GetAddictionAmountAsPercentageToNextStage();
+        state.withdrawalLevel = this.GetWithdrawalLevel();
+        state.originalWithdrawalLevel = state.withdrawalLevel;
+        state.addictionStage = this.GetAddictionStage();
+        state.backoffDuration = this.GetRemainingBackoffDurationInGameTimeSeconds();
+        state.withdrawalDuration = this.GetRemainingWithdrawalDurationInGameTimeSeconds();
+        state.activeEffectApplied = this.PlayerStateService.GetManagedEffectActiveStacksByType(this.GetAddictionManagedEffectType()) > 0u;
+        return state;
+    }
+
+    public final func CalculateAddictionWithdrawalStateFromTimeSkip(state: DFAddictionTimeSkipState, currentHour: Int32, hasEuphoria: Bool) -> DFAddictionTimeSkipState {
+        //DFProfile();
+        let withdrawalDurations: array<Float> = this.GetAddictionWithdrawalDurationsInGameTimeSeconds();
+        let addictionBackoffDurations: array<Float> = this.GetAddictionBackoffDurationsInGameTimeSecondsByStage();
+
+        if currentHour == 0 && !state.hasLostAddictionAmountToday {
+            state.addictionAmount = MaxF(state.addictionAmount - this.GetAddictionAmountLossPerDay(), 0.0);
+            state.addictionAmountAsPercentage = this.GetAddictionAmountAsPercentageToNextStageInProvidedState(state.addictionAmount, state.addictionStage);
+            state.hasLostAddictionAmountToday = true;
+        }
+
+        // Is the player currently addicted?
+        if state.addictionStage > 0 {
+            // Does the player have a backoff duration, taking into account pre-existing durations?
+            if state.backoffDuration > 0.0 {
+                state.backoffDuration -= 300.0;
+                if state.backoffDuration <= 0.0 {
+                    state.backoffDuration = 0.0;
+                    state.withdrawalLevel = 1;
+                    if state.withdrawalLevel < state.addictionStage {
+                        state.withdrawalDuration = HoursToGameTimeSeconds(2);
+                    } else {
+                        state.withdrawalDuration = withdrawalDurations[state.withdrawalLevel];
+                    }
+                }
+            // If not, does the player have a withdrawal duration, taking into account pre-existing durations?
+            } else if state.withdrawalDuration > 0.0 {
+                state.withdrawalDuration -= 300.0;
+                if state.withdrawalDuration <= 0.0 {
+                    // The withdrawal has expired. Should their withdrawal advance, or are they cured?
+                    state.withdrawalDuration = 0.0;
+                    if state.withdrawalLevel == 5 {
+                        // Cured
+                        state.withdrawalLevel = 0;
+                        state.addictionStage = 0;
+                    } else {
+                        // Advance
+                        if state.withdrawalLevel < state.addictionStage {
+                            state.withdrawalLevel += 1;
+                        } else {
+                            // Cessation
+                            state.withdrawalLevel = 5;
+                        }
+                    }
+
+                    if state.withdrawalLevel > 0 {
+                        if state.withdrawalLevel < state.addictionStage {
+                            state.withdrawalDuration = HoursToGameTimeSeconds(2);
+                        } else {
+                            state.withdrawalDuration = withdrawalDurations[state.withdrawalLevel];
+                        }
+                    }
+                }
+
+            } else if state.activeEffectApplied && !hasEuphoria {
+                state.activeEffectApplied = false;
+
+                // The primary effect expired; start a fake back-off timer.
+                state.backoffDuration = addictionBackoffDurations[state.addictionStage];
+            }
+        }
+
+        /*let logName: String = ToString(this.GetAddictionManagedEffectType());
+        DFLog(this, "=====================================================================================");
+
+        DFLog(this, "Predictive " + logName + " AddictionAmount: " + ToString(state.addictionAmount));
+        DFLog(this, "Predictive " + logName + " AddictionAmountAsPercentage: " + ToString(state.addictionAmountAsPercentage));
+        DFLog(this, "Predictive " + logName + " AddictionStage: " + ToString(state.addictionStage));
+        DFLog(this, "Predictive " + logName + " BackoffDuration: " + ToString(state.backoffDuration));
+        DFLog(this, "Predictive " + logName + " WithdrawalDuration: " + ToString(state.withdrawalDuration));
+        DFLog(this, "Predictive " + logName + " WithdrawalLevel: " + ToString(state.withdrawalLevel));
+        DFLog(this, "Predictive " + logName + " activeEffectApplied: " + ToString(state.activeEffectApplied));
+
+        DFLog(this, "=====================================================================================");
+        */
+
+        return state;
+    }
+
+    public final func GetTimeSkipUpdate(state: DFAddictionTimeSkipState, percentageAtHourStart: Float) -> DFAddictionUpdateDatum {
+        //DFProfile();
+        let update: DFAddictionUpdateDatum;
+        update.addictionAmount = state.addictionAmount;
+        update.addictionAmountAsPercentage = percentageAtHourStart;
+        update.addictionStage = state.addictionStage;
+        update.withdrawalLevel = state.withdrawalLevel;
+        update.remainingBackoffDuration = state.backoffDuration;
+        update.remainingWithdrawalDuration = state.withdrawalDuration;
+        update.isWithdrawalLevelWorsened = state.withdrawalLevel > state.originalWithdrawalLevel && state.withdrawalLevel != 5;
+        return update;
     }
 
     public func AddictionTreatmentDurationUpdateFromTimeSkipFinished(addictionData: DFAddictionDatum) -> Void {

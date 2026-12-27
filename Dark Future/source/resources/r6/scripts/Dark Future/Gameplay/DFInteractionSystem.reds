@@ -57,12 +57,16 @@ import DarkFuture.Needs.{
     DFNeedChangeWithRecoverLimit,
     DFQueuedNeedValueChange
 }
+
+//#if feature:addictions
 import DarkFuture.Addictions.{
-    DFAddictionSystemBase,
+    DFAddictionTimeSkipState,
     DFAlcoholAddictionSystem,
     DFNicotineAddictionSystem,
     DFNarcoticAddictionSystem
 }
+//#endif
+
 import DarkFuture.Conditions.{
     DFHumanityLossConditionSystem,
     DFHumanityLossRestorationActivityType,
@@ -111,18 +115,6 @@ protected cb func OnStateChanges(hash: Uint32, className: CName, notifyOption: J
     }
 
     return wrappedMethod(hash, className, notifyOption, changeType);
-}
-
-public struct DFAddictionTimeSkipIterationStateDatum {
-    public let addictionAmount: Float;
-    public let addictionAmountAsPercentage: Float;
-    public let addictionStage: Int32;
-    public let activeEffectApplied: Bool;
-    public let backoffDuration: Float;
-    public let withdrawalLevel: Int32;
-    public let withdrawalDuration: Float;
-    public let isWithdrawalLevelWorsened: Bool;
-    public let hasLostAddictionAmountToday: Bool;
 }
 
 public struct DFHumanityLossTimeSkipIterationStateDatum {
@@ -214,9 +206,13 @@ public final class DFInteractionSystem extends DFSystem {
     private let EnergySystem: ref<DFEnergySystem>;
     private let NerveSystem: ref<DFNerveSystem>;
     private let VehicleSleepSystem: ref<DFVehicleSleepSystem>;
+
+    //#if feature:addictions
     private let AlcoholAddictionSystem: ref<DFAlcoholAddictionSystem>;
     private let NicotineAddictionSystem: ref<DFNicotineAddictionSystem>;
     private let NarcoticAddictionSystem: ref<DFNarcoticAddictionSystem>;
+    //#endif
+
     private let HumanityLossConditionSystem: ref<DFHumanityLossConditionSystem>;
     private let BiocorruptionConditionSystem: ref<DFBiocorruptionConditionSystem>;
     private let RelaxActionSystem: ref<DFRelaxActionSystem>;
@@ -414,9 +410,13 @@ public final class DFInteractionSystem extends DFSystem {
         this.EnergySystem = DFEnergySystem.GetInstance(gameInstance);
         this.NerveSystem = DFNerveSystem.GetInstance(gameInstance);
         this.VehicleSleepSystem = DFVehicleSleepSystem.GetInstance(gameInstance);
+
+        //#if feature:addictions
         this.AlcoholAddictionSystem = DFAlcoholAddictionSystem.GetInstance(gameInstance);
         this.NicotineAddictionSystem = DFNicotineAddictionSystem.GetInstance(gameInstance);
         this.NarcoticAddictionSystem = DFNarcoticAddictionSystem.GetInstance(gameInstance);
+        //#endif
+
         this.HumanityLossConditionSystem = DFHumanityLossConditionSystem.GetInstance(gameInstance);
         this.BiocorruptionConditionSystem = DFBiocorruptionConditionSystem.GetInstance(gameInstance);
         this.RelaxActionSystem = DFRelaxActionSystem.GetInstance(gameInstance);
@@ -668,108 +668,6 @@ public final class DFInteractionSystem extends DFSystem {
         return false;
     }
 
-    public final func CalculateAddictionWithdrawalStateFromTimeSkip(
-        logName: String,
-        addictionSystem: ref<DFAddictionSystemBase>,
-        addictionAmount: Float,
-        addictionAmountAsPercentage: Float,
-        addictionStage: Int32,
-        activeEffectApplied: Bool,
-        backoffDuration: Float,
-        withdrawalLevel: Int32,
-        withdrawalDuration: Float,
-        currentHour: Int32,
-        hasLostAddictionAmountToday: Bool,
-        hasEuphoria: Bool
-    ) -> DFAddictionTimeSkipIterationStateDatum {
-        //DFProfile();
-
-        let withdrawalDurations: array<Float> = addictionSystem.GetAddictionWithdrawalDurationsInGameTimeSeconds();
-        let addictionBackoffDurations: array<Float> = addictionSystem.GetAddictionBackoffDurationsInGameTimeSecondsByStage();
-
-        if currentHour == 0 && !hasLostAddictionAmountToday {
-            addictionAmount = MaxF(addictionAmount - addictionSystem.GetAddictionAmountLossPerDay(), 0.0);
-            addictionAmountAsPercentage = addictionSystem.GetAddictionAmountAsPercentageToNextStageInProvidedState(addictionAmount, addictionStage);
-            hasLostAddictionAmountToday = true;
-        }
-
-        // Is the player currently addicted?
-        if addictionStage > 0 {
-            // Does the player have a backoff duration, taking into account pre-existing durations?
-            if backoffDuration > 0.0 {
-                backoffDuration -= 300.0;
-                if backoffDuration <= 0.0 {
-                    backoffDuration = 0.0;
-                    withdrawalLevel = 1;
-                    if withdrawalLevel < addictionStage {
-                        withdrawalDuration = HoursToGameTimeSeconds(2);
-                    } else {
-                        withdrawalDuration = withdrawalDurations[withdrawalLevel];
-                    }
-                }
-            // If not, does the player have a withdrawal duration, taking into account pre-existing durations?
-            } else if withdrawalDuration > 0.0 {
-                withdrawalDuration -= 300.0;
-                if withdrawalDuration <= 0.0 {
-                    // The withdrawal has expired. Should their withdrawal advance, or are they cured?
-                    withdrawalDuration = 0.0;
-                    if withdrawalLevel == 5 {
-                        // Cured
-                        withdrawalLevel = 0;
-                        addictionStage = 0;
-                    } else {
-                        // Advance
-                        if withdrawalLevel < addictionStage {
-                            withdrawalLevel += 1;
-                        } else {
-                            // Cessation
-                            withdrawalLevel = 5;
-                        }
-                    }
-
-                    if withdrawalLevel > 0 {
-                        if withdrawalLevel < addictionStage {
-                            withdrawalDuration = HoursToGameTimeSeconds(2);
-                        } else {
-                            withdrawalDuration = withdrawalDurations[withdrawalLevel];
-                        }
-                    }
-                }
-
-            } else if activeEffectApplied && !hasEuphoria {
-                activeEffectApplied = false;
-
-                // The primary effect expired; start a fake back-off timer.
-                backoffDuration = addictionBackoffDurations[addictionStage];
-            }
-        }
-
-        /*DFLog(this, "=====================================================================================");
-
-        DFLog(this, "Predictive " + logName + " AddictionAmount: " + ToString(addictionAmount));
-        DFLog(this, "Predictive " + logName + " AddictionAmountAsPercentage: " + ToString(addictionAmountAsPercentage));
-        DFLog(this, "Predictive " + logName + " AddictionStage: " + ToString(addictionStage));
-        DFLog(this, "Predictive " + logName + " BackoffDuration: " + ToString(backoffDuration));
-        DFLog(this, "Predictive " + logName + " WithdrawalDuration: " + ToString(withdrawalDuration));
-        DFLog(this, "Predictive " + logName + " WithdrawalLevel: " + ToString(withdrawalLevel));
-        DFLog(this, "Predictive " + logName + " activeEffectApplied: " + ToString(activeEffectApplied));
-
-        DFLog(this, "=====================================================================================");
-        */
-
-        let addictionTimeSkipIterationStateData: DFAddictionTimeSkipIterationStateDatum;
-        addictionTimeSkipIterationStateData.addictionAmount = addictionAmount;
-        addictionTimeSkipIterationStateData.addictionAmountAsPercentage = addictionAmountAsPercentage;
-        addictionTimeSkipIterationStateData.addictionStage = addictionStage;
-        addictionTimeSkipIterationStateData.activeEffectApplied = activeEffectApplied;
-        addictionTimeSkipIterationStateData.backoffDuration = backoffDuration;
-        addictionTimeSkipIterationStateData.withdrawalLevel = withdrawalLevel;
-        addictionTimeSkipIterationStateData.withdrawalDuration = withdrawalDuration;
-        addictionTimeSkipIterationStateData.hasLostAddictionAmountToday = hasLostAddictionAmountToday;
-
-        return addictionTimeSkipIterationStateData;
-    }
-
     public final func GetCalculatedValuesForFutureHours(timeSkipType: DFTimeSkipType, startingHour: Int32) -> DFFutureHoursData {
         //DFProfile();
         let isSleeping: Bool = DFIsSleeping(timeSkipType);
@@ -796,43 +694,12 @@ public final class DFInteractionSystem extends DFSystem {
         // Addiction Variables
         let calculatedAddictionData: array<DFAddictionDatum>;
 
-        // Alcohol Variables
-        let alcoholDataAccumulator: DFAddictionTimeSkipIterationStateDatum;
-        alcoholDataAccumulator.addictionAmount = this.AlcoholAddictionSystem.GetAddictionAmount();
-        alcoholDataAccumulator.addictionAmountAsPercentage = this.AlcoholAddictionSystem.GetAddictionAmountAsPercentageToNextStage();
-        alcoholDataAccumulator.withdrawalLevel = this.AlcoholAddictionSystem.GetWithdrawalLevel();
-        alcoholDataAccumulator.addictionStage = this.AlcoholAddictionSystem.GetAddictionStage();
-        alcoholDataAccumulator.backoffDuration = this.AlcoholAddictionSystem.GetRemainingBackoffDurationInGameTimeSeconds();
-        alcoholDataAccumulator.withdrawalDuration = this.AlcoholAddictionSystem.GetRemainingWithdrawalDurationInGameTimeSeconds();
-        alcoholDataAccumulator.activeEffectApplied = this.PlayerStateService.GetManagedEffectActiveStacksByType(DFManagedEffectType.Alcohol) > 0u;
-
-        // Nicotine Variables
-        let nicotineDataAccumulator: DFAddictionTimeSkipIterationStateDatum;
-        nicotineDataAccumulator.addictionAmount = this.NicotineAddictionSystem.GetAddictionAmount();
-        nicotineDataAccumulator.addictionAmountAsPercentage = this.NicotineAddictionSystem.GetAddictionAmountAsPercentageToNextStage();
-        nicotineDataAccumulator.withdrawalLevel = this.NicotineAddictionSystem.GetWithdrawalLevel();
-        nicotineDataAccumulator.addictionStage = this.NicotineAddictionSystem.GetAddictionStage();
-        nicotineDataAccumulator.backoffDuration = this.NicotineAddictionSystem.GetRemainingBackoffDurationInGameTimeSeconds();
-        nicotineDataAccumulator.withdrawalDuration = this.NicotineAddictionSystem.GetRemainingWithdrawalDurationInGameTimeSeconds();
-        nicotineDataAccumulator.activeEffectApplied = this.PlayerStateService.GetManagedEffectActiveStacksByType(DFManagedEffectType.Nicotine) > 0u;
-
-        // Narcotic Variables
-        let narcoticDataAccumulator: DFAddictionTimeSkipIterationStateDatum;
-        narcoticDataAccumulator.addictionAmount = this.NarcoticAddictionSystem.GetAddictionAmount();
-        narcoticDataAccumulator.addictionAmountAsPercentage = this.NarcoticAddictionSystem.GetAddictionAmountAsPercentageToNextStage();
-        narcoticDataAccumulator.withdrawalLevel = this.NarcoticAddictionSystem.GetWithdrawalLevel();
-        narcoticDataAccumulator.addictionStage = this.NarcoticAddictionSystem.GetAddictionStage();
-        narcoticDataAccumulator.backoffDuration = this.NarcoticAddictionSystem.GetRemainingBackoffDurationInGameTimeSeconds();
-        narcoticDataAccumulator.withdrawalDuration = this.NarcoticAddictionSystem.GetRemainingWithdrawalDurationInGameTimeSeconds();
-        narcoticDataAccumulator.activeEffectApplied = this.PlayerStateService.GetManagedEffectActiveStacksByType(DFManagedEffectType.Narcotic) > 0u;
-
-        // Store the original withdrawal level values.
-        let originalAlcoholWithdrawalLevel: Int32 = alcoholDataAccumulator.withdrawalLevel;
-        let originalNicotineWithdrawalLevel: Int32 = nicotineDataAccumulator.withdrawalLevel;
-        let originalNarcoticWithdrawalLevel: Int32 = narcoticDataAccumulator.withdrawalLevel;
-
-        // Addiction Treatment Variables
+        //#if feature:addictions
+        let alcoholState: DFAddictionTimeSkipState = this.AlcoholAddictionSystem.GetInitialTimeSkipState();
+        let nicotineState: DFAddictionTimeSkipState = this.NicotineAddictionSystem.GetInitialTimeSkipState();
+        let narcoticState: DFAddictionTimeSkipState = this.NarcoticAddictionSystem.GetInitialTimeSkipState();
         let addictionTreatmentDuration: Float = this.PlayerStateService.GetRemainingAddictionTreatmentDurationInGameTimeSeconds();
+        //#endif
 
         // Humanity Loss Variables
         let calculatedHumanityLossData: array<DFHumanityLossDatum>;
@@ -866,34 +733,20 @@ public final class DFInteractionSystem extends DFSystem {
             basicNeedsData.energy = needEnergy;
             basicNeedsData.nerve = needNerve;
 
-            let addictionAlcohol: DFAddictionUpdateDatum;
-            addictionAlcohol.addictionAmount = alcoholDataAccumulator.addictionAmount;
-            addictionAlcohol.addictionAmountAsPercentage = alcoholDataAccumulator.addictionAmountAsPercentage;
-            addictionAlcohol.addictionStage = alcoholDataAccumulator.addictionStage;
-            addictionAlcohol.withdrawalLevel = alcoholDataAccumulator.withdrawalLevel;
-            addictionAlcohol.remainingBackoffDuration = alcoholDataAccumulator.backoffDuration;
-            addictionAlcohol.remainingWithdrawalDuration = alcoholDataAccumulator.withdrawalDuration;
-
-            let addictionNicotine: DFAddictionUpdateDatum;
-            addictionNicotine.addictionAmount = nicotineDataAccumulator.addictionAmount;
-            addictionNicotine.addictionAmountAsPercentage = nicotineDataAccumulator.addictionAmountAsPercentage;
-            addictionNicotine.addictionStage = nicotineDataAccumulator.addictionStage;
-            addictionNicotine.withdrawalLevel = nicotineDataAccumulator.withdrawalLevel;
-            addictionNicotine.remainingBackoffDuration = nicotineDataAccumulator.backoffDuration;
-            addictionNicotine.remainingWithdrawalDuration = nicotineDataAccumulator.withdrawalDuration;
-
-            let addictionNarcotic: DFAddictionUpdateDatum;
-            addictionNarcotic.addictionAmount = narcoticDataAccumulator.addictionAmount;
-            addictionNarcotic.addictionAmountAsPercentage = narcoticDataAccumulator.addictionAmountAsPercentage;
-            addictionNarcotic.addictionStage = narcoticDataAccumulator.addictionStage;
-            addictionNarcotic.withdrawalLevel = narcoticDataAccumulator.withdrawalLevel;
-            addictionNarcotic.remainingBackoffDuration = narcoticDataAccumulator.backoffDuration;
-            addictionNarcotic.remainingWithdrawalDuration = narcoticDataAccumulator.withdrawalDuration;
-
             let addictionData: DFAddictionDatum;
-            addictionData.alcohol = addictionAlcohol;
-            addictionData.nicotine = addictionNicotine;
-            addictionData.narcotic = addictionNarcotic;
+
+            //#if feature:addictions
+            // The hourly preview uses the percentage from before the midnight reduction.
+            let alcoholPercentageAtHourStart: Float = alcoholState.addictionAmountAsPercentage;
+            let nicotinePercentageAtHourStart: Float = nicotineState.addictionAmountAsPercentage;
+            let narcoticPercentageAtHourStart: Float = narcoticState.addictionAmountAsPercentage;
+
+            let currentHour: Int32 = startingHour + i;
+            if currentHour > 23 {
+                currentHour = (startingHour + i) - 24;
+            }
+            DFLog(this, "startingHour = " + ToString(startingHour) + ", currentHour = " + ToString(currentHour));
+            //#endif
 
             let humanityLossData: DFHumanityLossDatum;
             humanityLossData.newTimeUntilNextCyberpsychosisAllowed = humanityLossDataAccumulator.newTimeUntilNextCyberpsychosisAllowed;
@@ -913,96 +766,25 @@ public final class DFInteractionSystem extends DFSystem {
             // Accumulate all of the changes by iterating over each update cycle within the hour (60 / 12, or every 5 minutes)
             let j: Int32 = 1;
             while j <= 12 {
-                //
-                // Addiction
-                //
-                let currentHour: Int32 = startingHour + i;
-                if currentHour > 23 {
-                    currentHour = (startingHour + i) - 24;
-                }
-                DFLog(this, "startingHour = " + ToString(startingHour) + ", currentHour = " + ToString(currentHour));
-
-                let nicotineDataForIter: DFAddictionTimeSkipIterationStateDatum = this.CalculateAddictionWithdrawalStateFromTimeSkip("Nicotine",
-                    this.NicotineAddictionSystem,
-                    nicotineDataAccumulator.addictionAmount,
-                    nicotineDataAccumulator.addictionAmountAsPercentage,
-                    nicotineDataAccumulator.addictionStage,
-                    nicotineDataAccumulator.activeEffectApplied,
-                    nicotineDataAccumulator.backoffDuration,
-                    nicotineDataAccumulator.withdrawalLevel,
-                    nicotineDataAccumulator.withdrawalDuration,
-                    currentHour,
-                    nicotineDataAccumulator.hasLostAddictionAmountToday,
-                    calculatedEuphoriaAtHour > 0.0
-                );
-
-                let alcoholDataForIter: DFAddictionTimeSkipIterationStateDatum = this.CalculateAddictionWithdrawalStateFromTimeSkip("Alcohol",
-                    this.AlcoholAddictionSystem,
-                    alcoholDataAccumulator.addictionAmount,
-                    alcoholDataAccumulator.addictionAmountAsPercentage,
-                    alcoholDataAccumulator.addictionStage,
-                    alcoholDataAccumulator.activeEffectApplied,
-                    alcoholDataAccumulator.backoffDuration,
-                    alcoholDataAccumulator.withdrawalLevel,
-                    alcoholDataAccumulator.withdrawalDuration,
-                    currentHour,
-                    alcoholDataAccumulator.hasLostAddictionAmountToday,
-                    calculatedEuphoriaAtHour > 0.0
-                );
-
-                let narcoticDataForIter: DFAddictionTimeSkipIterationStateDatum = this.CalculateAddictionWithdrawalStateFromTimeSkip("Narcotic",
-                    this.NarcoticAddictionSystem,
-                    narcoticDataAccumulator.addictionAmount,
-                    narcoticDataAccumulator.addictionAmountAsPercentage,
-                    narcoticDataAccumulator.addictionStage,
-                    narcoticDataAccumulator.activeEffectApplied,
-                    narcoticDataAccumulator.backoffDuration,
-                    narcoticDataAccumulator.withdrawalLevel,
-                    narcoticDataAccumulator.withdrawalDuration,
-                    currentHour,
-                    narcoticDataAccumulator.hasLostAddictionAmountToday,
-                    calculatedEuphoriaAtHour > 0.0
-                );
-
-                // Update the accumulators.
-                alcoholDataAccumulator.activeEffectApplied = alcoholDataForIter.activeEffectApplied;
-                alcoholDataAccumulator.addictionAmount = alcoholDataForIter.addictionAmount;
-                alcoholDataAccumulator.addictionAmountAsPercentage = alcoholDataForIter.addictionAmountAsPercentage;
-                alcoholDataAccumulator.addictionStage = alcoholDataForIter.addictionStage;
-                alcoholDataAccumulator.withdrawalLevel = alcoholDataForIter.withdrawalLevel;
-                alcoholDataAccumulator.backoffDuration = alcoholDataForIter.backoffDuration;
-                alcoholDataAccumulator.withdrawalDuration = alcoholDataForIter.withdrawalDuration;
-                alcoholDataAccumulator.isWithdrawalLevelWorsened = alcoholDataForIter.withdrawalLevel > originalAlcoholWithdrawalLevel && alcoholDataForIter.withdrawalLevel != 5;
-                alcoholDataAccumulator.hasLostAddictionAmountToday = alcoholDataForIter.hasLostAddictionAmountToday;
-
-                nicotineDataAccumulator.activeEffectApplied = nicotineDataForIter.activeEffectApplied;
-                nicotineDataAccumulator.addictionAmount = nicotineDataForIter.addictionAmount;
-                nicotineDataAccumulator.addictionAmountAsPercentage = nicotineDataForIter.addictionAmountAsPercentage;
-                nicotineDataAccumulator.addictionStage = nicotineDataForIter.addictionStage;
-                nicotineDataAccumulator.withdrawalLevel = nicotineDataForIter.withdrawalLevel;
-                nicotineDataAccumulator.backoffDuration = nicotineDataForIter.backoffDuration;
-                nicotineDataAccumulator.withdrawalDuration = nicotineDataForIter.withdrawalDuration;
-                nicotineDataAccumulator.isWithdrawalLevelWorsened = nicotineDataForIter.withdrawalLevel > originalNicotineWithdrawalLevel && nicotineDataForIter.withdrawalLevel != 5;
-                nicotineDataAccumulator.hasLostAddictionAmountToday = nicotineDataForIter.hasLostAddictionAmountToday;
-
-                narcoticDataAccumulator.activeEffectApplied = narcoticDataForIter.activeEffectApplied;
-                narcoticDataAccumulator.addictionAmount = narcoticDataForIter.addictionAmount;
-                narcoticDataAccumulator.addictionAmountAsPercentage = narcoticDataForIter.addictionAmountAsPercentage;
-                narcoticDataAccumulator.addictionStage = narcoticDataForIter.addictionStage;
-                narcoticDataAccumulator.withdrawalLevel = narcoticDataForIter.withdrawalLevel;
-                narcoticDataAccumulator.backoffDuration = narcoticDataForIter.backoffDuration;
-                narcoticDataAccumulator.withdrawalDuration = narcoticDataForIter.withdrawalDuration;
-                narcoticDataAccumulator.isWithdrawalLevelWorsened = narcoticDataForIter.withdrawalLevel > originalNarcoticWithdrawalLevel && narcoticDataForIter.withdrawalLevel != 5;
-                narcoticDataAccumulator.hasLostAddictionAmountToday = narcoticDataForIter.hasLostAddictionAmountToday;
+                //#if feature:addictions
+                let hasEuphoria: Bool = calculatedEuphoriaAtHour > 0.0;
+                nicotineState = this.NicotineAddictionSystem.CalculateAddictionWithdrawalStateFromTimeSkip(nicotineState, currentHour, hasEuphoria);
+                alcoholState = this.AlcoholAddictionSystem.CalculateAddictionWithdrawalStateFromTimeSkip(alcoholState, currentHour, hasEuphoria);
+                narcoticState = this.NarcoticAddictionSystem.CalculateAddictionWithdrawalStateFromTimeSkip(narcoticState, currentHour, hasEuphoria);
+                //#endif
 
                 //
                 // Biocorruption
                 //
                 let crashedOnThisIter: Bool = false;
 
+                //#if feature:biocorruption
                 // Calculate the Biocorruption Level. Because the Addiction states are the source of truth for the level, we don't store it in an accumulator.
-                let biocorruptionLevelAtIter: Uint32 = this.BiocorruptionConditionSystem.GetCalculatedBiocorruptionLevelInProvidedState(alcoholDataAccumulator.addictionStage, nicotineDataAccumulator.addictionStage, narcoticDataAccumulator.addictionStage, alcoholDataAccumulator.addictionAmountAsPercentage, nicotineDataAccumulator.addictionAmountAsPercentage, narcoticDataAccumulator.addictionAmountAsPercentage);
+                let biocorruptionLevelAtIter: Uint32 = this.BiocorruptionConditionSystem.GetCalculatedBiocorruptionLevelInProvidedState(alcoholState.addictionStage, nicotineState.addictionStage, narcoticState.addictionStage, alcoholState.addictionAmountAsPercentage, nicotineState.addictionAmountAsPercentage, narcoticState.addictionAmountAsPercentage);
                 DFLog(this, "biocorruptionLevelAtIter: " + ToString(biocorruptionLevelAtIter));
+                //#else
+                //let biocorruptionLevelAtIter: Uint32 = 0u;
+                //#endif
 
                 // Allow the Crash duration to reduce if the player is NOT sleeping, NOT euphoric, and
                 if (!isSleeping || (isSleeping && !biocorruptionDataAccumulator.crashOccuredDuringTimeskip)) && calculatedEuphoriaAtHour == 0.0 && biocorruptionDataAccumulator.newCrashStackCount > 0u {
@@ -1182,6 +964,7 @@ public final class DFInteractionSystem extends DFSystem {
                     calculatedDelayedHydrationAtHour = 0.0;
                 }
 
+                //#if feature:addictions
                 //
                 // Addiction Treatment
                 //
@@ -1190,6 +973,7 @@ public final class DFInteractionSystem extends DFSystem {
                 if addictionTreatmentDuration > 0.0 {
                     addictionTreatmentDuration = ClampF(addictionTreatmentDuration - 300.0, 0.0, HoursToGameTimeSeconds(12));
                 }
+                //#endif
 
                 //
                 // Cyberpsychosis
@@ -1216,11 +1000,13 @@ public final class DFInteractionSystem extends DFSystem {
                 calculatedNutritionMaxAtHour = this.NutritionSystem.GetCalculatedBasicNeedMaxInProvidedState(Cast<Int32>(biocorruptionDataAccumulator.newCrashStackCount), 0, calculatedEuphoriaAtHour > 0.0);
                 calculatedNutritionAtHour = ClampF(calculatedNutritionAtHour, 0.0, calculatedNutritionMaxAtHour);
 
+                //#if feature:nerve
                 //
                 // Nerve (final calculation)
                 //
-                calculatedNerveMaxAtHour = this.NerveSystem.GetCalculatedNerveMaxInProvidedState(addictionTreatmentDuration, alcoholDataAccumulator.withdrawalLevel, nicotineDataAccumulator.withdrawalLevel, narcoticDataAccumulator.withdrawalLevel, calculatedEuphoriaAtHour > 0.0);
+                calculatedNerveMaxAtHour = this.NerveSystem.GetCalculatedNerveMaxInProvidedState(addictionTreatmentDuration, alcoholState.withdrawalLevel, nicotineState.withdrawalLevel, narcoticState.withdrawalLevel, calculatedEuphoriaAtHour > 0.0);
                 calculatedNerveAtHour = ClampF(calculatedNerveAtHour, 0.0, calculatedNerveMaxAtHour);
+                //#endif
 
                 j += 1;
             };
@@ -1243,29 +1029,13 @@ public final class DFInteractionSystem extends DFSystem {
 
             ArrayPush(calculatedBasicNeedsData, basicNeedsData);
 
+            //#if feature:addictions
             // Store the target values for each addiction at this specific hour.
-            addictionData.alcohol.addictionAmount = alcoholDataAccumulator.addictionAmount;
-            addictionData.alcohol.addictionStage = alcoholDataAccumulator.addictionStage;
-            addictionData.alcohol.withdrawalLevel = alcoholDataAccumulator.withdrawalLevel;
-            addictionData.alcohol.remainingBackoffDuration = alcoholDataAccumulator.backoffDuration;
-            addictionData.alcohol.remainingWithdrawalDuration = alcoholDataAccumulator.withdrawalDuration;
-            addictionData.alcohol.isWithdrawalLevelWorsened = alcoholDataAccumulator.isWithdrawalLevelWorsened;
-
-            addictionData.nicotine.addictionAmount = nicotineDataAccumulator.addictionAmount;
-            addictionData.nicotine.addictionStage = nicotineDataAccumulator.addictionStage;
-            addictionData.nicotine.withdrawalLevel = nicotineDataAccumulator.withdrawalLevel;
-            addictionData.nicotine.remainingBackoffDuration = nicotineDataAccumulator.backoffDuration;
-            addictionData.nicotine.remainingWithdrawalDuration = nicotineDataAccumulator.withdrawalDuration;
-            addictionData.nicotine.isWithdrawalLevelWorsened = nicotineDataAccumulator.isWithdrawalLevelWorsened;
-
-            addictionData.narcotic.addictionAmount = narcoticDataAccumulator.addictionAmount;
-            addictionData.narcotic.addictionStage = narcoticDataAccumulator.addictionStage;
-            addictionData.narcotic.withdrawalLevel = narcoticDataAccumulator.withdrawalLevel;
-            addictionData.narcotic.remainingBackoffDuration = narcoticDataAccumulator.backoffDuration;
-            addictionData.narcotic.remainingWithdrawalDuration = narcoticDataAccumulator.withdrawalDuration;
-            addictionData.narcotic.isWithdrawalLevelWorsened = narcoticDataAccumulator.isWithdrawalLevelWorsened;
-
+            addictionData.alcohol = this.AlcoholAddictionSystem.GetTimeSkipUpdate(alcoholState, alcoholPercentageAtHourStart);
+            addictionData.nicotine = this.NicotineAddictionSystem.GetTimeSkipUpdate(nicotineState, nicotinePercentageAtHourStart);
+            addictionData.narcotic = this.NarcoticAddictionSystem.GetTimeSkipUpdate(narcoticState, narcoticPercentageAtHourStart);
             addictionData.newAddictionTreatmentDuration = addictionTreatmentDuration;
+            //#endif
 
             ArrayPush(calculatedAddictionData, addictionData);
 
@@ -1652,9 +1422,12 @@ public final class DFInteractionSystem extends DFSystem {
                     } else if this.JournalEntryUpdateEquals(journalEntryUpdate, this.journalEntryUpdate_Biocorruption_sq031) {
                         // A Cool Metal Fire (complete)
                         this.BiocorruptionConditionSystem.ApplyCrash(10u, true);
+
+                        //#if feature:addictions
                         this.AlcoholAddictionSystem.TryToAdvanceAddiction(this.AlcoholAddictionSystem.GetAddictionAmountOnUse(), 12, DFManagedEffectType.Alcohol, true);
                         this.NicotineAddictionSystem.TryToAdvanceAddiction(this.NicotineAddictionSystem.GetAddictionAmountOnUse(), 3, DFManagedEffectType.Nicotine, true);
                         this.NarcoticAddictionSystem.TryToAdvanceAddiction(this.NarcoticAddictionSystem.GetAddictionAmountOnUse(), 6, DFManagedEffectType.Narcotic, true);
+                        //#endif
                     }
                 }
             }

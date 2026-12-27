@@ -91,7 +91,6 @@ import DarkFuture.UI.{
     DFConditionEffectDisplayData,
     DFHUDSegmentedIndicatorSegmentType
 }
-import DarkFuture.Gameplay.DFAddictionTimeSkipIterationStateDatum
 
 public enum DFEuphoriaBlockedReason {
     None = 0,
