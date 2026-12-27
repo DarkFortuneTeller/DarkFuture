@@ -29,6 +29,8 @@ public abstract class DFCodex {
 
         //#if feature:nerve
         ArrayPush(entries, "codex/tutorials/playercharacter/nerve");
+        //#else
+        //DFCodex.SetEntry(journal, "codex/tutorials/playercharacter/nerve", false);
         //#endif
 
         //#if feature:vehicle_sleep
@@ -44,25 +46,38 @@ public abstract class DFCodex {
 
         //#if feature:addictions
         DFCodex.SetEntry(journal, "codex/tutorials/playercharacter/addiction", settings.addictionEnabled);
+        //#else
+        //DFCodex.SetEntry(journal, "codex/tutorials/playercharacter/addiction", false);
         //#endif
 
         //#if feature:conditions_base
         DFCodex.SetEntry(journal, "codex/tutorials/playercharacter/conditions", DFConditionSystemBase.ShouldShowConditionsOverview(settings));
+        //#else
+        //DFCodex.SetEntry(journal, "codex/tutorials/playercharacter/conditions", false);
         //#endif
 
         //#if feature:injury
         DFCodex.SetEntry(journal, "codex/tutorials/playercharacter/injury", settings.injuryConditionEnabled);
+        //#else
+        //DFCodex.SetEntry(journal, "codex/tutorials/playercharacter/injury", false);
         //#endif
 
         //#if feature:humanity_loss
         DFCodex.SetEntry(journal, "codex/tutorials/playercharacter/humanity_loss", settings.humanityLossConditionEnabled);
         DFCodex.SetEntry(journal, "codex/tutorials/playercharacter/cyberpsychosis", settings.humanityLossConditionEnabled && settings.humanityLossCyberpsychosisEnabled);
+        //#else
+        //DFCodex.SetEntry(journal, "codex/tutorials/playercharacter/humanity_loss", false);
+        //DFCodex.SetEntry(journal, "codex/tutorials/playercharacter/cyberpsychosis", false);
         //#endif
 
         //#if feature:biocorruption
         DFCodex.SetEntry(journal, "codex/tutorials/playercharacter/biocorruption", settings.biocorruptionConditionEnabled);
         DFCodex.SetEntry(journal, "codex/tutorials/playercharacter/biocorruption_crash", settings.biocorruptionConditionEnabled);
         DFCodex.SetEntry(journal, "codex/tutorials/playercharacter/biocorruption_restless", settings.biocorruptionConditionEnabled);
+        //#else
+        //DFCodex.SetEntry(journal, "codex/tutorials/playercharacter/biocorruption", false);
+        //DFCodex.SetEntry(journal, "codex/tutorials/playercharacter/biocorruption_crash", false);
+        //DFCodex.SetEntry(journal, "codex/tutorials/playercharacter/biocorruption_restless", false);
         //#endif
 
         //#if feature:fast_travel
