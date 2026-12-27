@@ -26,8 +26,6 @@ import DarkFuture.Main.{
 }
 import DarkFuture.Services.{
     DFAnimationService,
-    DFAnimDatum,
-    DFAnimType,
     DFGameStateService,
     DFNotificationService,
     GameState
@@ -229,7 +227,12 @@ public final class DFBlackoutSystem extends DFSystem {
         if ArrayContains(changedSettings, this.GetSystemToggleSettingString()) {
             // Startup reconciliation can follow a request from Energy's InitSpecific.
             this.UnregisterAllDelayCallbacks();
-            this.AnimationService.ClearQueuedBlackoutAndCrash();
+            this.AnimationService.ClearQueuedBlackout();
+
+            //#if feature:crash
+            this.AnimationService.ClearQueuedCrash();
+            //#endif
+
             this.CheckIfPlayerShouldBlackOut();
         }
     }
@@ -289,8 +292,7 @@ public final class DFBlackoutSystem extends DFSystem {
             return;
         }
 
-        let blackoutAnim: DFAnimDatum;
-        blackoutAnim.type = DFAnimType.Blackout;
+        let blackoutAnim: DFBlackoutAnimDatum;
 
         let hasSpaceBehind: Bool = this.PlayerHasSpaceBehind(0.90, 1.50, 1.25);
         let hasSpaceLeft: Bool = this.PlayerHasSpaceLeft(0.90, 1.50, 1.25);
@@ -351,19 +353,19 @@ public final class DFBlackoutSystem extends DFSystem {
                         DFLog(this, "    In a vehicle (moving) with AutoDrive; stopping vehicle and starting sequence!");
                         this.AutoDriveSystem.SetAutodriveEnabled(false);
                         vehicleObj.ForceBrakesUntilStoppedOrFor(4.0);
-                        blackoutAnim.blackoutAnimData.type = DFBlackoutAnimType.AutoDrive;
-                        this.AnimationService.QueueAnimation(blackoutAnim);
+                        blackoutAnim.type = DFBlackoutAnimType.AutoDrive;
+                        this.AnimationService.QueueBlackoutAnim(blackoutAnim);
                     }
 
                 } else if this.GetVehicleSpeedInMph(vehicleObj) > 1 {
                     DFLog(this, "    In a vehicle (moving); starting sequence!");
                     vehicleObj.ForceBrakesUntilStoppedOrFor(4.0);
-                    blackoutAnim.blackoutAnimData.type = DFBlackoutAnimType.VehicleMoving;
-                    this.AnimationService.QueueAnimation(blackoutAnim);
+                    blackoutAnim.type = DFBlackoutAnimType.VehicleMoving;
+                    this.AnimationService.QueueBlackoutAnim(blackoutAnim);
                 } else {
                     DFLog(this, "    In a vehicle (stationary); playing anim!");
-                    blackoutAnim.blackoutAnimData.type = DFBlackoutAnimType.Vehicle;
-                    this.AnimationService.QueueAnimation(blackoutAnim);
+                    blackoutAnim.type = DFBlackoutAnimType.Vehicle;
+                    this.AnimationService.QueueBlackoutAnim(blackoutAnim);
                 }
             } else {
                 DFLog(this, "    Passenger in a vehicle, checking again.");
@@ -371,16 +373,16 @@ public final class DFBlackoutSystem extends DFSystem {
             }
         } else if ArraySize(validFullAnims) > 0 {
             DFLog(this, "    Playing full anim!");
-            blackoutAnim.blackoutAnimData.type = DFBlackoutAnimType.Full;
-            blackoutAnim.blackoutAnimData.subType = validFullAnims[RandRangeInclusive(0, ArraySize(validFullAnims) - 1)];
+            blackoutAnim.type = DFBlackoutAnimType.Full;
+            blackoutAnim.subType = validFullAnims[RandRangeInclusive(0, ArraySize(validFullAnims) - 1)];
 
-            this.AnimationService.QueueAnimation(blackoutAnim);
+            this.AnimationService.QueueBlackoutAnim(blackoutAnim);
 
         } else {
             DFLog(this, "    Playing blocked anim!");
 
-            blackoutAnim.blackoutAnimData.type = DFBlackoutAnimType.Blocked;
-            this.AnimationService.QueueAnimation(blackoutAnim);
+            blackoutAnim.type = DFBlackoutAnimType.Blocked;
+            this.AnimationService.QueueBlackoutAnim(blackoutAnim);
         }
     }
 
@@ -463,10 +465,9 @@ public final class DFBlackoutSystem extends DFSystem {
             this.QuestsSystem.SetFact(this.GetBlackoutForceBikeDismountAnimValidityStateFact(), EnumInt<DFBlackoutBikeDismountAnimType>(DFBlackoutBikeDismountAnimType.Full));
         }
 
-        let blackoutAnim: DFAnimDatum;
-        blackoutAnim.type = DFAnimType.Blackout;
-        blackoutAnim.blackoutAnimData.type = DFBlackoutAnimType.Bike;
-        this.AnimationService.QueueAnimation(blackoutAnim);
+        let blackoutAnim: DFBlackoutAnimDatum;
+        blackoutAnim.type = DFBlackoutAnimType.Bike;
+        this.AnimationService.QueueBlackoutAnim(blackoutAnim);
     }
 
     public final func HandleRadioOnBlackout(turnOn: Bool) -> Void {

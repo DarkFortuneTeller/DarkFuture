@@ -1090,7 +1090,7 @@ public final class DFRelaxActionSystem extends DFSystem {
 
             this.lastConsumedTDBID = itemTDBID;
 
-            this.AnimationService.QueueAnimation(anim);
+            this.AnimationService.QueueConsumableAnim(anim);
         }
     }
 

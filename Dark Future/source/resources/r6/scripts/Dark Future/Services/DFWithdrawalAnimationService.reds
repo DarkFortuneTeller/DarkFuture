@@ -266,10 +266,9 @@ public final class DFWithdrawalAnimationService extends DFSystem {
         // Clear any existing audio notifications.
         this.NotificationService.ClearOutOfCombatAudioNotifications();
 
-        let withdrawalAnim: DFAnimDatum;
-        withdrawalAnim.type = DFAnimType.Withdrawal;
-        withdrawalAnim.withdrawalAnimData.type = mostSevereAddiction;
-        withdrawalAnim.withdrawalAnimData.severity = mostSevereAddictionWithdrawalAnimSeverity;
+        let withdrawalAnim: DFWithdrawalAnimDatum;
+        withdrawalAnim.type = mostSevereAddiction;
+        withdrawalAnim.severity = mostSevereAddictionWithdrawalAnimSeverity;
 
         // If for any reason we can't queue this, or it is unqueued, allow it to be queued in the future irrespective of the Withdrawal Level worsening.
         if Equals(mostSevereAddiction, DFAddictionType.Nicotine) {
@@ -300,10 +299,19 @@ public final class DFWithdrawalAnimationService extends DFSystem {
             DFLog(this, "    futureAllowedWithdrawalAnims.allowNarcotic: " + ToString(this.futureAllowedWithdrawalAnims.allowNarcotic));
             return true;
 
-        } else {
-            this.AnimationService.QueueAnimation(withdrawalAnim);
         }
 
+        // If a blackout or crash is already queued, retry on the next time skip.
+
+        //#if feature:blackout
+        if this.AnimationService.IsBlackoutQueued() { return true; }
+        //#endif
+
+        //#if feature:crash
+        if this.AnimationService.IsCrashQueued() { return true; }
+        //#endif
+
+        this.AnimationService.QueueWithdrawalAnim(withdrawalAnim);
         return true;
     }
 

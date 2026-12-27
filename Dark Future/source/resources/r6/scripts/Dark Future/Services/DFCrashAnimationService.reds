@@ -206,22 +206,21 @@ public final class DFCrashAnimationService extends DFSystem {
                 return;
             }
 
-            let crashAnim: DFAnimDatum;
-            crashAnim.type = DFAnimType.Crash;
+            let crashAnim: DFCrashAnimDatum;
 
             if Equals(this.Settings.crashAnimationSetting, DFCrashAnimSetting.HeadacheOnly) {
-                crashAnim.crashAnimData.severity = DFCrashAnimSeverity.Headache;
+                crashAnim.severity = DFCrashAnimSeverity.Headache;
 
             } else if Equals(mode, DFCrashAnimMode.ForceVomit) {
-                crashAnim.crashAnimData.severity = DFCrashAnimSeverity.Vomit;
+                crashAnim.severity = DFCrashAnimSeverity.Vomit;
 
             } else if Equals(mode, DFCrashAnimMode.ForceHeadache) {
-                crashAnim.crashAnimData.severity = DFCrashAnimSeverity.Headache;
+                crashAnim.severity = DFCrashAnimSeverity.Headache;
 
             } else {
                 let biocorruptionLevel: Uint32 = this.BiocorruptionCondition.GetConditionLevel();
                 if biocorruptionLevel == 0u {
-                    crashAnim.crashAnimData.severity = DFCrashAnimSeverity.Vomit;
+                    crashAnim.severity = DFCrashAnimSeverity.Vomit;
 
                 } else if biocorruptionLevel >= 1u {
                     let queuedCrashType: DFQueuedCrashType = this.BiocorruptionCondition.GetCrashQueued();
@@ -235,7 +234,7 @@ public final class DFCrashAnimationService extends DFSystem {
 
                     }
 
-                    crashAnim.crashAnimData.severity = crashStacks < this.BiocorruptionCondition.crashStackVomitThreshold ? DFCrashAnimSeverity.Headache : DFCrashAnimSeverity.Vomit;
+                    crashAnim.severity = crashStacks < this.BiocorruptionCondition.crashStackVomitThreshold ? DFCrashAnimSeverity.Headache : DFCrashAnimSeverity.Vomit;
                 }
             }
 
@@ -250,7 +249,7 @@ public final class DFCrashAnimationService extends DFSystem {
 
             } else {
                 DFLog(this, "    Playing anim!");
-                this.AnimationService.QueueAnimation(crashAnim);
+                this.AnimationService.QueueCrashAnim(crashAnim);
             }
         }
     }

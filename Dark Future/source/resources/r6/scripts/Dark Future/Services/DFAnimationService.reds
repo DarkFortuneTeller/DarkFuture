@@ -272,25 +272,24 @@ public enum DFAnimType {
 public struct DFAnimDatum {
     let type: DFAnimType;
     let consumableAnimData: DFConsumableAnimDatum;
+}
+
+private struct DFAnimationQueue {
+    let consumables: array<DFAnimDatum>;
+
+    // Special animations play after consumables and don't count toward queue depth.
 
     //#if feature:blackout
-    let blackoutAnimData: DFBlackoutAnimDatum;
-    //#endif
-
-    //#if feature:addictions
-    let withdrawalAnimData: DFWithdrawalAnimDatum;
+    let blackout: DFBlackoutAnimDatum;
     //#endif
 
     //#if feature:crash
-    let crashAnimData: DFCrashAnimDatum;
+    let crash: DFCrashAnimDatum;
     //#endif
-}
 
-private struct DFClearQueuedAnimFlags {
-    let clearConsumable: Bool;
-    let clearBlackout: Bool;
-    let clearWithdrawalAnim: Bool;
-    let clearCrash: Bool;
+    //#if feature:addictions
+    let withdrawal: DFWithdrawalAnimDatum;
+    //#endif
 }
 
 public class ProcessAnimQueueDelayCallback extends DFDelayCallback {
@@ -355,10 +354,7 @@ public final class DFAnimationService extends DFSystem {
     //#endif
 
     private let currentlyPlayingAnimType: DFAnimType;
-    private let queuedAnims: array<DFAnimDatum>;
-    private let queuedBlackoutAnim: DFAnimDatum;
-    private let queuedWithdrawalAnim: DFAnimDatum;
-    private let queuedCrashAnim: DFAnimDatum;
+    private let animQueue: DFAnimationQueue;
 
     private let consumableAnimData: array<DFConsumableAnimDatum>;
     private let queuedFallbackFX: DFConsumableAnimFX;
@@ -414,12 +410,7 @@ public final class DFAnimationService extends DFSystem {
 
     public func DoPostSuspendActions() -> Void {
         //DFProfile();
-        let flags: DFClearQueuedAnimFlags;
-        flags.clearConsumable = true;
-        flags.clearBlackout = true;
-        flags.clearWithdrawalAnim = true;
-        flags.clearCrash = true;
-        this.ClearQueuedAnims(flags);
+        this.ClearQueuedAnims();
     }
 
     public func DoPostResumeActions() -> Void {}
@@ -472,12 +463,7 @@ public final class DFAnimationService extends DFSystem {
         //DFProfile();
         // If an animation was queued during the same menu session as a timeskip, it can cause problems.
         // So, purge the animation queue now.
-        let flags: DFClearQueuedAnimFlags;
-        flags.clearConsumable = true;
-        flags.clearBlackout = true;
-        flags.clearWithdrawalAnim = true;
-        flags.clearCrash = true;
-        this.ClearQueuedAnims(flags);
+        this.ClearQueuedAnims();
     }
 
     public func OnTimeSkipFinished(data: DFTimeSkipData) -> Void {}
@@ -485,21 +471,14 @@ public final class DFAnimationService extends DFSystem {
     public func OnSettingChangedSpecific(changedSettings: array<String>) -> Void {
         //DFProfile();
         if ArrayContains(changedSettings, "consumableAnimationsEnabled") || ArrayContains(changedSettings, "consumableAnimationCooldownTimeInRealTimeSeconds") || ArrayContains(changedSettings, "consumableAnimationCooldownBehavior") {
-            let consumableFlags: DFClearQueuedAnimFlags;
-            consumableFlags.clearConsumable = true;
-            this.ClearQueuedAnims(consumableFlags);
+            ArrayClear(this.animQueue.consumables);
             ArrayClear(this.cooldownStack);
         }
     }
 
     public func InitSpecific(attachedPlayer: ref<PlayerPuppet>) -> Void {
         //DFProfile();
-        let flags: DFClearQueuedAnimFlags;
-        flags.clearConsumable = true;
-        flags.clearBlackout = true;
-        flags.clearWithdrawalAnim = true;
-        flags.clearCrash = true;
-        this.ClearQueuedAnims(flags);
+        this.ClearQueuedAnims();
     }
 
     //
@@ -618,29 +597,29 @@ public final class DFAnimationService extends DFSystem {
             let newCooldownEntry: DFConsumableAnimCooldownEntry = DFConsumableAnimCooldownEntry(anim.consumableAnimData.subType, anim.consumableAnimData.propType, anim.consumableAnimData.propSubType, anim.consumableAnimData.cooldownExceptionType, anim.consumableAnimData.id, GameInstance.GetSimTime(GetGameInstance()).ToFloat());
             if this.IsAnimOnCooldownAndUpdateCooldownStack(newCooldownEntry) {
                 DFLog(this, "    RETURNING: On Cooldown");
-                this.QueueFallbackFX(anim.consumableAnimData.fallbackFX, this.queuedAnims);
+                this.QueueFallbackFX(anim.consumableAnimData.fallbackFX, this.animQueue.consumables);
                 return;
             }
         }
 
-        if ArraySize(this.queuedAnims) > 0 {
-            for a in this.queuedAnims {
+        if ArraySize(this.animQueue.consumables) > 0 {
+            for a in this.animQueue.consumables {
                 if Equals(a, anim) {
                     // Don't queue the same animation twice in a row.
                     return;
                 }
             }
 
-            if ArraySize(this.queuedAnims) < this.Settings.consumableAnimationQueueDepth {
+            if ArraySize(this.animQueue.consumables) < this.Settings.consumableAnimationQueueDepth {
                 // There is space in the queue. We don't need to check the priority.
-                this.QueueAnimation(anim);
+                this.QueueConsumableAnim(anim);
 
             } else {
                 // Try to find space in the queue by removing a lower-priority item.
                 let ableToQueue: Bool = true;
                 let i: Int32 = 0;
-                while i < ArraySize(this.queuedAnims) {
-                    let alreadyQueuedConsumableAnim: DFConsumableAnimDatum = this.queuedAnims[i].consumableAnimData;
+                while i < ArraySize(this.animQueue.consumables) {
+                    let alreadyQueuedConsumableAnim: DFConsumableAnimDatum = this.animQueue.consumables[i].consumableAnimData;
                     if NotEquals(alreadyQueuedConsumableAnim, this.GetInvalidDFConsumableAnimDatum()) {
 
                         // This anim is a consumable anim; check its priority.
@@ -651,8 +630,8 @@ public final class DFAnimationService extends DFSystem {
                             // Queued animation's priority was the same. Choose one at random.
                             if IsCoinFlipSuccessful() {
                                 // We chose the new animation. Play the old queued animation's fallback FX.
-                                this.QueueFallbackFX(alreadyQueuedConsumableAnim.fallbackFX, this.queuedAnims);
-                                this.QueueAnimation(anim, true, i);
+                                this.QueueFallbackFX(alreadyQueuedConsumableAnim.fallbackFX, this.animQueue.consumables);
+                                this.QueueConsumableAnim(anim, true, i);
                                 ableToQueue = true;
                                 break;
 
@@ -662,8 +641,8 @@ public final class DFAnimationService extends DFSystem {
                             }
                         } else {
                             // Queued animation's priority was less. Queue the new animation. Play the old queued animation's fallback FX.
-                            this.QueueFallbackFX(alreadyQueuedConsumableAnim.fallbackFX, this.queuedAnims);
-                            this.QueueAnimation(anim, true, i);
+                            this.QueueFallbackFX(alreadyQueuedConsumableAnim.fallbackFX, this.animQueue.consumables);
+                            this.QueueConsumableAnim(anim, true, i);
                             ableToQueue = true;
                             break;
                         }
@@ -676,12 +655,12 @@ public final class DFAnimationService extends DFSystem {
 
                 if !ableToQueue {
                     // We were not able to queue the animation. Play this anim's fallback FX.
-                    this.QueueFallbackFX(anim.consumableAnimData.fallbackFX, this.queuedAnims);
+                    this.QueueFallbackFX(anim.consumableAnimData.fallbackFX, this.animQueue.consumables);
                 }
             }
         } else {
             // The animation queue is empty. Queue the animation.
-            this.QueueAnimation(anim);
+            this.QueueConsumableAnim(anim);
 
         }
     }
@@ -735,12 +714,20 @@ public final class DFAnimationService extends DFSystem {
         DFBlackoutSystem.Get().TryToQueueBlackoutAnimation();
     }
 
-    public final func ClearQueuedBlackoutAndCrash() -> Void {
+    public final func QueueBlackoutAnim(anim: DFBlackoutAnimDatum) -> Void {
         //DFProfile();
-        let blackoutFlags: DFClearQueuedAnimFlags;
-        blackoutFlags.clearBlackout = true;
-        blackoutFlags.clearCrash = true;
-        this.ClearQueuedAnims(blackoutFlags);
+        this.animQueue.blackout = anim;
+        this.ForceStopRelaxActionMode();
+
+        // This type of notification feels out of place after waking up, so clear it now.
+        DFNotificationService.Get().ClearOverdoseNotification();
+        this.OnAnimationQueued(DFAnimType.Blackout);
+    }
+
+    public final func ClearQueuedBlackout() -> Void {
+        //DFProfile();
+        let invalidAnim: DFBlackoutAnimDatum;
+        this.animQueue.blackout = invalidAnim;
     }
 
     public final func IsBlackoutPlaying() -> Bool {
@@ -750,7 +737,8 @@ public final class DFAnimationService extends DFSystem {
 
     public final func IsBlackoutQueued() -> Bool {
         //DFProfile();
-        return NotEquals(this.queuedBlackoutAnim.type, DFAnimType.Invalid);
+        let invalidAnim: DFBlackoutAnimDatum;
+        return NotEquals(this.animQueue.blackout, invalidAnim);
     }
 
     public final func GetNextBlackoutShouldIncludeCrashFact() -> CName {
@@ -783,7 +771,8 @@ public final class DFAnimationService extends DFSystem {
 
     public final func IsCrashQueued() -> Bool {
         //DFProfile();
-        return NotEquals(this.queuedCrashAnim.type, DFAnimType.Invalid);
+        let invalidAnim: DFCrashAnimDatum;
+        return NotEquals(this.animQueue.crash, invalidAnim);
     }
 
     public final func IsCrashPlaying() -> Bool {
@@ -797,11 +786,17 @@ public final class DFAnimationService extends DFSystem {
         DFCrashAnimationService.Get().CancelPendingCrashAnimation();
     }
 
+    public final func QueueCrashAnim(anim: DFCrashAnimDatum) -> Void {
+        //DFProfile();
+        this.animQueue.crash = anim;
+        this.ForceStopRelaxActionMode();
+        this.OnAnimationQueued(DFAnimType.Crash);
+    }
+
     public final func ClearQueuedCrash() -> Void {
         //DFProfile();
-        let flags: DFClearQueuedAnimFlags;
-        flags.clearCrash = true;
-        this.ClearQueuedAnims(flags);
+        let invalidAnim: DFCrashAnimDatum;
+        this.animQueue.crash = invalidAnim;
     }
     //#endif
 
@@ -809,11 +804,17 @@ public final class DFAnimationService extends DFSystem {
     //
     // Withdrawal Animations
     //
+    public final func QueueWithdrawalAnim(anim: DFWithdrawalAnimDatum) -> Void {
+        //DFProfile();
+        this.animQueue.withdrawal = anim;
+        this.ForceStopRelaxActionMode();
+        this.OnAnimationQueued(DFAnimType.Withdrawal);
+    }
+
     public final func ClearQueuedWithdrawalAnim() -> Void {
         //DFProfile();
-        let flags: DFClearQueuedAnimFlags;
-        flags.clearWithdrawalAnim = true;
-        this.ClearQueuedAnims(flags);
+        let invalidAnim: DFWithdrawalAnimDatum;
+        this.animQueue.withdrawal = invalidAnim;
     }
     //#endif
 
@@ -1630,188 +1631,105 @@ public final class DFAnimationService extends DFSystem {
     //
     //  Queue Management
     //
-    public final func QueueAnimation(anim: DFAnimDatum, opt useIndex: Bool, opt atIndex: Int32) -> Void {
+    public final func QueueConsumableAnim(anim: DFAnimDatum, opt useIndex: Bool, opt atIndex: Int32) -> Void {
         //DFProfile();
+        if anim.consumableAnimData.fromRelaxAction {
+            ArrayInsert(this.animQueue.consumables, 0, anim);
 
-        // Treat these special cases separately so that they don't impact the queue depth
-        // and always play last in a specific sequence.
-        let shouldProcessQueue: Bool = false;
-        let shouldUnqueueWithdrawalAnim: Bool = false;
-        let slow: Bool;
+        } else if useIndex && ArraySize(this.animQueue.consumables) >= (atIndex + 1) {
+            this.animQueue.consumables[atIndex] = anim;
 
-        if Equals(anim.type, DFAnimType.Blackout) {
-            //#if feature:blackout
-            this.queuedBlackoutAnim = anim;
-            shouldProcessQueue = true;
-            // Don't play Withdrawal animation with Blackout.
-            shouldUnqueueWithdrawalAnim = true;
-            this.ForceStopRelaxActionMode();
-
-            // This type of notification feels out of place after waking up, so clear it now.
-            DFNotificationService.Get().ClearOverdoseNotification();
-            //#endif
-
-        } else if Equals(anim.type, DFAnimType.Crash) {
-            //#if feature:crash
-            this.queuedCrashAnim = anim;
-            shouldProcessQueue = true;
-            // Don't play Withdrawal animation with Crash.
-            shouldUnqueueWithdrawalAnim = true;
-            this.ForceStopRelaxActionMode();
-            //#endif
-
-        } else if Equals(anim.type, DFAnimType.Withdrawal) {
-            //#if feature:addictions
-            let invalidAnim: DFAnimDatum;
-            // Don't play Withdrawal animation if Blackout or Crash are already queued.
-            // The withdrawal animation service will allow it to be played the next time time is skipped for any reason.
-            if Equals(this.queuedBlackoutAnim, invalidAnim) && Equals(this.queuedCrashAnim, invalidAnim) {
-                this.queuedWithdrawalAnim = anim;
-                shouldProcessQueue = true;
-                slow = true; // Use the slow update here to debounce against Blackout and Crash.
-                this.ForceStopRelaxActionMode();
-            }
-            //#endif
+        } else if ArraySize(this.animQueue.consumables) < this.Settings.consumableAnimationQueueDepth {
+            ArrayInsert(this.animQueue.consumables, 0, anim);
 
         } else {
-            // Consumable Anim
-            // Try to add the animation to the queue.
-            if anim.consumableAnimData.fromRelaxAction {
-                ArrayInsert(this.queuedAnims, 0, anim);
-                shouldProcessQueue = true;
-
-            } else if useIndex && ArraySize(this.queuedAnims) >= (atIndex + 1) {
-                this.queuedAnims[atIndex] = anim;
-                shouldProcessQueue = true;
-
-            } else if ArraySize(this.queuedAnims) < this.Settings.consumableAnimationQueueDepth {
-                ArrayInsert(this.queuedAnims, 0, anim);
-                shouldProcessQueue = true;
-            }
+            return;
         }
 
+        this.OnAnimationQueued(DFAnimType.Consumable);
+    }
+
+    private final func OnAnimationQueued(animType: DFAnimType) -> Void {
+        //DFProfile();
+        DFLog(this, "OnAnimationQueued: " + ToString(animType) + ", queue: " + ToString(this.animQueue));
+        let debounce: Bool = false;
+
         //#if feature:addictions
-        // Called in the case of queuing a Blackout or Crash animation to ensure this doesn't play.
-        if shouldUnqueueWithdrawalAnim {
+        // Don't play a withdrawal animation with a blackout or crash.
+        if Equals(animType, DFAnimType.Blackout) || Equals(animType, DFAnimType.Crash) {
             DFPlayerStateService.Get().UnregisterWithdrawalFeedback();
             this.ClearQueuedWithdrawalAnim();
         }
+
+        // Use the slow update here to debounce against Blackout and Crash.
+        debounce = Equals(animType, DFAnimType.Withdrawal);
         //#endif
 
-        if shouldProcessQueue {
-            this.RegisterProcessAnimQueueCallback(slow);
-        }
-
-        DFLog(this, "########## QueueAnimation, WithdrawalAnim?: " + ToString(NotEquals(this.queuedWithdrawalAnim.type, DFAnimType.Invalid)) +
-            ", Blackout?: " + ToString(NotEquals(this.queuedBlackoutAnim.type, DFAnimType.Invalid)) +
-            ", Crash?: " + ToString(NotEquals(this.queuedCrashAnim.type, DFAnimType.Invalid)) +
-            ", queue: " + ToString(this.queuedAnims));
+        this.RegisterProcessAnimQueueCallback(debounce);
     }
 
-    private final func ClearQueuedAnims(flags: DFClearQueuedAnimFlags) -> Void {
+    private final func ClearQueuedAnims() -> Void {
         //DFProfile();
-        if flags.clearConsumable {
-            ArrayClear(this.queuedAnims);
-        }
-
-        let invalidAnim: DFAnimDatum;
-
-        if flags.clearBlackout {
-            this.queuedBlackoutAnim = invalidAnim;
-        }
-
-        if flags.clearWithdrawalAnim {
-            this.queuedWithdrawalAnim = invalidAnim;
-        }
-
-        if flags.clearCrash {
-            this.queuedCrashAnim = invalidAnim;
-        }
-    }
-
-    public final func OnProcessAnimQueue() -> Void {
-        //DFProfile();
-        this.ProcessAnimQueue(this.queuedAnims);
+        let emptyQueue: DFAnimationQueue;
+        this.animQueue = emptyQueue;
     }
 
     public final func OnAnimFinishedPlaying() -> Void {
         //DFProfile();
         this.currentlyPlayingAnimType = DFAnimType.Invalid;
-        DFLog(this, "########## OnAnimFinishedPlaying, WithdrawalAnim?: " + ToString(NotEquals(this.queuedWithdrawalAnim.type, DFAnimType.Invalid)) + ", Blackout?: " + ToString(NotEquals(this.queuedBlackoutAnim.type, DFAnimType.Invalid)) + ", Crash?: " + ToString(NotEquals(this.queuedCrashAnim.type, DFAnimType.Invalid)) + ", queue: " + ToString(this.queuedAnims));
-        if ArraySize(this.queuedAnims) > 0 ||
-            NotEquals(this.queuedBlackoutAnim.type, DFAnimType.Invalid) ||
-            NotEquals(this.queuedWithdrawalAnim.type, DFAnimType.Invalid) ||
-            NotEquals(this.queuedCrashAnim.type, DFAnimType.Invalid) {
-            this.OnProcessAnimQueue();
-        }
+        this.OnProcessAnimQueue();
     }
 
-    private final func ProcessAnimQueue(animQueue: script_ref<array<DFAnimDatum>>) -> Void {
+    public final func OnProcessAnimQueue() -> Void {
         //DFProfile();
+        DFLog(this, "OnProcessAnimQueue: " + ToString(this.animQueue));
 
-        this.player.m_pocketRadio.DFSetRestrictionOverride(true);
-
-        // Empty the queue first.
-        let animQueueSize: Int32 = ArraySize(Deref(animQueue));
-        if animQueueSize > 0 {
-            let foundAnim : DFAnimDatum = ArrayPop(Deref(animQueue));
-            this.PlayAnim(foundAnim);
-            return;
-        }
-
-        // Handle special cases.
-        let invalidAnim: DFAnimDatum;
-        if NotEquals(this.queuedBlackoutAnim.type, DFAnimType.Invalid) {
-            this.PlayAnim(this.queuedBlackoutAnim);
-            this.queuedBlackoutAnim = invalidAnim;
-            return;
-        }
-
-        if NotEquals(this.queuedCrashAnim.type, DFAnimType.Invalid) {
-            this.PlayAnim(this.queuedCrashAnim);
-            this.queuedCrashAnim = invalidAnim;
-            return;
-        }
-
-        if NotEquals(this.queuedWithdrawalAnim.type, DFAnimType.Invalid) {
-            this.PlayAnim(this.queuedWithdrawalAnim);
-            this.queuedWithdrawalAnim = invalidAnim;
-            return;
-        }
-    }
-
-    private final func PlayAnim(anim: DFAnimDatum) -> Void {
-        //DFProfile();
-        if Equals(anim.type, DFAnimType.Consumable) {
+        // Empty the consumable queue first, then play the special animations in priority order.
+        if ArraySize(this.animQueue.consumables) > 0 {
+            this.player.m_pocketRadio.DFSetRestrictionOverride(true);
+            let anim: DFAnimDatum = ArrayPop(this.animQueue.consumables);
             DFLog(this, "PlayQueuedConsumableAnim: Selected Type and ID: Type = " + ToString(anim.consumableAnimData.type) + ", ID = " + ToString(anim.consumableAnimData.id));
             // MISMATCH
             // TODO: ??? ^
             this.currentlyPlayingAnimType = DFAnimType.Consumable;
             this.QuestsSystem.SetFact(this.GetQueuedAnimTypeQuestFact(), EnumInt<DFConsumableAnimType>(anim.consumableAnimData.type));
             this.QuestsSystem.SetFact(this.GetPlayQueuedAnimByIDActionQuestFact(), anim.consumableAnimData.id);
+            return;
+        }
 
-        } else if Equals(anim.type, DFAnimType.Blackout) {
-            //#if feature:blackout
+        //#if feature:blackout
+        if this.IsBlackoutQueued() {
+            this.player.m_pocketRadio.DFSetRestrictionOverride(true);
             let blackoutSystem: ref<DFBlackoutSystem> = DFBlackoutSystem.Get();
             blackoutSystem.HandleRadioOnBlackout(false);
             this.currentlyPlayingAnimType = DFAnimType.Blackout;
-            blackoutSystem.Play(anim.blackoutAnimData);
-            //#endif
-
-        } else if Equals(anim.type, DFAnimType.Withdrawal) {
-            //#if feature:addictions
-            let withdrawalAnimService: ref<DFWithdrawalAnimationService> = DFWithdrawalAnimationService.Get();
-            withdrawalAnimService.PreparePlayback(anim.withdrawalAnimData);
-            this.currentlyPlayingAnimType = DFAnimType.Withdrawal;
-            withdrawalAnimService.Play(anim.withdrawalAnimData);
-            //#endif
-
-        } else if Equals(anim.type, DFAnimType.Crash) {
-            //#if feature:crash
-            this.currentlyPlayingAnimType = DFAnimType.Crash;
-            DFCrashAnimationService.Get().Play(anim.crashAnimData);
-            //#endif
+            blackoutSystem.Play(this.animQueue.blackout);
+            this.ClearQueuedBlackout();
+            return;
         }
+        //#endif
+
+        //#if feature:crash
+        if this.IsCrashQueued() {
+            this.player.m_pocketRadio.DFSetRestrictionOverride(true);
+            this.currentlyPlayingAnimType = DFAnimType.Crash;
+            DFCrashAnimationService.Get().Play(this.animQueue.crash);
+            this.ClearQueuedCrash();
+            return;
+        }
+        //#endif
+
+        //#if feature:addictions
+        let invalidAnim: DFWithdrawalAnimDatum;
+        if NotEquals(this.animQueue.withdrawal, invalidAnim) {
+            this.player.m_pocketRadio.DFSetRestrictionOverride(true);
+            let withdrawalAnimService: ref<DFWithdrawalAnimationService> = DFWithdrawalAnimationService.Get();
+            withdrawalAnimService.PreparePlayback(this.animQueue.withdrawal);
+            this.currentlyPlayingAnimType = DFAnimType.Withdrawal;
+            withdrawalAnimService.Play(this.animQueue.withdrawal);
+            this.ClearQueuedWithdrawalAnim();
+        }
+        //#endif
     }
 
     //
