@@ -15,14 +15,12 @@ import DarkFuture.Main.DFTimeSkipData
 import DarkFuture.Needs.DFEnergySystem
 import DarkFuture.UI.{
     DFHUDBarType,
-    DFHUDSegmentedIndicatorSegmentType,
-    DFConditionType
+    DFHUDSegmentedIndicatorSegmentType
 }
-import DarkFuture.Conditions.{
-    DFInjuryConditionSystem,
-    DFHumanityLossConditionSystem,
-    DFBiocorruptionConditionSystem
-}
+
+//#if feature:conditions_base
+import DarkFuture.Conditions.DFConditionSystemBase
+//#endif
 
 /*
     General guidelines for notifications to help ensure good UX:
@@ -98,7 +96,11 @@ public struct DFNotification {
     public let vfx: DFVisualEffect;
     public let needsUI: DFBarUIDisplay;
     public let message: DFMessage;
+
+    //#if feature:conditions_base
     public let progression: DFProgressionNotification;
+    //#endif
+
     public let callback: ref<DFNotificationCallback>;
     public let audioSceneFact: DFFactNameValue;
     public let allowPlaybackInCombat: Bool;
@@ -106,6 +108,7 @@ public struct DFNotification {
     public let preventVFXIfIncompatibleVFXApplied: Bool;
 }
 
+//#if feature:conditions_base
 public struct DFProgressionNotification {
     public let value: Int32;
     public let remainingPointsToLevelUp: Int32;
@@ -115,7 +118,9 @@ public struct DFProgressionNotification {
     public let type: gamedataProficiencyType;
     public let currentLevel: Int32;
     public let isLevelMaxed: Bool;
+    public let source: ref<DFConditionSystemBase>;
 }
+//#endif
 
 public class DFProgressionViewData extends ProgressionViewData {
     public let actualDelta: Int32;
@@ -132,16 +137,22 @@ public struct DFNotificationPlaybackSet {
     public let needsUIToShow: array<DFBarUIDisplay>;
     public let conditionsUIToShow: array<DFSegmentedIndicatorUIDisplay>;
     public let messagesToShow: array<DFMessage>;
+
+    //#if feature:conditions_base
     public let progressionsToShow: DFProgressionNotificationPlaybackSet;
+    //#endif
+
     public let factsToSet: array<DFFactNameValue>;
     public let callbacks: array<ref<DFNotificationCallback>>;
 }
 
+//#if feature:conditions_base
 public struct DFProgressionNotificationPlaybackSet {
     public let injury: DFProgressionNotification;
     public let humanityLoss: DFProgressionNotification;
     public let biocorruption: DFProgressionNotification;
 }
+//#endif
 
 public struct DFTutorial {
     public let title: String;
@@ -272,9 +283,6 @@ public final class DFNotificationService extends DFSystem {
     private let EnergySystem: ref<DFEnergySystem>;
     private let GameStateService: ref<DFGameStateService>;
     private let PlayerStateService: ref<DFPlayerStateService>;
-    private let InjuryConditionSystem: ref<DFInjuryConditionSystem>;
-    private let HumanityLossConditionSystem: ref<DFHumanityLossConditionSystem>;
-    private let BiocorruptionConditionSystem: ref<DFBiocorruptionConditionSystem>;
 
     public let backpackController: ref<BackpackMainGameController>;
 
@@ -292,8 +300,6 @@ public final class DFNotificationService extends DFSystem {
     private let displayNextMessageDelayInterval: Float = 3.0;
     private let displayNextTutorialDelayInterval: Float = 1.0;
     private let displayNextMessageBackoffDelayInterval: Float = 6.0;
-
-    private let queuedProgressionNotifications: array<DFProgressionNotification>;
 
     public final static func GetInstance(gameInstance: GameInstance) -> ref<DFNotificationService> {
         //DFProfile();
@@ -358,9 +364,6 @@ public final class DFNotificationService extends DFSystem {
         this.EnergySystem = DFEnergySystem.GetInstance(gameInstance);
         this.GameStateService = DFGameStateService.GetInstance(gameInstance);
         this.PlayerStateService = DFPlayerStateService.GetInstance(gameInstance);
-        this.InjuryConditionSystem = DFInjuryConditionSystem.GetInstance(gameInstance);
-        this.HumanityLossConditionSystem = DFHumanityLossConditionSystem.GetInstance(gameInstance);
-        this.BiocorruptionConditionSystem = DFBiocorruptionConditionSystem.GetInstance(gameInstance);
     }
 
     public func InitSpecific(attachedPlayer: ref<PlayerPuppet>) -> Void {
@@ -484,14 +487,8 @@ public final class DFNotificationService extends DFSystem {
                 Play all messages.
                 Set all quest facts (for use by Quest Phases and Scenes).
         */
-        let sfxToPlay: DFAudioCue = DFAudioCue(n"", 9999);
-        let vfxToPlay: array<DFVisualEffect>;
-        let needsUIToShow: array<DFBarUIDisplay>;
-        let conditionsUIToShow: array<DFSegmentedIndicatorUIDisplay>;
-        let messagesToShow: array<DFMessage>;
-        let progressionsToShow: DFProgressionNotificationPlaybackSet;
-        let factsToSet: array<DFFactNameValue>;
-        let callbacks: array<ref<DFNotificationCallback>>;
+        let nps: DFNotificationPlaybackSet;
+        nps.sfxToPlay = DFAudioCue(n"", 9999);
 
         while ArraySize(Deref(notificationQueue)) > 0 {
             let notification: DFNotification = ArrayPop(Deref(notificationQueue));
@@ -499,17 +496,17 @@ public final class DFNotificationService extends DFSystem {
             // Audio Scene Fact
             let audioSceneFactSet: Bool = false;
             if NotEquals(notification.audioSceneFact.name, n"") {
-                ArrayPush(factsToSet, notification.audioSceneFact);
+                ArrayPush(nps.factsToSet, notification.audioSceneFact);
                 audioSceneFactSet = true;
             }
 
             // SFX
             if !audioSceneFactSet && NotEquals(notification.sfx.audio, n"") {
-                if notification.sfx.priority < sfxToPlay.priority { // Lower is higher priority
-                    sfxToPlay = notification.sfx;
-                } else if notification.sfx.priority == sfxToPlay.priority {
+                if notification.sfx.priority < nps.sfxToPlay.priority { // Lower is higher priority
+                    nps.sfxToPlay = notification.sfx;
+                } else if notification.sfx.priority == nps.sfxToPlay.priority {
                     if IsCoinFlipSuccessful() {
-                        sfxToPlay = notification.sfx;
+                        nps.sfxToPlay = notification.sfx;
                         DFLog(this, "Picking new audio at random or equal priority");
                     } else {
                         DFLog(this, "Ignoring new audio cue (priorities were equal and random chance failed)");
@@ -524,41 +521,43 @@ public final class DFNotificationService extends DFSystem {
                 if this.PlayerStateService.HasIncompatibleVFXApplied() && notification.preventVFXIfIncompatibleVFXApplied {
                     DFLog(this, "Ignoring new VFX (an incompatible VFX was applied and preventVFXIfIncompatibleVFXApplied = true)");
                 } else {
-                    ArrayPush(vfxToPlay, notification.vfx);
+                    ArrayPush(nps.vfxToPlay, notification.vfx);
                 }
             }
 
             // HUD UI
             if NotEquals(notification.needsUI.bar, DFHUDBarType.None) {
-                ArrayPush(needsUIToShow, notification.needsUI);
+                ArrayPush(nps.needsUIToShow, notification.needsUI);
             }
 
+            //#if feature:conditions_base
             // Progression
             if NotEquals(notification.progression.titleKey, n"") {
                 if Equals(notification.progression.type, DFEnum_gamedataProficiencyType(n"DarkFutureInjury")) {
-                    if notification.progression.currentLevel > progressionsToShow.injury.currentLevel || (notification.progression.currentLevel == progressionsToShow.injury.currentLevel && notification.progression.value > progressionsToShow.injury.value) {
-                        progressionsToShow.injury = notification.progression;
+                    if notification.progression.currentLevel > nps.progressionsToShow.injury.currentLevel || (notification.progression.currentLevel == nps.progressionsToShow.injury.currentLevel && notification.progression.value > nps.progressionsToShow.injury.value) {
+                        nps.progressionsToShow.injury = notification.progression;
                     }
                 } else if Equals(notification.progression.type, DFEnum_gamedataProficiencyType(n"DarkFutureHumanityLoss")) {
-                    if notification.progression.currentLevel > progressionsToShow.humanityLoss.currentLevel || (notification.progression.currentLevel == progressionsToShow.humanityLoss.currentLevel && notification.progression.value > progressionsToShow.humanityLoss.value) {
-                        progressionsToShow.humanityLoss = notification.progression;
+                    if notification.progression.currentLevel > nps.progressionsToShow.humanityLoss.currentLevel || (notification.progression.currentLevel == nps.progressionsToShow.humanityLoss.currentLevel && notification.progression.value > nps.progressionsToShow.humanityLoss.value) {
+                        nps.progressionsToShow.humanityLoss = notification.progression;
                     }
                 } else if Equals(notification.progression.type, DFEnum_gamedataProficiencyType(n"DarkFutureBiocorruption")) {
-                    if notification.progression.currentLevel > progressionsToShow.biocorruption.currentLevel || (notification.progression.currentLevel == progressionsToShow.biocorruption.currentLevel && notification.progression.value > progressionsToShow.biocorruption.value) {
-                        progressionsToShow.biocorruption = notification.progression;
+                    if notification.progression.currentLevel > nps.progressionsToShow.biocorruption.currentLevel || (notification.progression.currentLevel == nps.progressionsToShow.biocorruption.currentLevel && notification.progression.value > nps.progressionsToShow.biocorruption.value) {
+                        nps.progressionsToShow.biocorruption = notification.progression;
                     }
                 }
             }
+            //#endif
 
             // Message
             if NotEquals(notification.message.key, n"") {
                 let i: Int32 = 0;
                 let duplicateContextFound: Bool = false;
-                while i < ArraySize(messagesToShow) && !duplicateContextFound {
-                    if Equals(messagesToShow[i].context, notification.message.context) {
+                while i < ArraySize(nps.messagesToShow) && !duplicateContextFound {
+                    if Equals(nps.messagesToShow[i].context, notification.message.context) {
                         // If a combined context key is provided, use it.
                         if NotEquals(notification.message.combinedContextKey, n"") {
-                            messagesToShow[i].useCombinedContextKey = true;
+                            nps.messagesToShow[i].useCombinedContextKey = true;
                         }
                         duplicateContextFound = true;
                     }
@@ -567,29 +566,30 @@ public final class DFNotificationService extends DFSystem {
 
                 // Add this message to the list if no duplicate contexts were found.
                 if !duplicateContextFound {
-                    ArrayPush(messagesToShow, notification.message);
+                    ArrayPush(nps.messagesToShow, notification.message);
                 }
             }
 
             // Persistent Effect Callbacks
             if NotEquals(notification.callback, null) {
-                ArrayPush(callbacks, notification.callback);
+                ArrayPush(nps.callbacks, notification.callback);
             }
         }
 
+        //#if feature:conditions_base
         // Condition special handling - If there are any Progression notifications with the same Condition type as a queued Message, clear them.
         let emptyNotification: DFProgressionNotification;
-        for message in messagesToShow {
+        for message in nps.messagesToShow {
             if Equals(message.context, DFMessageContext.InjuryCondition) {
-                progressionsToShow.injury = emptyNotification;
+                nps.progressionsToShow.injury = emptyNotification;
             } else if Equals(message.context, DFMessageContext.HumanityLossCondition) {
-                progressionsToShow.humanityLoss = emptyNotification;
+                nps.progressionsToShow.humanityLoss = emptyNotification;
             } else if Equals(message.context, DFMessageContext.BiocorruptionCondition) {
-                progressionsToShow.biocorruption = emptyNotification;
+                nps.progressionsToShow.biocorruption = emptyNotification;
             }
         }
+        //#endif
 
-        let nps: DFNotificationPlaybackSet = DFNotificationPlaybackSet(sfxToPlay, vfxToPlay, needsUIToShow, conditionsUIToShow, messagesToShow, progressionsToShow, factsToSet, callbacks);
         this.PlayNotificationPlaybackSet(nps);
     }
 
@@ -625,21 +625,11 @@ public final class DFNotificationService extends DFSystem {
             this.DisplayQueuedMessages();
         }
 
-        // Display all progression notifications.
-        if NotEquals(nps.progressionsToShow.injury.titleKey, n"") {
-            this.PushProgressionNotification(nps.progressionsToShow.injury);
-            this.InjuryConditionSystem.SetLastDisplayedProgressionNotificationValue(nps.progressionsToShow.injury.value);
-        }
-
-        if NotEquals(nps.progressionsToShow.humanityLoss.titleKey, n"") {
-            this.PushProgressionNotification(nps.progressionsToShow.humanityLoss);
-            this.HumanityLossConditionSystem.SetLastDisplayedProgressionNotificationValue(nps.progressionsToShow.humanityLoss.value);
-        }
-
-        if NotEquals(nps.progressionsToShow.biocorruption.titleKey, n"") {
-            this.PushProgressionNotification(nps.progressionsToShow.biocorruption);
-            this.BiocorruptionConditionSystem.SetLastDisplayedProgressionNotificationValue(nps.progressionsToShow.biocorruption.value);
-        }
+        //#if feature:conditions_base
+        this.PushProgressionNotification(nps.progressionsToShow.injury);
+        this.PushProgressionNotification(nps.progressionsToShow.humanityLoss);
+        this.PushProgressionNotification(nps.progressionsToShow.biocorruption);
+        //#endif
 
         // Set any facts.
         for fact in nps.factsToSet {
@@ -782,14 +772,24 @@ public final class DFNotificationService extends DFSystem {
         }
     }
 
+    //#if feature:conditions_base
     public final func PushProgressionNotification(notification: DFProgressionNotification) -> Void {
         //DFProfile();
+        if Equals(notification.titleKey, n"") {
+            return;
+        }
+
         if IsDefined(this.ItemsNotificationQueue) {
             DFLog(this, "Progression Notification: " + ToString(notification));
             let colorTheme: CName = notification.actualDelta > 0 ? n"DarkFuture" : n"Skills";
             this.ItemsNotificationQueue.PushDarkFutureProgressNotification(notification.value, notification.remainingPointsToLevelUp, notification.barDelta, notification.actualDelta, colorTheme, GetLocalizedTextByKey(notification.titleKey), notification.type, notification.currentLevel, notification.isLevelMaxed);
         }
+
+        if IsDefined(notification.source) {
+            notification.source.SetLastDisplayedProgressionNotificationValue(notification.value);
+        }
     }
+    //#endif
 
     public final func PlayDarkFutureProgressionNotificationSFXNegative() -> Void {
         //DFProfile();

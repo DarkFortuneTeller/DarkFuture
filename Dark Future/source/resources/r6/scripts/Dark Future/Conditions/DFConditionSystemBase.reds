@@ -520,6 +520,7 @@ public abstract class DFConditionSystemBase extends DFSystem {
         if !this.Settings.conditionMessagesEnabled { return; }
 
         let notification: DFProgressionNotification;
+        notification.source = this;
         notification.value = Cast<Int32>(this.accumulatedPercentTowardNextLevel);
 
         let maybeDelta: Int32 = notification.value - lastValue;
