@@ -27,12 +27,6 @@ import DarkFuture.Main.{
     DFHumanityLossDatum,
     DFAddictionProxyEffectType
 }
-import DarkFuture.Addictions.{
-    DFNicotineAddictionSystem,
-    DFNarcoticAddictionSystem,
-    DFAlcoholAddictionSystem,
-    DFAddictionSystemBase
-}
 import DarkFuture.Needs.{
     DFGetHasEuphoria,
     DFHydrationSystem,
@@ -44,6 +38,12 @@ import DarkFuture.Needs.{
 import DarkFuture.Gameplay.DFInteractionSystem
 
 //#if feature:addictions
+import DarkFuture.Addictions.{
+    DFNicotineAddictionSystem,
+    DFNarcoticAddictionSystem,
+    DFAlcoholAddictionSystem,
+    DFAddictionSystemBase
+}
 import DarkFuture.Main.{
     DFAddictionDatum,
     DFTimeSkipType
@@ -114,6 +114,11 @@ public struct DFManagedEffectStackCountDef {
     public let mode: DFManagedEffectStackCountMode;
     public let countToApply: Int32;
     public let countToApplyMax: Int32;
+}
+
+private struct DFManagedEffectStackLimits {
+    public let maxStacks: Int32;
+    public let toleranceStacks: Int32;
 }
 
 public struct DFManagedEffectPipelineResult {
@@ -586,9 +591,12 @@ public final class DFPlayerStateService extends DFSystem {
     private let NerveSystem: ref<DFNerveSystem>;
     private let GameStateService: ref<DFGameStateService>;
     private let NotificationService: ref<DFNotificationService>;
+
+    //#if feature:addictions
     private let NicotineAddictionSystem: ref<DFNicotineAddictionSystem>;
     private let AlcoholAddictionSystem: ref<DFAlcoholAddictionSystem>;
     private let NarcoticAddictionSystem: ref<DFNarcoticAddictionSystem>;
+    //#endif
 
     public let PSMBlackboard: ref<IBlackboard>;
     private let BlackboardDefs: ref<AllBlackboardDefinitions>;
@@ -1074,9 +1082,12 @@ public final class DFPlayerStateService extends DFSystem {
         this.Settings = DFSettings.GetInstance(gameInstance);
         this.GameStateService = DFGameStateService.GetInstance(gameInstance);
         this.NotificationService = DFNotificationService.GetInstance(gameInstance);
+
+        //#if feature:addictions
         this.NicotineAddictionSystem = DFNicotineAddictionSystem.GetInstance(gameInstance);
         this.AlcoholAddictionSystem = DFAlcoholAddictionSystem.GetInstance(gameInstance);
         this.NarcoticAddictionSystem = DFNarcoticAddictionSystem.GetInstance(gameInstance);
+        //#endif
     }
 
     public func InitSpecific(attachedPlayer: ref<PlayerPuppet>) -> Void {
@@ -1845,23 +1856,14 @@ public final class DFPlayerStateService extends DFSystem {
         if Equals(managedEffectItemDef.itemRecordTag, n"") { return pipelineResult; }
 
         // Determine the max stacks that can be applied, and the tolerance at this addiction stage (if applicable).
-        let maxStacksAllowed: Int32;
-        let toleranceStacksAtThisStage: Int32;
-        let addictionSystem: ref<DFAddictionSystemBase> = this.GetAddictionSystemFromManagedEffectType(managedEffect.type);
-
-        if IsDefined(addictionSystem) && IsSystemEnabledAndRunning(addictionSystem) {
-            let addictionStage: Int32 = addictionSystem.GetAddictionStage();
-            maxStacksAllowed = managedEffectDef.maxStacksPerAddictionStage[addictionStage];
-            toleranceStacksAtThisStage = managedEffectDef.toleranceStacksPerAddictionStage[addictionStage];
-            DFLog(this, "maxStacksAllowed: " + ToString(maxStacksAllowed) + ", toleranceStacksAtThisStage: " + ToString(toleranceStacksAtThisStage));
-
-        } else {
-            maxStacksAllowed = managedEffectDef.maxStacks;
-        }
+        let stackLimits: DFManagedEffectStackLimits = this.GetManagedEffectStackLimits(managedEffectDef);
+        let maxStacksAllowed: Int32 = stackLimits.maxStacks;
+        let toleranceStacksAtThisStage: Int32 = stackLimits.toleranceStacks;
+        DFLog(this, "maxStacksAllowed: " + ToString(maxStacksAllowed) + ", toleranceStacksAtThisStage: " + ToString(toleranceStacksAtThisStage));
 
         // How many are already applied?
         let currentlyAppliedTotalStackCount: Int32 = Cast<Int32>(this.GetManagedEffectTotalStacksByType(managedEffect.type));
-        let currentlyAppliedToleranceCount :Int32 = Cast<Int32>(this.GetManagedEffectToleranceStacksByType(managedEffect.type));
+        let currentlyAppliedToleranceCount: Int32 = Cast<Int32>(this.GetManagedEffectToleranceStacksByType(managedEffect.type));
 
         let toleranceRemaining: Int32 = Max(toleranceStacksAtThisStage - currentlyAppliedToleranceCount, 0);
         DFLog(this, "currentlyAppliedTotalStackCount: " + ToString(currentlyAppliedTotalStackCount) + ", toleranceRemaining: " + ToString(toleranceRemaining));
@@ -2252,6 +2254,7 @@ public final class DFPlayerStateService extends DFSystem {
     }
     //#endif
 
+    //#if feature:addictions
     public final func GetAddictionSystemFromManagedEffectType(type: DFManagedEffectType) -> ref<DFAddictionSystemBase> {
         //DFProfile();
         if Equals(type, DFManagedEffectType.Alcohol) {
@@ -2268,7 +2271,6 @@ public final class DFPlayerStateService extends DFSystem {
         }
     }
 
-    //#if feature:addictions
     public final func SetManagedEffectToleranceCountToMaxByType(type: DFManagedEffectType) -> Void {
         //DFProfile();
         let i: Int32 = 0;
@@ -2514,54 +2516,56 @@ public final class DFPlayerStateService extends DFSystem {
         return emptyDefinition;
     }
 
-    public final func GetManagedEffectMaxStacksByType(type: DFManagedEffectType) -> Uint32 {
+    private final func GetManagedEffectStackLimits(managedEffectDef: DFManagedEffectDefinition) -> DFManagedEffectStackLimits {
+        //DFProfile();
+        let limits: DFManagedEffectStackLimits;
+
+        //#if feature:addictions
+        let addictionSystem: ref<DFAddictionSystemBase> = this.GetAddictionSystemFromManagedEffectType(managedEffectDef.type);
+        if IsDefined(addictionSystem) && IsSystemEnabledAndRunning(addictionSystem) {
+            let addictionStage: Int32 = addictionSystem.GetAddictionStage();
+            limits.maxStacks = managedEffectDef.maxStacksPerAddictionStage[addictionStage];
+            limits.toleranceStacks = managedEffectDef.toleranceStacksPerAddictionStage[addictionStage];
+            return limits;
+        }
+        //#endif
+
+        // Caffeine and effects without an active addiction system use a fixed limit.
+        limits.maxStacks = managedEffectDef.maxStacks;
+        limits.toleranceStacks = 0;
+        return limits;
+    }
+
+    private final func GetManagedEffectStackLimitsByType(type: DFManagedEffectType) -> DFManagedEffectStackLimits {
         //DFProfile();
         for managedEffect in this.managedEffectsState {
             if Equals(type, managedEffect.type) {
-                let addictionSystem: ref<DFAddictionSystemBase> = this.GetAddictionSystemFromManagedEffectType(type);
-                let managedEffectDef: DFManagedEffectDefinition = this.GetManagedEffectDefinitionByType(managedEffect.type);
-
-                if !IsDefined(addictionSystem) {
-                    return Cast<Uint32>(managedEffectDef.maxStacks);
-
-                } else {
-                    return Cast<Uint32>(managedEffectDef.maxStacksPerAddictionStage[addictionSystem.GetAddictionStage()]);
-                }
+                let managedEffectDef: DFManagedEffectDefinition = this.GetManagedEffectDefinitionByType(type);
+                return this.GetManagedEffectStackLimits(managedEffectDef);
             }
         }
 
-        return 0u;
+        let emptyLimits: DFManagedEffectStackLimits;
+        return emptyLimits;
+    }
+
+    public final func GetManagedEffectMaxStacksByType(type: DFManagedEffectType) -> Uint32 {
+        //DFProfile();
+        let limits: DFManagedEffectStackLimits = this.GetManagedEffectStackLimitsByType(type);
+        return Cast<Uint32>(limits.maxStacks);
     }
 
     public final func GetManagedEffectToleranceStacksAtThisAddictionStageByType(type: DFManagedEffectType) -> Uint32 {
         //DFProfile();
-        for managedEffect in this.managedEffectsState {
-            if Equals(type, managedEffect.type) {
-                let managedEffectDef: DFManagedEffectDefinition = this.GetManagedEffectDefinitionByType(managedEffect.type);
-                return Cast<Uint32>(managedEffectDef.toleranceStacksPerAddictionStage[this.GetAddictionSystemFromManagedEffectType(type).GetAddictionStage()]);
-            }
-        }
-
-        return 0u;
+        let limits: DFManagedEffectStackLimits = this.GetManagedEffectStackLimitsByType(type);
+        return Cast<Uint32>(limits.toleranceStacks);
     }
 
     public final func GetManagedEffectActiveStacksAtThisAddictionStageByType(type: DFManagedEffectType) -> Uint32 {
         //DFProfile();
-        for managedEffect in this.managedEffectsState {
-            if Equals(type, managedEffect.type) {
-                let managedEffectDef: DFManagedEffectDefinition = this.GetManagedEffectDefinitionByType(managedEffect.type);
-                let addictionSystem: ref<DFAddictionSystemBase> = this.GetAddictionSystemFromManagedEffectType(type);
-                if IsDefined(addictionSystem) {
-                    let addictionStage: Int32 = addictionSystem.GetAddictionStage();
-                    let toleranceStacks: Int32 = managedEffectDef.toleranceStacksPerAddictionStage[addictionStage];
-                    return Cast<Uint32>(managedEffectDef.maxStacksPerAddictionStage[addictionStage] - toleranceStacks);
-                } else {
-                    return Cast<Uint32>(managedEffectDef.maxStacks);
-                }
-            }
-        }
-
-        return 0u;
+        let limits: DFManagedEffectStackLimits = this.GetManagedEffectStackLimitsByType(type);
+        let maxActiveStacks: Int32 = limits.maxStacks - limits.toleranceStacks;
+        return Cast<Uint32>(maxActiveStacks);
     }
 
     public final func OnManagedEffectReconciliationDebounceCallback() -> Void {
