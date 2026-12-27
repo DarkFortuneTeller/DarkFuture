@@ -13,8 +13,7 @@ import DarkFuture.Utils.*
 import DarkFuture.DelayHelper.*
 import DarkFuture.Settings.{
     DFSettings,
-    DFConsumableAnimationCooldownBehavior,
-    DFCrashAnimSetting
+    DFConsumableAnimationCooldownBehavior
 }
 import DarkFuture.Main.{
     DFAddictionDatum,
@@ -34,10 +33,6 @@ import DarkFuture.Addictions.{
     DFAlcoholAddictionSystem,
     DFNarcoticAddictionSystem
 
-}
-import DarkFuture.Conditions.{
-    DFBiocorruptionConditionSystem,
-    DFQueuedCrashType
 }
 
 //#if feature:blackout
@@ -295,27 +290,6 @@ public class ContextuallyDelayedAddictionWithdrawalAnimationDelayCallback extend
     }
 }
 
-public class ContextuallyDelayedCrashAnimationDelayCallback extends DFDelayCallback {
-    let mode: DFCrashAnimMode;
-
-    public static func Create(mode: DFCrashAnimMode) -> ref<DFDelayCallback> {
-        //DFProfile();
-        let self: ref<ContextuallyDelayedCrashAnimationDelayCallback> = new ContextuallyDelayedCrashAnimationDelayCallback();
-        self.mode = mode;
-        return self;
-    }
-
-    public func InvalidateDelayID() -> Void {
-        //DFProfile();
-        DFAnimationService.Get().contextuallyDelayedCrashAnimationDelayID = GetInvalidDelayID();
-    }
-
-    public func Callback() -> Void {
-        //DFProfile();
-        DFAnimationService.Get().TryToQueueCrashAnimation(this.mode);
-    }
-}
-
 private enum DFAnimQuestPhaseGraphDebugMessageID {
     None = 0,
     Start = 1,
@@ -338,12 +312,6 @@ private enum DFAddictionWithdrawalAnimSeverity {
     High = 2
 }
 
-private enum DFCrashAnimSeverity {
-    Invalid = 0,
-    Headache = 1,
-    Vomit = 2
-}
-
 public struct DFAnimDatum {
     let type: DFAnimType;
     let consumableAnimData: DFConsumableAnimDatum;
@@ -353,22 +321,15 @@ public struct DFAnimDatum {
     //#endif
 
     let withdrawalAnimData: DFWithdrawalAnimDatum;
+
+    //#if feature:crash
     let crashAnimData: DFCrashAnimDatum;
+    //#endif
 }
 
 private struct DFWithdrawalAnimDatum {
     let type: DFAddictionType;
     let severity: DFAddictionWithdrawalAnimSeverity;
-}
-
-private struct DFCrashAnimDatum {
-    let severity: DFCrashAnimSeverity;
-}
-
-public enum DFCrashAnimMode {
-    FromCrash = 0,
-    ForceHeadache = 1,
-    ForceVomit = 2
 }
 
 private struct DFClearQueuedAnimFlags {
@@ -442,12 +403,10 @@ public final class DFAnimationService extends DFSystem {
 
     private let QuestsSystem: ref<QuestsSystem>;
     private let GameStateService: ref<DFGameStateService>;
-    private let PlayerStateService: ref<DFPlayerStateService>;
     private let NotificationService: ref<DFNotificationService>;
     private let NicotineAddictionSystem: ref<DFNicotineAddictionSystem>;
     private let AlcoholAddictionSystem: ref<DFAlcoholAddictionSystem>;
     private let NarcoticAddictionSystem: ref<DFNarcoticAddictionSystem>;
-    private let BiocorruptionCondition: ref<DFBiocorruptionConditionSystem>;
 
     //#if feature:relax
     private let RelaxActionSystem: ref<DFRelaxActionSystem>;
@@ -466,19 +425,16 @@ public final class DFAnimationService extends DFSystem {
     private let factListenerAnimQuestPhaseDebugMessageID: Uint32;
     private let factListenerPlayQueuedAnimByID: Uint32;
     private let factListenerPlayWithdrawalAnim: Uint32;
-    private let factListenerPlayCrashAnim: Uint32;
 
     public let processAnimQueueDelayID: DelayID;
     public let processFallbackFXQueueDelayID: DelayID;
     public let unsetRadioRestrictionOverrideDelayID: DelayID;
     public let contextuallyDelayedAddictionWithdrawalAnimationDelayID: DelayID;
-    public let contextuallyDelayedCrashAnimationDelayID: DelayID;
     private const let processAnimQueueDelayInterval: Float = 0.01;
     private const let processAnimQueueDelayIntervalSlow: Float = 0.5;
     private const let processFallbackFXQueueDelayInterval: Float = 0.01;
     private const let unsetRadioRestrictionOverrideDelayInterval: Float = 0.5;
     private const let contextuallyDelayedAddictionWithdrawalAnimationDelayInterval: Float = 0.25;
-    private const let contextuallyDelayedCrashAnimationDelayInterval: Float = 1.0;
     private const let maxPlaybackCountFood: Int32 = 1;
     private const let maxPlaybackCountDrugs: Int32 = 1;
     private const let maxPlaybackCountDrinks: Int32 = 3;
@@ -534,12 +490,10 @@ public final class DFAnimationService extends DFSystem {
         let gameInstance: GameInstance = GetGameInstance();
         this.QuestsSystem = gameInstance.GetQuestsSystem();
         this.GameStateService = DFGameStateService.GetInstance(gameInstance);
-        this.PlayerStateService = DFPlayerStateService.GetInstance(gameInstance);
         this.NotificationService = DFNotificationService.GetInstance(gameInstance);
         this.NicotineAddictionSystem = DFNicotineAddictionSystem.GetInstance(gameInstance);
         this.AlcoholAddictionSystem = DFAlcoholAddictionSystem.GetInstance(gameInstance);
         this.NarcoticAddictionSystem = DFNarcoticAddictionSystem.GetInstance(gameInstance);
-        this.BiocorruptionCondition = DFBiocorruptionConditionSystem.GetInstance(gameInstance);
 
         //#if feature:relax
         this.RelaxActionSystem = DFRelaxActionSystem.GetInstance(gameInstance);
@@ -558,7 +512,6 @@ public final class DFAnimationService extends DFSystem {
         this.factListenerPlayQueuedAnimByID = this.QuestsSystem.RegisterListener(this.GetPlayQueuedAnimByIDActionQuestFact(), this, n"OnPlayQueuedAnimByID");
 
         this.factListenerPlayWithdrawalAnim = this.QuestsSystem.RegisterListener(this.GetStartWithdrawalFactAction(), this, n"OnPlayWithdrawalAnimFactChanged");
-        this.factListenerPlayCrashAnim = this.QuestsSystem.RegisterListener(this.GetStartCrashFactAction(), this, n"OnPlayCrashAnimFactChanged");
     }
 
     private func RegisterAllRequiredDelayCallbacks() -> Void {}
@@ -573,9 +526,6 @@ public final class DFAnimationService extends DFSystem {
 
         this.QuestsSystem.UnregisterListener(this.GetStartWithdrawalFactAction(), this.factListenerPlayWithdrawalAnim);
         this.factListenerPlayWithdrawalAnim = 0u;
-
-        this.QuestsSystem.UnregisterListener(this.GetStartCrashFactAction(), this.factListenerPlayCrashAnim);
-        this.factListenerPlayCrashAnim = 0u;
     }
 
     public func UnregisterAllDelayCallbacks() -> Void {
@@ -585,7 +535,6 @@ public final class DFAnimationService extends DFSystem {
         this.UnregisterUnsetRadioRestrictionOverrideCallback();
 
         this.UnregisterContextuallyDelayedAddictionWithdrawalAnimation();
-        this.UnregisterContextuallyDelayedCrashAnimation();
     }
 
     public func OnTimeSkipStart() -> Void {}
@@ -619,14 +568,6 @@ public final class DFAnimationService extends DFSystem {
             let withdrawalFlags: DFClearQueuedAnimFlags;
             withdrawalFlags.clearWithdrawal = true;
             this.ClearQueuedAnims(withdrawalFlags);
-        }
-
-        if ArrayContains(changedSettings, "crashAnimationSetting") {
-            this.UnregisterContextuallyDelayedCrashAnimation();
-            let crashFlags: DFClearQueuedAnimFlags;
-            crashFlags.clearCrash = true;
-            this.ClearQueuedAnims(crashFlags);
-            this.SetVomitAllowedFact();
         }
     }
 
@@ -910,153 +851,38 @@ public final class DFAnimationService extends DFSystem {
         return false;
     }
 
-    public final func IsCliffInFront() -> Bool {
-        //DFProfile();
-        let raycastResult: TraceResult;
-        let floorAngle: Float;
-        let playerWorldPos: Vector4 = this.player.GetWorldPosition();
-        let startPosition: Vector4 = playerWorldPos + Vector4(0.00, 0.00, 0.0, 0.00);
-        let endPosition: Vector4 = playerWorldPos + Vector4(0.00, 0.00, 1.5, 0.00);
-        if GameInstance.GetSpatialQueriesSystem(GetGameInstance()).SyncRaycastByCollisionGroup(startPosition, endPosition, n"Static", raycastResult, true, false) {
-            floorAngle = Vector4.GetAngleBetween(Cast<Vector4>(raycastResult.normal), this.player.GetWorldUp());
-            if floorAngle >= TDB.GetFloat(t"AIGeneralSettings.maxAllowedIncapacitatedFloorAngle") {
-                DFLog(this, "      - Cliff in front!");
-                return true;
-            } else {
-                return false;
-            }
-        };
-        return false;
-    }
-
-    private final func PlayerHasSpaceInFront() -> Bool {
-        //DFProfile();
-        let hasSpace: Bool = SpatialQueriesHelper.HasSpaceInFront(this.player, 0.6, 0.90, 1.50, 1.25);
-        if !hasSpace {
-            DFLog(this, "      - Not enough space in front!");
-        }
-        return hasSpace;
-    }
-
+    //#if feature:crash
     //
     // Crash Animations
     //
     public final func TryToQueueCrashAnimation(mode: DFCrashAnimMode, opt crashStackCountFromTimeskip: Uint32) -> Void {
         //DFProfile();
-        if DFRunGuard(this) { return; }
+        DFCrashAnimationService.Get().TryToQueueCrashAnimation(mode, crashStackCountFromTimeskip);
+    }
 
-        DFLog(this, "-----------");
-        DFLog(this, "-----------");
-        DFLog(this, "TryToStartCrashAnimation");
-        DFLog(this, "-----------");
-        DFLog(this, "-----------");
+    public final func IsCrashQueued() -> Bool {
+        //DFProfile();
+        return NotEquals(this.queuedCrashAnim.type, DFAnimType.Invalid);
+    }
 
-        if NotEquals(this.queuedCrashAnim.type, DFAnimType.Invalid) {
-            DFLog(this, "    Ignoring request, a crash animation is already queued!");
-            return;
-        }
-
-        if Equals(this.currentlyPlayingAnimType, DFAnimType.Crash) {
-            DFLog(this, "    Ignoring request, a crash animation is currently playing!");
-            return;
-        }
-
-        let gs: GameState = this.GameStateService.GetGameState(this);
-        if Equals(gs, GameState.Valid) {
-            DFLog(this, "    Game State is Valid, continuing.");
-        } else if Equals(gs, GameState.TemporarilyInvalid) {
-            DFLog(this, "    Game State is Temporarily Invalid, checking again.");
-            this.RegisterContextuallyDelayedCrashAnimation(mode);
-            return;
-        }
-
-        if NotEquals(this.Settings.crashAnimationSetting, DFCrashAnimSetting.Off) {
-            let gameInstance: GameInstance = GetGameInstance();
-
-            let vehicleObj: wref<VehicleObject>;
-            VehicleComponent.GetVehicle(gameInstance, this.player, vehicleObj);
-            let vc: wref<VehicleComponent> = vehicleObj.GetVehicleComponent();
-
-            if !this.IsPlayerInAllowedStateForCrashAnimation() {
-                DFLog(this, "    Player is not in allowed state for crash animation, checking again.");
-                this.RegisterContextuallyDelayedCrashAnimation(mode);
-                return;
-            }
-
-            let crashAnim: DFAnimDatum;
-            crashAnim.type = DFAnimType.Crash;
-
-            if Equals(this.Settings.crashAnimationSetting, DFCrashAnimSetting.HeadacheOnly) {
-                crashAnim.crashAnimData.severity = DFCrashAnimSeverity.Headache;
-
-            } else if Equals(mode, DFCrashAnimMode.ForceVomit) {
-                crashAnim.crashAnimData.severity = DFCrashAnimSeverity.Vomit;
-
-            } else if Equals(mode, DFCrashAnimMode.ForceHeadache) {
-                crashAnim.crashAnimData.severity = DFCrashAnimSeverity.Headache;
-
-            } else {
-                let biocorruptionLevel: Uint32 = this.BiocorruptionCondition.GetConditionLevel();
-                if biocorruptionLevel == 0u {
-                    crashAnim.crashAnimData.severity = DFCrashAnimSeverity.Vomit;
-
-                } else if biocorruptionLevel >= 1u {
-                    let queuedCrashType: DFQueuedCrashType = this.BiocorruptionCondition.GetCrashQueued();
-                    let crashStacks: Uint32;
-
-                    if Equals(queuedCrashType, DFQueuedCrashType.FromTime) {
-                        crashStacks = this.BiocorruptionCondition.GetLastKnownCrashStackCount();
-
-                    } else if Equals(queuedCrashType, DFQueuedCrashType.FromTimeskip) && crashStackCountFromTimeskip > 0u {
-                        crashStacks = crashStackCountFromTimeskip;
-
-                    }
-
-                    crashAnim.crashAnimData.severity = crashStacks < this.BiocorruptionCondition.crashStackVomitThreshold ? DFCrashAnimSeverity.Headache : DFCrashAnimSeverity.Vomit;
-                }
-            }
-
-            if IsDefined(vehicleObj) && IsDefined(vc) {
-                DFLog(this, "    In a vehicle, checking again.");
-                this.RegisterContextuallyDelayedCrashAnimation(mode);
-
-            } else if this.IsFloorTooSteep() || !this.PlayerHasSpaceInFront() || this.IsCliffInFront() {
-                DFLog(this, "    Floor too steep, cliff in front, or no room in front; checking again.");
-
-                this.RegisterContextuallyDelayedCrashAnimation(mode);
-
-            } else {
-                DFLog(this, "    Playing anim!");
-                this.QueueAnimation(crashAnim);
-            }
-        }
+    public final func IsCrashPlaying() -> Bool {
+        //DFProfile();
+        return Equals(this.currentlyPlayingAnimType, DFAnimType.Crash);
     }
 
     public final func UnqueuePendingCrashAnim() -> Void {
         //DFProfile();
         // Called in the case of queuing a Blackout animation to ensure this doesn't play.
-        this.UnregisterContextuallyDelayedCrashAnimation();
+        DFCrashAnimationService.Get().CancelPendingCrashAnimation();
+    }
+
+    public final func ClearQueuedCrash() -> Void {
+        //DFProfile();
         let flags: DFClearQueuedAnimFlags;
         flags.clearCrash = true;
         this.ClearQueuedAnims(flags);
     }
-
-    private final func OnPlayCrashAnimFactChanged(value: Int32) -> Void {
-        //DFProfile();
-        if value == 0 {
-            // Tell the rest of the system that the animation finished playing.
-            this.OnAnimFinishedPlaying();
-        }
-    }
-
-    private final func SetVomitAllowedFact() -> Void {
-        //DFProfile();
-        if Equals(this.Settings.crashAnimationSetting, DFCrashAnimSetting.HeadacheOnly) || Equals(this.Settings.crashAnimationSetting, DFCrashAnimSetting.Off) {
-            this.QuestsSystem.SetFact(n"df_fact_crash_anim_no_vomit", 1);
-        } else {
-            this.QuestsSystem.SetFact(n"df_fact_crash_anim_no_vomit", 0);
-        }
-    }
+    //#endif
 
     //
     // Withdrawal Animations
@@ -1295,16 +1121,6 @@ public final class DFAnimationService extends DFSystem {
     private final func GetPlayQueuedAnimByIDActionQuestFact() -> CName {
         //DFProfile();
         return n"df_fact_action_play_anim_by_id";
-    }
-
-    private final func GetStartCrashFactAction() -> CName {
-        //DFProfile();
-        return n"df_fact_start_crash_anim";
-    }
-
-    private final func GetCrashAnimSeverityFact() -> CName {
-        //DFProfile();
-        return n"df_fact_crash_anim_severity";
     }
 
     private final func GetAddictionWithdrawalAnimSeverityFact() -> CName {
@@ -1615,11 +1431,6 @@ public final class DFAnimationService extends DFSystem {
         RegisterDFDelayCallback(this.DelaySystem, ContextuallyDelayedAddictionWithdrawalAnimationDelayCallback.Create(addictionData, timeSkipType), this.contextuallyDelayedAddictionWithdrawalAnimationDelayID, this.contextuallyDelayedAddictionWithdrawalAnimationDelayInterval);
     }
 
-    public final func RegisterContextuallyDelayedCrashAnimation(mode: DFCrashAnimMode) -> Void {
-        //DFProfile();
-        RegisterDFDelayCallback(this.DelaySystem, ContextuallyDelayedCrashAnimationDelayCallback.Create(mode), this.contextuallyDelayedCrashAnimationDelayID, this.contextuallyDelayedCrashAnimationDelayInterval);
-    }
-
     //
     //  Deregistration
     //
@@ -1641,11 +1452,6 @@ public final class DFAnimationService extends DFSystem {
     private final func UnregisterContextuallyDelayedAddictionWithdrawalAnimation() -> Void {
         //DFProfile();
         UnregisterDFDelayCallback(this.DelaySystem, this.contextuallyDelayedAddictionWithdrawalAnimationDelayID);
-    }
-
-    private final func UnregisterContextuallyDelayedCrashAnimation() -> Void {
-        //DFProfile();
-        UnregisterDFDelayCallback(this.DelaySystem, this.contextuallyDelayedCrashAnimationDelayID);
     }
 
     public final func IsPlayerInAllowedStateForAnyAnimation(opt ignoreVehicle: Bool, opt vehicleExitBlocked: Bool, opt ignoreGroundCheck: Bool) -> Bool {
@@ -1947,29 +1753,6 @@ public final class DFAnimationService extends DFSystem {
         return false;
     }
 
-    // TODO - Guard against being in a "Hostile" location.
-    public final func IsPlayerInAllowedStateForCrashAnimation() -> Bool {
-        //DFProfile();
-        let gameInstance: GameInstance = GetGameInstance();
-        let bbDefs: ref<AllBlackboardDefinitions> = GetAllBlackboardDefs();
-
-        let bboard: ref<IBlackboard> = GameInstance.GetBlackboardSystem(gameInstance).Get(bbDefs.UIInteractions);
-        let dialogChoiceHubs: DialogChoiceHubs = FromVariant<DialogChoiceHubs>(bboard.GetVariant(bbDefs.UIInteractions.DialogChoiceHubs));
-        let noDialogueChoiceHubsShown: Bool = ArraySize(dialogChoiceHubs.choiceHubs) == 0;
-        let inRelaxActionMode: Bool = this.IsInRelaxActionMode();
-        let isOverdosing: Bool = this.PlayerStateService.GetInOverdose();
-
-        if this.IsPlayerInAllowedStateForAnyAnimation() && (noDialogueChoiceHubsShown || inRelaxActionMode) && !isOverdosing {
-            return true;
-        }
-
-        DFLog(this, "    Returning false. State: ");
-        DFLog(this, "        noDialogueChoiceHubsShown (Expected: true): " + ToString(noDialogueChoiceHubsShown) + ", overridden by inRelaxActionMode: " + ToString(inRelaxActionMode));
-        DFLog(this, "        isOverdosing (Expected: false): " + ToString(isOverdosing));
-
-        return false;
-    }
-
     //
     //  Animation Toggles and Cooldown Stack
     //
@@ -2241,11 +2024,13 @@ public final class DFAnimationService extends DFSystem {
             //#endif
 
         } else if Equals(anim.type, DFAnimType.Crash) {
+            //#if feature:crash
             this.queuedCrashAnim = anim;
             shouldProcessQueue = true;
             // Don't play Withdrawal animation with Crash.
             shouldUnqueueWithdrawalAnim = true;
             this.ForceStopRelaxActionMode();
+            //#endif
 
         } else if Equals(anim.type, DFAnimType.Withdrawal) {
             // Don't play Withdrawal animation if Blackout or Crash are already queued.
@@ -2399,9 +2184,10 @@ public final class DFAnimationService extends DFSystem {
             this.QuestsSystem.SetFact(this.GetStartWithdrawalFactAction(), 1);
 
         } else if Equals(anim.type, DFAnimType.Crash) {
+            //#if feature:crash
             this.currentlyPlayingAnimType = DFAnimType.Crash;
-            this.QuestsSystem.SetFact(this.GetCrashAnimSeverityFact(), EnumInt<DFCrashAnimSeverity>(anim.crashAnimData.severity));
-            this.QuestsSystem.SetFact(this.GetStartCrashFactAction(), 1);
+            DFCrashAnimationService.Get().Play(anim.crashAnimData);
+            //#endif
         }
     }
 }

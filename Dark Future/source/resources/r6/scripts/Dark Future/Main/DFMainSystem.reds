@@ -16,7 +16,8 @@ import DarkFuture.Services.{
     DFCyberwareService,
     DFNotificationService,
     DFPlayerStateService,
-    DFAnimationService
+    DFAnimationService,
+    DFCrashAnimationService
 }
 import DarkFuture.Gameplay.{
     DFAlwaysOnEffects,
@@ -374,6 +375,7 @@ public final class DFMainSystem extends ScriptableSystem {
         ArrayPush(systems, DFNotificationService.GetInstance(gameInstance));
         ArrayPush(systems, DFPlayerStateService.GetInstance(gameInstance));
         ArrayPush(systems, DFAnimationService.GetInstance(gameInstance));
+        ArrayPush(systems, DFCrashAnimationService.GetInstance(gameInstance));
 
         // Gameplay Systems
         ArrayPush(systems, DFVehicleSleepSystem.GetInstance(gameInstance));
