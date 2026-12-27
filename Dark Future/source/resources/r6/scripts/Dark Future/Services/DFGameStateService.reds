@@ -462,13 +462,18 @@ public final class DFGameStateService extends DFSystem {
 
     public final func PlayerHasAnyFuryEffect() -> Bool {
         //DFProfile();
-        return StatusEffectSystem.ObjectHasStatusEffectWithTag(this.player, n"InFury") ||
-                (this.Settings.compatibilityWannabeEdgerunner &&
-                    (
-                        StatusEffectSystem.ObjectHasStatusEffect(this.player, t"BaseStatusEffect.NewPsychosisEffectNormalFx") ||
-                        StatusEffectSystem.ObjectHasStatusEffect(this.player, t"BaseStatusEffect.NewPsychosisEffectLightFx")
-                    )
-                );
+        if StatusEffectSystem.ObjectHasStatusEffectWithTag(this.player, n"InFury") {
+            return true;
+        }
+
+        //#if feature:dark_future_general
+        if this.Settings.compatibilityWannabeEdgerunner {
+            return StatusEffectSystem.ObjectHasStatusEffect(this.player, t"BaseStatusEffect.NewPsychosisEffectNormalFx") ||
+                   StatusEffectSystem.ObjectHasStatusEffect(this.player, t"BaseStatusEffect.NewPsychosisEffectLightFx");
+        }
+        //#endif
+
+        return false;
     }
 
     public final func IsInAnyMenu() -> Bool {
@@ -494,11 +499,12 @@ public final class DFGameStateService extends DFSystem {
     //
     public final func IsWannabeEdgerunnerPsychosisEffect(id: TweakDBID) -> Bool {
         //DFProfile();
+
+        //#if feature:dark_future_general
         if this.Settings.compatibilityWannabeEdgerunner {
-            if Equals(id, t"BaseStatusEffect.NewPsychosisEffectNormalFx") || Equals(id, t"BaseStatusEffect.NewPsychosisEffectLightFx") {
-                return true;
-            }
+            return Equals(id, t"BaseStatusEffect.NewPsychosisEffectNormalFx") || Equals(id, t"BaseStatusEffect.NewPsychosisEffectLightFx");
         }
+        //#endif
 
         return false;
     }
