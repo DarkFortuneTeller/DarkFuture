@@ -261,7 +261,7 @@ public func GetDarkFutureHDRColor(color: DFHDRColor) -> HDRColor {
         case DFHDRColor.ActiveGreen:
             return HDRColor(0.160899997, 1.31439996, 0.726499975, 1.0);
 
-        case DFHDRColor.White:
+        // White is also the fallback for unknown values.
         default:
             return HDRColor(1.0, 1.0, 1.0, 1.0);
     }
@@ -360,7 +360,7 @@ public func GetDarkFutureBarColorTheme(themeName: DFBarColorThemeName) -> DFBarC
             theme.ChangePositiveColor = GetDarkFutureHDRColor(DFHDRColor.ChangePositiveMainRed);
             return theme;
 
-        case DFBarColorThemeName.PigeonPost:
+        // PigeonPost is also the fallback for unknown values.
         default:
             theme.ActiveColor = GetDarkFutureHDRColor(DFHDRColor.ActivePigeonPost);
             theme.MainColor = GetDarkFutureHDRColor(DFHDRColor.PigeonPost);
