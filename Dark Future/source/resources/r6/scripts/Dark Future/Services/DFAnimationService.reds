@@ -16,24 +16,10 @@ import DarkFuture.Settings.{
     DFConsumableAnimationCooldownBehavior
 }
 import DarkFuture.Main.{
-    DFAddictionDatum,
-    DFAddictionUpdateDatum,
     MainSystemItemConsumedEvent,
-    DFTimeSkipData,
-    DFTimeSkipType
+    DFTimeSkipData
 }
-import DarkFuture.Services.{
-    GameState,
-    DFGameStateService,
-    DFNotificationService
-}
-import DarkFuture.Addictions.{
-    DFAddictionSystemBase,
-    DFNicotineAddictionSystem,
-    DFAlcoholAddictionSystem,
-    DFNarcoticAddictionSystem
-
-}
+import DarkFuture.Services.DFGameStateService
 
 //#if feature:blackout
 import DarkFuture.Gameplay.{
@@ -267,29 +253,6 @@ protected cb func OnUnmountingEvent(evt: ref<UnmountingEvent>) -> Bool {
 }
 //#endif
 
-public class ContextuallyDelayedAddictionWithdrawalAnimationDelayCallback extends DFDelayCallback {
-    public let addictionData: DFAddictionDatum;
-    public let timeSkipType: DFTimeSkipType;
-
-    public static func Create(addictionData: DFAddictionDatum, timeSkipType: DFTimeSkipType) -> ref<DFDelayCallback> {
-        //DFProfile();
-        let self: ref<ContextuallyDelayedAddictionWithdrawalAnimationDelayCallback> = new ContextuallyDelayedAddictionWithdrawalAnimationDelayCallback();
-        self.addictionData = addictionData;
-        self.timeSkipType = timeSkipType;
-        return self;
-    }
-
-    public func InvalidateDelayID() -> Void {
-        //DFProfile();
-        DFAnimationService.Get().contextuallyDelayedAddictionWithdrawalAnimationDelayID = GetInvalidDelayID();
-    }
-
-    public func Callback() -> Void {
-        //DFProfile();
-        DFAnimationService.Get().TryToQueueAddictionWithdrawalAnimation(this.addictionData, this.timeSkipType);
-    }
-}
-
 private enum DFAnimQuestPhaseGraphDebugMessageID {
     None = 0,
     Start = 1,
@@ -306,12 +269,6 @@ public enum DFAnimType {
     Crash = 4
 }
 
-private enum DFAddictionWithdrawalAnimSeverity {
-    Invalid = 0,
-    Low = 1,
-    High = 2
-}
-
 public struct DFAnimDatum {
     let type: DFAnimType;
     let consumableAnimData: DFConsumableAnimDatum;
@@ -320,29 +277,20 @@ public struct DFAnimDatum {
     let blackoutAnimData: DFBlackoutAnimDatum;
     //#endif
 
+    //#if feature:addictions
     let withdrawalAnimData: DFWithdrawalAnimDatum;
+    //#endif
 
     //#if feature:crash
     let crashAnimData: DFCrashAnimDatum;
     //#endif
 }
 
-private struct DFWithdrawalAnimDatum {
-    let type: DFAddictionType;
-    let severity: DFAddictionWithdrawalAnimSeverity;
-}
-
 private struct DFClearQueuedAnimFlags {
     let clearConsumable: Bool;
     let clearBlackout: Bool;
-    let clearWithdrawal: Bool;
+    let clearWithdrawalAnim: Bool;
     let clearCrash: Bool;
-}
-
-private struct DFFutureAllowedWithdrawalAnims {
-    public persistent let allowNicotine: Bool;
-    public persistent let allowAlcohol: Bool;
-    public persistent let allowNarcotic: Bool;
 }
 
 public class ProcessAnimQueueDelayCallback extends DFDelayCallback {
@@ -399,14 +347,8 @@ class DFAnimationSystemEventListener extends DFSystemEventListener {
 }
 
 public final class DFAnimationService extends DFSystem {
-    private persistent let futureAllowedWithdrawalAnims: DFFutureAllowedWithdrawalAnims;
-
     private let QuestsSystem: ref<QuestsSystem>;
     private let GameStateService: ref<DFGameStateService>;
-    private let NotificationService: ref<DFNotificationService>;
-    private let NicotineAddictionSystem: ref<DFNicotineAddictionSystem>;
-    private let AlcoholAddictionSystem: ref<DFAlcoholAddictionSystem>;
-    private let NarcoticAddictionSystem: ref<DFNarcoticAddictionSystem>;
 
     //#if feature:relax
     private let RelaxActionSystem: ref<DFRelaxActionSystem>;
@@ -424,17 +366,14 @@ public final class DFAnimationService extends DFSystem {
 
     private let factListenerAnimQuestPhaseDebugMessageID: Uint32;
     private let factListenerPlayQueuedAnimByID: Uint32;
-    private let factListenerPlayWithdrawalAnim: Uint32;
 
     public let processAnimQueueDelayID: DelayID;
     public let processFallbackFXQueueDelayID: DelayID;
     public let unsetRadioRestrictionOverrideDelayID: DelayID;
-    public let contextuallyDelayedAddictionWithdrawalAnimationDelayID: DelayID;
     private const let processAnimQueueDelayInterval: Float = 0.01;
     private const let processAnimQueueDelayIntervalSlow: Float = 0.5;
     private const let processFallbackFXQueueDelayInterval: Float = 0.01;
     private const let unsetRadioRestrictionOverrideDelayInterval: Float = 0.5;
-    private const let contextuallyDelayedAddictionWithdrawalAnimationDelayInterval: Float = 0.25;
     private const let maxPlaybackCountFood: Int32 = 1;
     private const let maxPlaybackCountDrugs: Int32 = 1;
     private const let maxPlaybackCountDrinks: Int32 = 3;
@@ -478,7 +417,7 @@ public final class DFAnimationService extends DFSystem {
         let flags: DFClearQueuedAnimFlags;
         flags.clearConsumable = true;
         flags.clearBlackout = true;
-        flags.clearWithdrawal = true;
+        flags.clearWithdrawalAnim = true;
         flags.clearCrash = true;
         this.ClearQueuedAnims(flags);
     }
@@ -490,10 +429,6 @@ public final class DFAnimationService extends DFSystem {
         let gameInstance: GameInstance = GetGameInstance();
         this.QuestsSystem = gameInstance.GetQuestsSystem();
         this.GameStateService = DFGameStateService.GetInstance(gameInstance);
-        this.NotificationService = DFNotificationService.GetInstance(gameInstance);
-        this.NicotineAddictionSystem = DFNicotineAddictionSystem.GetInstance(gameInstance);
-        this.AlcoholAddictionSystem = DFAlcoholAddictionSystem.GetInstance(gameInstance);
-        this.NarcoticAddictionSystem = DFNarcoticAddictionSystem.GetInstance(gameInstance);
 
         //#if feature:relax
         this.RelaxActionSystem = DFRelaxActionSystem.GetInstance(gameInstance);
@@ -510,8 +445,6 @@ public final class DFAnimationService extends DFSystem {
         //DFProfile();
         this.factListenerAnimQuestPhaseDebugMessageID = this.QuestsSystem.RegisterListener(this.GetAnimDebugQuestPhaseGraphMessageIDQuestFact(), this, n"OnAnimDebugMessage");
         this.factListenerPlayQueuedAnimByID = this.QuestsSystem.RegisterListener(this.GetPlayQueuedAnimByIDActionQuestFact(), this, n"OnPlayQueuedAnimByID");
-
-        this.factListenerPlayWithdrawalAnim = this.QuestsSystem.RegisterListener(this.GetStartWithdrawalFactAction(), this, n"OnPlayWithdrawalAnimFactChanged");
     }
 
     private func RegisterAllRequiredDelayCallbacks() -> Void {}
@@ -523,9 +456,6 @@ public final class DFAnimationService extends DFSystem {
 
         this.QuestsSystem.UnregisterListener(this.GetPlayQueuedAnimByIDActionQuestFact(), this.factListenerPlayQueuedAnimByID);
         this.factListenerPlayQueuedAnimByID = 0u;
-
-        this.QuestsSystem.UnregisterListener(this.GetStartWithdrawalFactAction(), this.factListenerPlayWithdrawalAnim);
-        this.factListenerPlayWithdrawalAnim = 0u;
     }
 
     public func UnregisterAllDelayCallbacks() -> Void {
@@ -533,8 +463,6 @@ public final class DFAnimationService extends DFSystem {
         this.UnregisterProcessAnimQueueCallback();
         this.UnregisterProcessFallbackFXQueueCallback();
         this.UnregisterUnsetRadioRestrictionOverrideCallback();
-
-        this.UnregisterContextuallyDelayedAddictionWithdrawalAnimation();
     }
 
     public func OnTimeSkipStart() -> Void {}
@@ -547,7 +475,7 @@ public final class DFAnimationService extends DFSystem {
         let flags: DFClearQueuedAnimFlags;
         flags.clearConsumable = true;
         flags.clearBlackout = true;
-        flags.clearWithdrawal = true;
+        flags.clearWithdrawalAnim = true;
         flags.clearCrash = true;
         this.ClearQueuedAnims(flags);
     }
@@ -562,13 +490,6 @@ public final class DFAnimationService extends DFSystem {
             this.ClearQueuedAnims(consumableFlags);
             ArrayClear(this.cooldownStack);
         }
-
-        if ArrayContains(changedSettings, "withdrawalAnimationsEnabled") {
-            this.UnregisterContextuallyDelayedAddictionWithdrawalAnimation();
-            let withdrawalFlags: DFClearQueuedAnimFlags;
-            withdrawalFlags.clearWithdrawal = true;
-            this.ClearQueuedAnims(withdrawalFlags);
-        }
     }
 
     public func InitSpecific(attachedPlayer: ref<PlayerPuppet>) -> Void {
@@ -576,7 +497,7 @@ public final class DFAnimationService extends DFSystem {
         let flags: DFClearQueuedAnimFlags;
         flags.clearConsumable = true;
         flags.clearBlackout = true;
-        flags.clearWithdrawal = true;
+        flags.clearWithdrawalAnim = true;
         flags.clearCrash = true;
         this.ClearQueuedAnims(flags);
     }
@@ -884,226 +805,17 @@ public final class DFAnimationService extends DFSystem {
     }
     //#endif
 
+    //#if feature:addictions
     //
     // Withdrawal Animations
     //
-    public final func TryToQueueAddictionWithdrawalAnimation(addictionData: DFAddictionDatum, timeSkipType: DFTimeSkipType) -> Void {
+    public final func ClearQueuedWithdrawalAnim() -> Void {
         //DFProfile();
-        if DFRunGuard(this) { return; }
-
-        DFLog(this, "-----------");
-        DFLog(this, "-----------");
-        DFLog(this, "TryToQueueAddictionWithdrawalAnimation");
-        DFLog(this, "-----------");
-        DFLog(this, "-----------");
-
-        let gs: GameState = this.GameStateService.GetGameState(this);
-        if Equals(gs, GameState.Valid) {
-            DFLog(this, "    Game State is Valid, continuing.");
-
-        } else if Equals(gs, GameState.TemporarilyInvalid) {
-            DFLog(this, "    Game State is Temporarily Invalid, checking again.");
-            this.RegisterContextuallyDelayedAddictionWithdrawalAnimation(addictionData, timeSkipType);
-            return;
-        }
-
-        // Is the Addiction Treatment effect active? If so, stop and do not retry.
-        if addictionData.newAddictionTreatmentDuration > 0.0 {
-            DFLog(this, "    Player has an addiction treatment duration. Exiting!");
-            return;
-        }
-
-        // Which addiction withdrawal is currently the most severe?
-        let mostSevereAddiction: DFAddictionType = DFAddictionType.None;
-        let mostSevereAddictionWithdrawalNerveLimit: Float = 100.0;
-        let mostSevereAddictionWithdrawalAnimSeverity: DFAddictionWithdrawalAnimSeverity;
-
-        if this.Settings.withdrawalAnimationsEnabled {
-            let nicotineNerveLimits: array<Float> = this.NicotineAddictionSystem.GetAddictionNeedLimits();
-            let nicotineNerveLimit: Float = nicotineNerveLimits[addictionData.nicotine.withdrawalLevel];
-
-            // Clean up any stale flags.
-            if addictionData.nicotine.withdrawalLevel == 0 {
-                DFLog(this, "    Cleaning up possibly stale flag: allowNicotine");
-                this.futureAllowedWithdrawalAnims.allowNicotine = false;
-            }
-            if addictionData.alcohol.withdrawalLevel == 0 {
-                DFLog(this, "    Cleaning up possibly stale flag: allowAlcohol");
-                this.futureAllowedWithdrawalAnims.allowAlcohol = false;
-            }
-            if addictionData.narcotic.withdrawalLevel == 0 {
-                DFLog(this, "    Cleaning up possibly stale flag: allowNarcotic");
-                this.futureAllowedWithdrawalAnims.allowNarcotic = false;
-            }
-
-            // Select an animation.
-            if addictionData.nicotine.withdrawalLevel > 0 && nicotineNerveLimit <= mostSevereAddictionWithdrawalNerveLimit && (addictionData.nicotine.isWithdrawalLevelWorsened || this.futureAllowedWithdrawalAnims.allowNicotine) {
-                DFLog(this, "    Nicotine withdrawal worsened OR we are allowing playback anyway...");
-                if addictionData.nicotine.withdrawalLevel == 2 {
-                    DFLog(this, "    Nicotine withdrawal = 2...");
-                    if Equals(this.NicotineAddictionSystem.GetHasEverPlayedTier1WithdrawalAnim(), false) || RandRangeInclusive(1, 100) <= this.Settings.withdrawalAnimationChance {
-                        DFLog(this, "    We've never played Nicotine Withdrawal Stage 2 animation before, or, the random roll succeeded!");
-                        mostSevereAddiction = DFAddictionType.Nicotine;
-                        mostSevereAddictionWithdrawalNerveLimit = nicotineNerveLimit;
-                        mostSevereAddictionWithdrawalAnimSeverity = DFAddictionWithdrawalAnimSeverity.Low;
-                    }
-
-                } else if addictionData.nicotine.withdrawalLevel >= 3 {
-                    DFLog(this, "    Nicotine withdrawal >= 3...");
-                    if Equals(this.NicotineAddictionSystem.GetHasEverPlayedTier2WithdrawalAnim(), false) || RandRangeInclusive(1, 100) <= this.Settings.withdrawalAnimationChance {
-                        DFLog(this, "    We've never played Nicotine Withdrawal Stage 3 animation before, or, the random roll succeeded!");
-                        mostSevereAddiction = DFAddictionType.Nicotine;
-                        mostSevereAddictionWithdrawalNerveLimit = nicotineNerveLimit;
-                        mostSevereAddictionWithdrawalAnimSeverity = DFAddictionWithdrawalAnimSeverity.High;
-                    }
-                }
-            }
-
-            let alcoholNerveLimits: array<Float> = this.AlcoholAddictionSystem.GetAddictionNeedLimits();
-            let alcoholNerveLimit: Float = alcoholNerveLimits[addictionData.alcohol.withdrawalLevel];
-            if addictionData.alcohol.withdrawalLevel > 0 && alcoholNerveLimit <= mostSevereAddictionWithdrawalNerveLimit && (addictionData.alcohol.isWithdrawalLevelWorsened || this.futureAllowedWithdrawalAnims.allowAlcohol) {
-                DFLog(this, "    Alcohol withdrawal worsened OR we are allowing playback anyway...");
-                if addictionData.alcohol.withdrawalLevel == 2 {
-                    DFLog(this, "    Alcohol withdrawal = 2...");
-                    if Equals(this.AlcoholAddictionSystem.GetHasEverPlayedTier1WithdrawalAnim(), false) || RandRangeInclusive(1, 100) <= this.Settings.withdrawalAnimationChance {
-                        DFLog(this, "    We've never played Alcohol Withdrawal Stage 2 animation before, or, the random roll succeeded!");
-                        mostSevereAddiction = DFAddictionType.Alcohol;
-                        mostSevereAddictionWithdrawalNerveLimit = alcoholNerveLimit;
-                        mostSevereAddictionWithdrawalAnimSeverity = DFAddictionWithdrawalAnimSeverity.Low;
-                    }
-
-                } else if addictionData.alcohol.withdrawalLevel >= 3 {
-                    DFLog(this, "    Alcohol withdrawal >= 3...");
-                    if Equals(this.AlcoholAddictionSystem.GetHasEverPlayedTier2WithdrawalAnim(), false) || RandRangeInclusive(1, 100) <= this.Settings.withdrawalAnimationChance {
-                        DFLog(this, "    We've never played Alcohol Withdrawal Stage 3 animation before, or, the random roll succeeded!");
-                        mostSevereAddiction = DFAddictionType.Alcohol;
-                        mostSevereAddictionWithdrawalNerveLimit = alcoholNerveLimit;
-                        mostSevereAddictionWithdrawalAnimSeverity = DFAddictionWithdrawalAnimSeverity.High;
-                    }
-                }
-            }
-
-            let narcoticNerveLimits: array<Float> = this.NarcoticAddictionSystem.GetAddictionNeedLimits();
-            let narcoticNerveLimit: Float = narcoticNerveLimits[addictionData.narcotic.withdrawalLevel];
-            if addictionData.narcotic.withdrawalLevel > 0 && narcoticNerveLimit <= mostSevereAddictionWithdrawalNerveLimit && (addictionData.narcotic.isWithdrawalLevelWorsened || this.futureAllowedWithdrawalAnims.allowNarcotic) {
-                DFLog(this, "    Narcotic withdrawal worsened OR we are allowing playback anyway...");
-                if addictionData.narcotic.withdrawalLevel == 2 {
-                    DFLog(this, "    Narcotic withdrawal = 2...");
-                    if Equals(this.NarcoticAddictionSystem.GetHasEverPlayedTier1WithdrawalAnim(), false) || RandRangeInclusive(1, 100) <= this.Settings.withdrawalAnimationChance {
-                        DFLog(this, "    We've never played Narcotic Withdrawal Stage 2 animation before, or, the random roll succeeded!");
-                        mostSevereAddiction = DFAddictionType.Narcotic;
-                        mostSevereAddictionWithdrawalNerveLimit = narcoticNerveLimit;
-                        mostSevereAddictionWithdrawalAnimSeverity = DFAddictionWithdrawalAnimSeverity.Low;
-                    }
-
-                } else if addictionData.narcotic.withdrawalLevel >= 3 {
-                    DFLog(this, "    Narcotic withdrawal >= 3...");
-                    if Equals(this.NarcoticAddictionSystem.GetHasEverPlayedTier2WithdrawalAnim(), false) || RandRangeInclusive(1, 100) <= this.Settings.withdrawalAnimationChance {
-                        DFLog(this, "    We've never played Narcotic Withdrawal Stage 3 animation before, or, the random roll succeeded!");
-                        mostSevereAddiction = DFAddictionType.Narcotic;
-                        mostSevereAddictionWithdrawalNerveLimit = narcoticNerveLimit;
-                        mostSevereAddictionWithdrawalAnimSeverity = DFAddictionWithdrawalAnimSeverity.High;
-                    }
-                }
-            }
-        } else {
-            DFLog(this, "    Withdrawal animations are disabled. Exiting!");
-        }
-
-        if NotEquals(mostSevereAddiction, DFAddictionType.None) {
-            DFLog(this, "    We are going to play a Withdrawal Animation! mostSevereAddiction Type: " + ToString(mostSevereAddiction) + ", mostSevereAddictionWithdrawalNerveLimit: " + ToString(mostSevereAddictionWithdrawalNerveLimit));
-
-            // Clear any existing audio notifications.
-            this.NotificationService.ClearOutOfCombatAudioNotifications();
-
-            let withdrawalAnim: DFAnimDatum;
-            withdrawalAnim.type = DFAnimType.Withdrawal;
-            withdrawalAnim.withdrawalAnimData.type = mostSevereAddiction;
-            withdrawalAnim.withdrawalAnimData.severity = mostSevereAddictionWithdrawalAnimSeverity;
-
-            // If for any reason we can't queue this, or it is unqueued, allow it to be queued in the future irrespective of the Withdrawal Level worsening.
-            if Equals(mostSevereAddiction, DFAddictionType.Nicotine) {
-                this.futureAllowedWithdrawalAnims.allowNicotine = true;
-
-            } else if Equals(mostSevereAddiction, DFAddictionType.Alcohol) {
-                this.futureAllowedWithdrawalAnims.allowAlcohol = true;
-
-            } else if Equals(mostSevereAddiction, DFAddictionType.Narcotic) {
-                this.futureAllowedWithdrawalAnims.allowNarcotic = true;
-            }
-
-            // Did this Timeskip originate from a Blackout? If so, stop here and don't queue the animation. (We've already watched a lot.) We can try to play
-            // it later on the next timeskip (futureAllowedWithdrawalAnims), if the condition is still valid.
-            if Equals(timeSkipType, DFTimeSkipType.Blackout) {
-                DFLog(this, "    Timeskip originated from Blackout. Exiting!");
-                DFLog(this, "    this.futureAllowedWithdrawalAnims.allowNicotine: " + ToString(this.futureAllowedWithdrawalAnims.allowNicotine));
-                DFLog(this, "    this.futureAllowedWithdrawalAnims.allowAlcohol: " + ToString(this.futureAllowedWithdrawalAnims.allowAlcohol));
-                DFLog(this, "    this.futureAllowedWithdrawalAnims.allowNarcotic: " + ToString(this.futureAllowedWithdrawalAnims.allowNarcotic));
-                return;
-
-            // Are we in an invalid state to play an animation? If so, stop here and don't queue the animation. We can try to play it later on the next
-            // timeskip (futureAllowedWithdrawalAnims), if the condition is still valid.
-            } else if !this.IsPlayerInAllowedStateForAddictionWithdrawalAnimation() {
-                DFLog(this, "    Player is not in allowed state for withdrawal animation. Exiting!");
-                DFLog(this, "    this.futureAllowedWithdrawalAnims.allowNicotine: " + ToString(this.futureAllowedWithdrawalAnims.allowNicotine));
-                DFLog(this, "    this.futureAllowedWithdrawalAnims.allowAlcohol: " + ToString(this.futureAllowedWithdrawalAnims.allowAlcohol));
-                DFLog(this, "    this.futureAllowedWithdrawalAnims.allowNarcotic: " + ToString(this.futureAllowedWithdrawalAnims.allowNarcotic));
-                return;
-
-            } else {
-                this.QueueAnimation(withdrawalAnim);
-            }
-
-        } else {
-            DFLog(this, "    We did not pick a Withdrawal Animation.");
-
-            if addictionData.nicotine.isWithdrawalLevelWorsened {
-                DFLog(this, "    Nicotine withdrawal worsened, try to play fallback FX!");
-                this.NicotineAddictionSystem.PlayWithdrawalAdvanceSFX();
-                this.futureAllowedWithdrawalAnims.allowNicotine = false;
-            }
-
-            if addictionData.alcohol.isWithdrawalLevelWorsened {
-                DFLog(this, "    Alcohol withdrawal worsened, try to play fallback FX!");
-                this.AlcoholAddictionSystem.PlayWithdrawalAdvanceSFX();
-                this.futureAllowedWithdrawalAnims.allowAlcohol = false;
-            }
-
-            if addictionData.narcotic.isWithdrawalLevelWorsened {
-                DFLog(this, "    Narcotic withdrawal worsened, try to play fallback FX!");
-                this.NarcoticAddictionSystem.PlayWithdrawalAdvanceSFX();
-                this.futureAllowedWithdrawalAnims.allowNarcotic = false;
-            }
-        }
-    }
-
-    private final func SetAddictionSystemWithdrawalAnimationFirstTimePlaybackData(addictionSystem: ref<DFAddictionSystemBase>, animSeverity: DFAddictionWithdrawalAnimSeverity) -> Void {
-        //DFProfile();
-        if Equals(animSeverity, DFAddictionWithdrawalAnimSeverity.Low) && Equals(addictionSystem.GetHasEverPlayedTier1WithdrawalAnim(), false) {
-            this.NotificationService.SetMessage(GetLocalizedTextByKey(addictionSystem.GetWithdrawalAnimationLowFirstTimeMessageKey()), SimpleMessageType.Negative);
-            addictionSystem.SetHasEverPlayedTier1WithdrawalAnim(true);
-        } else if Equals(animSeverity, DFAddictionWithdrawalAnimSeverity.High) && Equals(addictionSystem.GetHasEverPlayedTier2WithdrawalAnim(), false) {
-            this.NotificationService.SetMessage(GetLocalizedTextByKey(addictionSystem.GetWithdrawalAnimationHighFirstTimeMessageKey()), SimpleMessageType.Negative);
-            addictionSystem.SetHasEverPlayedTier2WithdrawalAnim(true);
-        }
-    }
-
-    private final func UnqueuePendingAddictionWithdrawalAnim() -> Void {
-        //DFProfile();
-        // Called in the case of queuing a Blackout or Crash animation to ensure this doesn't play.
-        this.UnregisterContextuallyDelayedAddictionWithdrawalAnimation();
         let flags: DFClearQueuedAnimFlags;
-        flags.clearWithdrawal = true;
+        flags.clearWithdrawalAnim = true;
         this.ClearQueuedAnims(flags);
     }
-
-    private final func OnPlayWithdrawalAnimFactChanged(value: Int32) -> Void {
-        //DFProfile();
-        if value == 0 {
-            // Tell the rest of the system that the animation finished playing.
-            this.OnAnimFinishedPlaying();
-        }
-    }
+    //#endif
 
     //
     //  System-Specific Functions
@@ -1121,21 +833,6 @@ public final class DFAnimationService extends DFSystem {
     private final func GetPlayQueuedAnimByIDActionQuestFact() -> CName {
         //DFProfile();
         return n"df_fact_action_play_anim_by_id";
-    }
-
-    private final func GetAddictionWithdrawalAnimSeverityFact() -> CName {
-        //DFProfile();
-        return n"df_fact_addiction_withdrawal_anim_severity";
-    }
-
-    private final func GetAddictionWithdrawalAnimType() -> CName {
-        //DFProfile();
-        return n"df_fact_addiction_withdrawal_anim_type";
-    }
-
-    private final func GetStartWithdrawalFactAction() -> CName {
-        //DFProfile();
-        return n"df_fact_start_addiction_withdrawal_anim";
     }
 
     public final func GetAnimPlaybackCountRemainingFact() -> CName {
@@ -1406,52 +1103,6 @@ public final class DFAnimationService extends DFSystem {
                 this.player.QueueEvent(evt);
             }
         }
-    }
-
-    //
-    //  Registration
-    //
-    private final func RegisterProcessAnimQueueCallback(debounce: Bool) -> Void {
-        //DFProfile();
-        RegisterDFDelayCallback(this.DelaySystem, ProcessAnimQueueDelayCallback.Create(), this.processAnimQueueDelayID, debounce ? this.processAnimQueueDelayIntervalSlow : this.processAnimQueueDelayInterval);
-    }
-
-    private final func RegisterProcessFallbackFXQueueCallback() -> Void {
-        //DFProfile();
-        RegisterDFDelayCallback(this.DelaySystem, ProcessFallbackFXQueueDelayCallback.Create(), this.processFallbackFXQueueDelayID, this.processFallbackFXQueueDelayInterval);
-    }
-
-    public final func RegisterUnsetRadioRestrictionOverrideCallback() -> Void {
-        //DFProfile();
-        RegisterDFDelayCallback(this.DelaySystem, UnsetRadioRestrictionOverrideDelayCallback.Create(), this.unsetRadioRestrictionOverrideDelayID, this.unsetRadioRestrictionOverrideDelayInterval);
-    }
-
-    public final func RegisterContextuallyDelayedAddictionWithdrawalAnimation(addictionData: DFAddictionDatum, timeSkipType: DFTimeSkipType) -> Void {
-        //DFProfile();
-        RegisterDFDelayCallback(this.DelaySystem, ContextuallyDelayedAddictionWithdrawalAnimationDelayCallback.Create(addictionData, timeSkipType), this.contextuallyDelayedAddictionWithdrawalAnimationDelayID, this.contextuallyDelayedAddictionWithdrawalAnimationDelayInterval);
-    }
-
-    //
-    //  Deregistration
-    //
-    private final func UnregisterProcessAnimQueueCallback() -> Void {
-        //DFProfile();
-        UnregisterDFDelayCallback(this.DelaySystem, this.processAnimQueueDelayID);
-    }
-
-    private final func UnregisterProcessFallbackFXQueueCallback() -> Void {
-        //DFProfile();
-        UnregisterDFDelayCallback(this.DelaySystem, this.processFallbackFXQueueDelayID);
-    }
-
-    private final func UnregisterUnsetRadioRestrictionOverrideCallback() -> Void {
-        //DFProfile();
-        UnregisterDFDelayCallback(this.DelaySystem, this.unsetRadioRestrictionOverrideDelayID);
-    }
-
-    private final func UnregisterContextuallyDelayedAddictionWithdrawalAnimation() -> Void {
-        //DFProfile();
-        UnregisterDFDelayCallback(this.DelaySystem, this.contextuallyDelayedAddictionWithdrawalAnimationDelayID);
     }
 
     public final func IsPlayerInAllowedStateForAnyAnimation(opt ignoreVehicle: Bool, opt vehicleExitBlocked: Bool, opt ignoreGroundCheck: Bool) -> Bool {
@@ -1731,28 +1382,6 @@ public final class DFAnimationService extends DFSystem {
         return false;
     }
 
-    public final func IsPlayerInAllowedStateForAddictionWithdrawalAnimation() -> Bool {
-        //DFProfile();
-        let gameInstance: GameInstance = GetGameInstance();
-        let bbDefs: ref<AllBlackboardDefinitions> = GetAllBlackboardDefs();
-
-        let bboard: ref<IBlackboard> = GameInstance.GetBlackboardSystem(gameInstance).Get(bbDefs.UIInteractions);
-        let dialogChoiceHubs: DialogChoiceHubs = FromVariant<DialogChoiceHubs>(bboard.GetVariant(bbDefs.UIInteractions.DialogChoiceHubs));
-        let noDialogueChoiceHubsShown: Bool = ArraySize(dialogChoiceHubs.choiceHubs) == 0;
-        let inRelaxActionMode: Bool = this.IsInRelaxActionMode();
-
-        // Since this is always the result of a time skip, ignore ground state checks. (Player can't skip time in mid-air, and
-        // this was causing spurious failures when exiting a bed.)
-        if this.IsPlayerInAllowedStateForAnyAnimation(false, false, true) && (noDialogueChoiceHubsShown || inRelaxActionMode) {
-            return true;
-        }
-
-        DFLog(this, "    Returning false. State: ");
-        DFLog(this, "        noDialogueChoiceHubsShown (Expected: true): " + ToString(noDialogueChoiceHubsShown) + ", overridden by inRelaxActionMode: " + ToString(inRelaxActionMode));
-
-        return false;
-    }
-
     //
     //  Animation Toggles and Cooldown Stack
     //
@@ -2008,7 +1637,6 @@ public final class DFAnimationService extends DFSystem {
         // and always play last in a specific sequence.
         let shouldProcessQueue: Bool = false;
         let shouldUnqueueWithdrawalAnim: Bool = false;
-        let invalidAnim: DFAnimDatum;
         let slow: Bool;
 
         if Equals(anim.type, DFAnimType.Blackout) {
@@ -2020,7 +1648,7 @@ public final class DFAnimationService extends DFSystem {
             this.ForceStopRelaxActionMode();
 
             // This type of notification feels out of place after waking up, so clear it now.
-            this.NotificationService.ClearOverdoseNotification();
+            DFNotificationService.Get().ClearOverdoseNotification();
             //#endif
 
         } else if Equals(anim.type, DFAnimType.Crash) {
@@ -2033,14 +1661,17 @@ public final class DFAnimationService extends DFSystem {
             //#endif
 
         } else if Equals(anim.type, DFAnimType.Withdrawal) {
+            //#if feature:addictions
+            let invalidAnim: DFAnimDatum;
             // Don't play Withdrawal animation if Blackout or Crash are already queued.
-            // futureAllowedWithdrawalAnims will allow it to be played the next time time is skipped for any reason.
+            // The withdrawal animation service will allow it to be played the next time time is skipped for any reason.
             if Equals(this.queuedBlackoutAnim, invalidAnim) && Equals(this.queuedCrashAnim, invalidAnim) {
                 this.queuedWithdrawalAnim = anim;
                 shouldProcessQueue = true;
                 slow = true; // Use the slow update here to debounce against Blackout and Crash.
                 this.ForceStopRelaxActionMode();
             }
+            //#endif
 
         } else {
             // Consumable Anim
@@ -2059,15 +1690,19 @@ public final class DFAnimationService extends DFSystem {
             }
         }
 
+        //#if feature:addictions
+        // Called in the case of queuing a Blackout or Crash animation to ensure this doesn't play.
         if shouldUnqueueWithdrawalAnim {
-            this.UnqueuePendingAddictionWithdrawalAnim();
+            DFPlayerStateService.Get().UnregisterWithdrawalFeedback();
+            this.ClearQueuedWithdrawalAnim();
         }
+        //#endif
 
         if shouldProcessQueue {
             this.RegisterProcessAnimQueueCallback(slow);
         }
 
-        DFLog(this, "########## QueueAnimation, Withdrawal?: " + ToString(NotEquals(this.queuedWithdrawalAnim.type, DFAnimType.Invalid)) +
+        DFLog(this, "########## QueueAnimation, WithdrawalAnim?: " + ToString(NotEquals(this.queuedWithdrawalAnim.type, DFAnimType.Invalid)) +
             ", Blackout?: " + ToString(NotEquals(this.queuedBlackoutAnim.type, DFAnimType.Invalid)) +
             ", Crash?: " + ToString(NotEquals(this.queuedCrashAnim.type, DFAnimType.Invalid)) +
             ", queue: " + ToString(this.queuedAnims));
@@ -2085,7 +1720,7 @@ public final class DFAnimationService extends DFSystem {
             this.queuedBlackoutAnim = invalidAnim;
         }
 
-        if flags.clearWithdrawal {
+        if flags.clearWithdrawalAnim {
             this.queuedWithdrawalAnim = invalidAnim;
         }
 
@@ -2102,7 +1737,7 @@ public final class DFAnimationService extends DFSystem {
     public final func OnAnimFinishedPlaying() -> Void {
         //DFProfile();
         this.currentlyPlayingAnimType = DFAnimType.Invalid;
-        DFLog(this, "########## OnAnimFinishedPlaying, Withdrawal?: " + ToString(NotEquals(this.queuedWithdrawalAnim.type, DFAnimType.Invalid)) + ", Blackout?: " + ToString(NotEquals(this.queuedBlackoutAnim.type, DFAnimType.Invalid)) + ", Crash?: " + ToString(NotEquals(this.queuedCrashAnim.type, DFAnimType.Invalid)) + ", queue: " + ToString(this.queuedAnims));
+        DFLog(this, "########## OnAnimFinishedPlaying, WithdrawalAnim?: " + ToString(NotEquals(this.queuedWithdrawalAnim.type, DFAnimType.Invalid)) + ", Blackout?: " + ToString(NotEquals(this.queuedBlackoutAnim.type, DFAnimType.Invalid)) + ", Crash?: " + ToString(NotEquals(this.queuedCrashAnim.type, DFAnimType.Invalid)) + ", queue: " + ToString(this.queuedAnims));
         if ArraySize(this.queuedAnims) > 0 ||
             NotEquals(this.queuedBlackoutAnim.type, DFAnimType.Invalid) ||
             NotEquals(this.queuedWithdrawalAnim.type, DFAnimType.Invalid) ||
@@ -2164,24 +1799,12 @@ public final class DFAnimationService extends DFSystem {
             //#endif
 
         } else if Equals(anim.type, DFAnimType.Withdrawal) {
-            // Set first time playback and message data, and clear flags that would have allowed this anim to play in the future.
-            if Equals(anim.withdrawalAnimData.type, DFAddictionType.Nicotine) {
-                this.SetAddictionSystemWithdrawalAnimationFirstTimePlaybackData(this.NicotineAddictionSystem, anim.withdrawalAnimData.severity);
-                this.futureAllowedWithdrawalAnims.allowNicotine = false;
-
-            } else if Equals(anim.withdrawalAnimData.type, DFAddictionType.Alcohol) {
-                this.SetAddictionSystemWithdrawalAnimationFirstTimePlaybackData(this.AlcoholAddictionSystem, anim.withdrawalAnimData.severity);
-                this.futureAllowedWithdrawalAnims.allowAlcohol = false;
-
-            } else if Equals(anim.withdrawalAnimData.type, DFAddictionType.Narcotic) {
-                this.SetAddictionSystemWithdrawalAnimationFirstTimePlaybackData(this.NarcoticAddictionSystem, anim.withdrawalAnimData.severity);
-                this.futureAllowedWithdrawalAnims.allowNarcotic = false;
-            }
-
+            //#if feature:addictions
+            let withdrawalAnimService: ref<DFWithdrawalAnimationService> = DFWithdrawalAnimationService.Get();
+            withdrawalAnimService.PreparePlayback(anim.withdrawalAnimData);
             this.currentlyPlayingAnimType = DFAnimType.Withdrawal;
-            this.QuestsSystem.SetFact(this.GetAddictionWithdrawalAnimSeverityFact(), EnumInt<DFAddictionWithdrawalAnimSeverity>(anim.withdrawalAnimData.severity));
-            this.QuestsSystem.SetFact(this.GetAddictionWithdrawalAnimType(), EnumInt<DFAddictionType>(anim.withdrawalAnimData.type));
-            this.QuestsSystem.SetFact(this.GetStartWithdrawalFactAction(), 1);
+            withdrawalAnimService.Play(anim.withdrawalAnimData);
+            //#endif
 
         } else if Equals(anim.type, DFAnimType.Crash) {
             //#if feature:crash
@@ -2189,6 +1812,42 @@ public final class DFAnimationService extends DFSystem {
             DFCrashAnimationService.Get().Play(anim.crashAnimData);
             //#endif
         }
+    }
+
+    //
+    //  Registration
+    //
+    private final func RegisterProcessAnimQueueCallback(debounce: Bool) -> Void {
+        //DFProfile();
+        RegisterDFDelayCallback(this.DelaySystem, ProcessAnimQueueDelayCallback.Create(), this.processAnimQueueDelayID, debounce ? this.processAnimQueueDelayIntervalSlow : this.processAnimQueueDelayInterval);
+    }
+
+    private final func RegisterProcessFallbackFXQueueCallback() -> Void {
+        //DFProfile();
+        RegisterDFDelayCallback(this.DelaySystem, ProcessFallbackFXQueueDelayCallback.Create(), this.processFallbackFXQueueDelayID, this.processFallbackFXQueueDelayInterval);
+    }
+
+    public final func RegisterUnsetRadioRestrictionOverrideCallback() -> Void {
+        //DFProfile();
+        RegisterDFDelayCallback(this.DelaySystem, UnsetRadioRestrictionOverrideDelayCallback.Create(), this.unsetRadioRestrictionOverrideDelayID, this.unsetRadioRestrictionOverrideDelayInterval);
+    }
+
+    //
+    //  Unregistration
+    //
+    private final func UnregisterProcessAnimQueueCallback() -> Void {
+        //DFProfile();
+        UnregisterDFDelayCallback(this.DelaySystem, this.processAnimQueueDelayID);
+    }
+
+    private final func UnregisterProcessFallbackFXQueueCallback() -> Void {
+        //DFProfile();
+        UnregisterDFDelayCallback(this.DelaySystem, this.processFallbackFXQueueDelayID);
+    }
+
+    private final func UnregisterUnsetRadioRestrictionOverrideCallback() -> Void {
+        //DFProfile();
+        UnregisterDFDelayCallback(this.DelaySystem, this.unsetRadioRestrictionOverrideDelayID);
     }
 }
 

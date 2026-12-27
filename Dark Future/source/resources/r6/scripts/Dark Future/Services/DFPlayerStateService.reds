@@ -168,6 +168,31 @@ public class PlayerStateServiceOnDamageReceivedEvent extends CallbackSystemEvent
     }
 }
 
+//#if feature:addictions
+public class WithdrawalFeedbackDelayCallback extends DFDelayCallback {
+    public let addictionData: DFAddictionDatum;
+    public let timeSkipType: DFTimeSkipType;
+
+    public static func Create(addictionData: DFAddictionDatum, timeSkipType: DFTimeSkipType) -> ref<DFDelayCallback> {
+        //DFProfile();
+        let self: ref<WithdrawalFeedbackDelayCallback> = new WithdrawalFeedbackDelayCallback();
+        self.addictionData = addictionData;
+        self.timeSkipType = timeSkipType;
+        return self;
+    }
+
+    public func InvalidateDelayID() -> Void {
+        //DFProfile();
+        DFPlayerStateService.Get().withdrawalFeedbackDelayID = GetInvalidDelayID();
+    }
+
+    public func Callback() -> Void {
+        //DFProfile();
+        DFPlayerStateService.Get().ProcessWithdrawalFeedback(this.addictionData, this.timeSkipType);
+    }
+}
+//#endif
+
 public class PlayerStateEffectsDurationUpdateDelayCallback extends DFDelayCallback {
     public static func Create() -> ref<DFDelayCallback> {
         //DFProfile();
@@ -562,6 +587,12 @@ public final class DFPlayerStateService extends DFSystem {
     private let lastLocomotionState: Int32 = 0;
 
     private let addictionTreatmentEffectDurationInGameHours: Int32 = 12;
+
+    //#if feature:addictions
+    public let withdrawalFeedbackDelayID: DelayID;
+    private const let withdrawalFeedbackDelayInterval: Float = 0.25;
+    //#endif
+
     public let playerStateEffectsDurationUpdateDelayID: DelayID;
     private let playerStateEffectsDurationUpdateIntervalInGameTimeSeconds: Float = 300.0;
 
@@ -1047,6 +1078,11 @@ public final class DFPlayerStateService extends DFSystem {
 
     public func UnregisterAllDelayCallbacks() -> Void {
         //DFProfile();
+
+        //#if feature:addictions
+        this.UnregisterWithdrawalFeedback();
+        //#endif
+
         this.UnregisterPlayerStateEffectsDurationUpdateCallback();
         this.UnregisterOutOfBreathRecheckDefaultCallback();
         this.UnregisterOutOfBreathRecheckSprintCallback();
@@ -1088,6 +1124,13 @@ public final class DFPlayerStateService extends DFSystem {
 
     public func OnSettingChangedSpecific(changedSettings: array<String>) -> Void {
         //DFProfile();
+
+        //#if feature:addictions
+        if ArrayContains(changedSettings, "withdrawalAnimationsEnabled") {
+            this.UnregisterWithdrawalFeedback();
+        }
+        //#endif
+
         if ArrayContains(changedSettings, "fastTravelSettingV2") {
             this.UpdateFastTravelState();
             this.MainSystem.UpdateCodexEntries();
@@ -1372,92 +1415,9 @@ public final class DFPlayerStateService extends DFSystem {
         this.StopOutOfBreathEffects();
     }
 
-    private final func RegisterOutOfBreathStopCallback() -> Void {
-        //DFProfile();
-        RegisterDFDelayCallback(this.DelaySystem, OutOfBreathStopCallback.Create(), this.outOfBreathStopDelayID, this.outOfBreathStopDelayInterval);
-    }
-
-    private final func RegisterOutOfBreathRecheckSprintCallback() -> Void {
-        //DFProfile();
-        RegisterDFDelayCallback(this.DelaySystem, OutOfBreathRecheckSprintingCallback.Create(), this.outOfBreathRecheckSprintingDelayID, this.outOfBreathRecheckSprintingDelayInterval);
-    }
-
-    private final func RegisterOutOfBreathRecheckDefaultCallback() -> Void {
-        //DFProfile();
-        RegisterDFDelayCallback(this.DelaySystem, OutOfBreathRecheckDefaultCallback.Create(), this.outOfBreathRecheckDefaultDelayID, this.outOfBreathRecheckDefaultDelayInterval);
-    }
-
-    private final func RegisterManagedEffectReconciliationDebounceDelayCallback() -> Void {
-        //DFProfile();
-        RegisterDFDelayCallback(this.DelaySystem, ManagedEffectReconciliationDebounceDelayCallback.Create(), this.managedEffectReconciliationDebounceDelayID, this.managedEffectReconciliationDebounceDelayInterval);
-    }
-
-    private final func RegisterManagedEffectVFXRecheckDelayCallback(useLastingDuration: Bool) -> Void {
-        //DFProfile();
-        let interval: Float;
-        if Equals(this.currentManagedEffectVFXIntensity, DFManagedEffectVFXIntensity.LowToHigh) ||
-           Equals(this.currentManagedEffectVFXIntensity, DFManagedEffectVFXIntensity.HighToLow) ||
-           Equals(this.currentManagedEffectVFXIntensity, DFManagedEffectVFXIntensity.AnyToLow) ||
-           Equals(this.currentManagedEffectVFXIntensity, DFManagedEffectVFXIntensity.AnyToHigh) {
-              interval = this.managedEffectVFXRecheckDelayInterval_Transition;
-
-        } else if Equals(this.currentManagedEffectVFXIntensity, DFManagedEffectVFXIntensity.High) {
-            if useLastingDuration {
-                interval = this.managedEffectVFXRecheckDelayInterval_High_NormalLasting + RandRangeF(0.0, this.managedEffectVFXRecheckDelayInterval_Low_NormalVariance);
-            } else {
-                interval = this.managedEffectVFXRecheckDelayInterval_High_NormalTimed + RandRangeF(0.0, this.managedEffectVFXRecheckDelayInterval_Low_NormalVariance);
-            }
-
-        } else if Equals(this.currentManagedEffectVFXIntensity, DFManagedEffectVFXIntensity.Low) {
-            if useLastingDuration {
-                interval = this.managedEffectVFXRecheckDelayInterval_Low_NormalLasting + RandRangeF(0.0, this.managedEffectVFXRecheckDelayInterval_Low_NormalVariance);
-            } else {
-                interval = this.managedEffectVFXRecheckDelayInterval_Low_NormalTimed + RandRangeF(0.0, this.managedEffectVFXRecheckDelayInterval_Low_NormalVariance);
-            }
-        }
-        DFLog(this, "    Registering for an interval of " + ToString(interval) + "sec");
-
-        RegisterDFDelayCallback(this.DelaySystem, ManagedEffectVFXRecheckDelayCallback.Create(), this.managedEffectVFXRecheckDelayID, interval, true);
-    }
-
-    private final func UnregisterOutOfBreathStopCallback() -> Void {
-        //DFProfile();
-        UnregisterDFDelayCallback(this.DelaySystem, this.outOfBreathStopDelayID);
-    }
-
-    private final func UnregisterOutOfBreathRecheckDefaultCallback() -> Void {
-        //DFProfile();
-        UnregisterDFDelayCallback(this.DelaySystem, this.outOfBreathRecheckDefaultDelayID);
-    }
-
-    private final func UnregisterOutOfBreathRecheckSprintCallback() -> Void {
-        //DFProfile();
-        UnregisterDFDelayCallback(this.DelaySystem, this.outOfBreathRecheckSprintingDelayID);
-    }
-
-    private final func UnregisterManagedEffectReconciliationDebounceDelayCallback() -> Void {
-        //DFProfile();
-        UnregisterDFDelayCallback(this.DelaySystem, this.managedEffectReconciliationDebounceDelayID);
-    }
-
-    private final func UnregisterManagedEffectVFXRecheckDelayCallback() -> Void {
-        //DFProfile();
-        UnregisterDFDelayCallback(this.DelaySystem, this.managedEffectVFXRecheckDelayID);
-    }
-
     //
     //  Player State Effects
     //
-    private final func RegisterPlayerStateEffectsDurationUpdateCallback() -> Void {
-        //DFProfile();
-        RegisterDFDelayCallback(this.DelaySystem, PlayerStateEffectsDurationUpdateDelayCallback.Create(), this.playerStateEffectsDurationUpdateDelayID, this.playerStateEffectsDurationUpdateIntervalInGameTimeSeconds / this.Settings.timescale);
-    }
-
-    private final func UnregisterPlayerStateEffectsDurationUpdateCallback() -> Void {
-        //DFProfile();
-        UnregisterDFDelayCallback(this.DelaySystem, this.playerStateEffectsDurationUpdateDelayID);
-    }
-
     public final func OnPlayerStateEffectsDurationUpdate(gameTimeSecondsToReduce: Float) -> Void {
         //DFProfile();
         if !this.GameStateService.IsInAnyMenu() {
@@ -1496,10 +1456,59 @@ public final class DFPlayerStateService extends DFSystem {
         DFLog(this, "remainingAddictionTreatmentEffectDurationInGameTimeSeconds = " + ToString(this.remainingAddictionTreatmentEffectDurationInGameTimeSeconds));
 
         this.DispatchAddictionTreatmentDurationUpdateFromTimeSkipDoneEvent(addictionData);
-        this.AnimationService.TryToQueueAddictionWithdrawalAnimation(addictionData, timeSkipType);
+
+        //#if feature:addictions
+        this.ProcessWithdrawalFeedback(addictionData, timeSkipType);
+        //#endif
 
         this.RegisterPlayerStateEffectsDurationUpdateCallback();
     }
+
+    //#if feature:addictions
+    public final func ProcessWithdrawalFeedback(addictionData: DFAddictionDatum, timeSkipType: DFTimeSkipType) -> Void {
+        //DFProfile();
+        if DFRunGuard(this) { return; }
+
+        let gs: GameState = this.GameStateService.GetGameState(this);
+        if Equals(gs, GameState.Valid) {
+            DFLog(this, "    Game State is Valid, continuing.");
+
+        } else if Equals(gs, GameState.TemporarilyInvalid) {
+            DFLog(this, "    Game State is Temporarily Invalid, checking again.");
+            this.RegisterWithdrawalFeedback(addictionData, timeSkipType);
+            return;
+        }
+
+        // Is the Addiction Treatment effect active? If so, stop and do not retry.
+        if addictionData.newAddictionTreatmentDuration > 0.0 {
+            DFLog(this, "    Player has an addiction treatment duration. Exiting!");
+            return;
+        }
+
+        let withdrawalAnimService: ref<DFWithdrawalAnimationService> = DFWithdrawalAnimationService.Get();
+        if IsSystemEnabledAndRunning(withdrawalAnimService) {
+            let animationSelected: Bool = withdrawalAnimService.SelectWithdrawalAnimation(addictionData, timeSkipType);
+            if animationSelected { return; }
+        }
+
+        withdrawalAnimService.ClearRetriesForWorsenedWithdrawals(addictionData);
+
+        if addictionData.nicotine.isWithdrawalLevelWorsened {
+            DFLog(this, "    Nicotine withdrawal worsened, try to play fallback FX!");
+            this.NicotineAddictionSystem.PlayWithdrawalAdvanceSFX();
+        }
+
+        if addictionData.alcohol.isWithdrawalLevelWorsened {
+            DFLog(this, "    Alcohol withdrawal worsened, try to play fallback FX!");
+            this.AlcoholAddictionSystem.PlayWithdrawalAdvanceSFX();
+        }
+
+        if addictionData.narcotic.isWithdrawalLevelWorsened {
+            DFLog(this, "    Narcotic withdrawal worsened, try to play fallback FX!");
+            this.NarcoticAddictionSystem.PlayWithdrawalAdvanceSFX();
+        }
+    }
+    //#endif
 
     private func RefreshAddictionTreatmentEffect() -> Void {
         //DFProfile();
@@ -1649,27 +1658,6 @@ public final class DFPlayerStateService extends DFSystem {
 
         if this.GameStateService.IsValidGameState(this) && IsSystemEnabledAndRunning(this) && !veh.IsQuest() {
             this.RegisterForVehicleSpeedChange();
-        }
-    }
-
-    private final func RegisterForVehicleSpeedChange() -> Void {
-        //DFProfile();
-        if IsDefined(this.lastActivePlayerVehicle) {
-            let vehicleBlackboard: ref<IBlackboard> = this.lastActivePlayerVehicle.GetBlackboard();
-            if IsDefined(vehicleBlackboard) {
-                this.activePlayerVehicleSpeedListener = vehicleBlackboard.RegisterListenerFloat(GetAllBlackboardDefs().Vehicle.SpeedValue, this, n"OnActivePlayerVehicleSpeedValueChanged");
-            }
-        }
-    }
-
-    public final func UnregisterForVehicleSpeedChange(veh: ref<VehicleObject>) -> Void {
-        //DFProfile();
-        let vehicleBlackboard: ref<IBlackboard> = veh.GetBlackboard();
-        if IsDefined(vehicleBlackboard) {
-            vehicleBlackboard.UnregisterListenerFloat(GetAllBlackboardDefs().Vehicle.SpeedValue, this.activePlayerVehicleSpeedListener);
-            this.activePlayerVehicleSpeedListener = null;
-            this.lastActivePlayerVehicleSpeed = 0;
-            this.lastActivePlayerVehicle = null;
         }
     }
 
@@ -2799,6 +2787,130 @@ public final class DFPlayerStateService extends DFSystem {
             this.remainingAddictionTreatmentEffectDurationInGameTimeSeconds = HoursToGameTimeSeconds(newDurationInGameTimeHours);
         }
     }
+
+    //
+    //  Registration
+    //
+    private final func RegisterOutOfBreathStopCallback() -> Void {
+        //DFProfile();
+        RegisterDFDelayCallback(this.DelaySystem, OutOfBreathStopCallback.Create(), this.outOfBreathStopDelayID, this.outOfBreathStopDelayInterval);
+    }
+
+    private final func RegisterOutOfBreathRecheckSprintCallback() -> Void {
+        //DFProfile();
+        RegisterDFDelayCallback(this.DelaySystem, OutOfBreathRecheckSprintingCallback.Create(), this.outOfBreathRecheckSprintingDelayID, this.outOfBreathRecheckSprintingDelayInterval);
+    }
+
+    private final func RegisterOutOfBreathRecheckDefaultCallback() -> Void {
+        //DFProfile();
+        RegisterDFDelayCallback(this.DelaySystem, OutOfBreathRecheckDefaultCallback.Create(), this.outOfBreathRecheckDefaultDelayID, this.outOfBreathRecheckDefaultDelayInterval);
+    }
+
+    private final func RegisterManagedEffectReconciliationDebounceDelayCallback() -> Void {
+        //DFProfile();
+        RegisterDFDelayCallback(this.DelaySystem, ManagedEffectReconciliationDebounceDelayCallback.Create(), this.managedEffectReconciliationDebounceDelayID, this.managedEffectReconciliationDebounceDelayInterval);
+    }
+
+    private final func RegisterManagedEffectVFXRecheckDelayCallback(useLastingDuration: Bool) -> Void {
+        //DFProfile();
+        let interval: Float;
+        if Equals(this.currentManagedEffectVFXIntensity, DFManagedEffectVFXIntensity.LowToHigh) ||
+           Equals(this.currentManagedEffectVFXIntensity, DFManagedEffectVFXIntensity.HighToLow) ||
+           Equals(this.currentManagedEffectVFXIntensity, DFManagedEffectVFXIntensity.AnyToLow) ||
+           Equals(this.currentManagedEffectVFXIntensity, DFManagedEffectVFXIntensity.AnyToHigh) {
+              interval = this.managedEffectVFXRecheckDelayInterval_Transition;
+
+        } else if Equals(this.currentManagedEffectVFXIntensity, DFManagedEffectVFXIntensity.High) {
+            if useLastingDuration {
+                interval = this.managedEffectVFXRecheckDelayInterval_High_NormalLasting + RandRangeF(0.0, this.managedEffectVFXRecheckDelayInterval_Low_NormalVariance);
+            } else {
+                interval = this.managedEffectVFXRecheckDelayInterval_High_NormalTimed + RandRangeF(0.0, this.managedEffectVFXRecheckDelayInterval_Low_NormalVariance);
+            }
+
+        } else if Equals(this.currentManagedEffectVFXIntensity, DFManagedEffectVFXIntensity.Low) {
+            if useLastingDuration {
+                interval = this.managedEffectVFXRecheckDelayInterval_Low_NormalLasting + RandRangeF(0.0, this.managedEffectVFXRecheckDelayInterval_Low_NormalVariance);
+            } else {
+                interval = this.managedEffectVFXRecheckDelayInterval_Low_NormalTimed + RandRangeF(0.0, this.managedEffectVFXRecheckDelayInterval_Low_NormalVariance);
+            }
+        }
+        DFLog(this, "    Registering for an interval of " + ToString(interval) + "sec");
+
+        RegisterDFDelayCallback(this.DelaySystem, ManagedEffectVFXRecheckDelayCallback.Create(), this.managedEffectVFXRecheckDelayID, interval, true);
+    }
+
+    private final func RegisterPlayerStateEffectsDurationUpdateCallback() -> Void {
+        //DFProfile();
+        RegisterDFDelayCallback(this.DelaySystem, PlayerStateEffectsDurationUpdateDelayCallback.Create(), this.playerStateEffectsDurationUpdateDelayID, this.playerStateEffectsDurationUpdateIntervalInGameTimeSeconds / this.Settings.timescale);
+    }
+
+    private final func RegisterForVehicleSpeedChange() -> Void {
+        //DFProfile();
+        if IsDefined(this.lastActivePlayerVehicle) {
+            let vehicleBlackboard: ref<IBlackboard> = this.lastActivePlayerVehicle.GetBlackboard();
+            if IsDefined(vehicleBlackboard) {
+                this.activePlayerVehicleSpeedListener = vehicleBlackboard.RegisterListenerFloat(GetAllBlackboardDefs().Vehicle.SpeedValue, this, n"OnActivePlayerVehicleSpeedValueChanged");
+            }
+        }
+    }
+
+    //#if feature:addictions
+    private final func RegisterWithdrawalFeedback(addictionData: DFAddictionDatum, timeSkipType: DFTimeSkipType) -> Void {
+        //DFProfile();
+        RegisterDFDelayCallback(this.DelaySystem, WithdrawalFeedbackDelayCallback.Create(addictionData, timeSkipType), this.withdrawalFeedbackDelayID, this.withdrawalFeedbackDelayInterval);
+    }
+    //#endif
+
+    //
+    //  Unregistration
+    //
+    private final func UnregisterOutOfBreathStopCallback() -> Void {
+        //DFProfile();
+        UnregisterDFDelayCallback(this.DelaySystem, this.outOfBreathStopDelayID);
+    }
+
+    private final func UnregisterOutOfBreathRecheckDefaultCallback() -> Void {
+        //DFProfile();
+        UnregisterDFDelayCallback(this.DelaySystem, this.outOfBreathRecheckDefaultDelayID);
+    }
+
+    private final func UnregisterOutOfBreathRecheckSprintCallback() -> Void {
+        //DFProfile();
+        UnregisterDFDelayCallback(this.DelaySystem, this.outOfBreathRecheckSprintingDelayID);
+    }
+
+    private final func UnregisterManagedEffectReconciliationDebounceDelayCallback() -> Void {
+        //DFProfile();
+        UnregisterDFDelayCallback(this.DelaySystem, this.managedEffectReconciliationDebounceDelayID);
+    }
+
+    private final func UnregisterManagedEffectVFXRecheckDelayCallback() -> Void {
+        //DFProfile();
+        UnregisterDFDelayCallback(this.DelaySystem, this.managedEffectVFXRecheckDelayID);
+    }
+
+    private final func UnregisterPlayerStateEffectsDurationUpdateCallback() -> Void {
+        //DFProfile();
+        UnregisterDFDelayCallback(this.DelaySystem, this.playerStateEffectsDurationUpdateDelayID);
+    }
+
+    public final func UnregisterForVehicleSpeedChange(veh: ref<VehicleObject>) -> Void {
+        //DFProfile();
+        let vehicleBlackboard: ref<IBlackboard> = veh.GetBlackboard();
+        if IsDefined(vehicleBlackboard) {
+            vehicleBlackboard.UnregisterListenerFloat(GetAllBlackboardDefs().Vehicle.SpeedValue, this.activePlayerVehicleSpeedListener);
+            this.activePlayerVehicleSpeedListener = null;
+            this.lastActivePlayerVehicleSpeed = 0;
+            this.lastActivePlayerVehicle = null;
+        }
+    }
+
+    //#if feature:addictions
+    public final func UnregisterWithdrawalFeedback() -> Void {
+        //DFProfile();
+        UnregisterDFDelayCallback(this.DelaySystem, this.withdrawalFeedbackDelayID);
+    }
+    //#endif
 }
 
 //
