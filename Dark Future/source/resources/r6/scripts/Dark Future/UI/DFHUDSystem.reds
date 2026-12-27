@@ -15,16 +15,20 @@ import DarkFuture.Main.DFTimeSkipData
 import DarkFuture.Utils.{
     DFBarColorTheme,
     DFBarColorThemeName,
-    GetDarkFutureBarColorTheme,
-    DFRunGuard
+    GetDarkFutureBarColorTheme
 }
 import DarkFuture.Needs.UpdateNeedsHUDUIEvent
-import DarkFuture.Conditions.UpdateConditionsHUDUIEvent
 import DarkFuture.Services.{
     DisplayNeedsHUDUIEvent,
-    DFBarUIDisplay,
-    DFSegmentedIndicatorUIDisplay
+    DFBarUIDisplay
 }
+
+//#if feature:hud_conditions_indicator
+import DarkFuture.Conditions.UpdateConditionsHUDUIEvent
+import DarkFuture.Services.DFSegmentedIndicatorUIDisplay
+import DarkFuture.Utils.DFRunGuard
+//#endif
+
 import DarkFuture.Settings.{
     DFSettings,
     SettingChangedEvent
@@ -140,6 +144,7 @@ protected cb func OnHoloAudioCallSpawned(widget: ref<inkWidget>, userData: ref<I
     return val;
 }
 
+//#if feature:hud_conditions_indicator
 @addField(healthbarWidgetGameController)
 private let DarkFutureHUDSystem: ref<DFHUDSystem>;
 
@@ -210,6 +215,7 @@ private final func OnStatusEffectUsedHealingItemOrCyberwareApplied() -> Void {
         HUDSystem.conditionsIndicator.PulseInjurySegmentIfInjured();
     }
 }
+//#endif
 
 @addField(RadialWheelController)
 private let DFPrevActiveEffectType: InputHintData;
@@ -501,11 +507,13 @@ public struct DFNeedHUDUIUpdate {
     public let showLock: Bool;
 }
 
+//#if feature:hud_conditions_indicator
 public struct DFHUDSegmentedIndicatorUIUpdate {
     public let segment: DFHUDSegmentedIndicatorSegmentType;
     public let active: Bool;
     public let pulse: Bool;
 }
+//#endif
 
 public enum DFRadialMenuActiveEffectType {
     StatusEffects = 0,
@@ -563,7 +571,10 @@ class DFHUDSystemEventListeners extends DFSystemEventListener {
 
         GameInstance.GetCallbackSystem().RegisterCallback(NameOf<UpdateNeedsHUDUIEvent>(), this, n"OnUpdateNeedsHUDUIEvent", true);
         GameInstance.GetCallbackSystem().RegisterCallback(NameOf<DisplayNeedsHUDUIEvent>(), this, n"OnDisplayNeedsHUDUIEvent", true);
+
+        //#if feature:hud_conditions_indicator
         GameInstance.GetCallbackSystem().RegisterCallback(NameOf<UpdateConditionsHUDUIEvent>(), this, n"OnUpdateConditionsHUDUIEvent", true);
+        //#endif
     }
 
     private cb func OnUpdateNeedsHUDUIEvent(event: ref<UpdateNeedsHUDUIEvent>) {
@@ -576,10 +587,12 @@ class DFHUDSystemEventListeners extends DFSystemEventListener {
         this.GetSystemInstance().DisplayNeedsUI(event.GetData());
     }
 
+    //#if feature:hud_conditions_indicator
     private cb func OnUpdateConditionsHUDUIEvent(event: ref<UpdateConditionsHUDUIEvent>) {
         //DFProfile();
         this.GetSystemInstance().UpdateConditionsUI(event.GetData());
     }
+    //#endif
 }
 
 public final class DFHUDSystem extends DFSystem {
@@ -588,10 +601,17 @@ public final class DFHUDSystem extends DFSystem {
     private let hydrationBar: ref<DFNeedsHUDBar>;
     private let nutritionBar: ref<DFNeedsHUDBar>;
     private let energyBar: ref<DFNeedsHUDBar>;
+
+    //#if feature:nerve
     public let nerveBar: ref<DFNeedsHUDBar>;
+    //#endif
+
+    //#if feature:hud_conditions_indicator
     public let conditionsIndicator: ref<DFHUDSegmentedIndicator>;
     public let healthBarController: ref<healthbarWidgetGameController>;
     public let staminaBarController: ref<StaminabarWidgetGameController>;
+    //#endif
+
     public let cooldownController: ref<inkCooldownGameController>;
     private let cooldownContentTabs: array<DFRadialMenuActiveEffectTab>;
     private let cooldownEmptyText: ref<inkText>;
@@ -702,9 +722,19 @@ public final class DFHUDSystem extends DFSystem {
             this.RefreshHUDUIVisibility();
         }
 
+        //#if feature:nerve
         if ArrayContains(changedSettings, "nerveHUDUIColorTheme") && IsDefined(this.nerveBar) {
             this.nerveBar.UpdateColorTheme(this.Settings.nerveHUDUIColorTheme);
         }
+
+        if ArrayContains(changedSettings, "nerveLossIsFatal") && IsDefined(this.nerveBar) {
+            if this.Settings.nerveLossIsFatal {
+                this.nerveBar.SetPulseContinuouslyAtLowThreshold(true, 0.1);
+            } else {
+                this.nerveBar.SetPulseContinuouslyAtLowThreshold(false);
+            }
+        }
+        //#endif
 
         if ArrayContains(changedSettings, "hydrationHUDUIColorTheme") && IsDefined(this.hydrationBar) {
             this.hydrationBar.UpdateColorTheme(this.Settings.hydrationHUDUIColorTheme);
@@ -718,16 +748,17 @@ public final class DFHUDSystem extends DFSystem {
             this.energyBar.UpdateColorTheme(this.Settings.energyHUDUIColorTheme);
         }
 
-        if ArrayContains(changedSettings, "conditionsIndicatorHUDUIColorTheme") && IsDefined(this.conditionsIndicator) {
-            this.conditionsIndicator.UpdateColorTheme(this.Settings.conditionsIndicatorHUDUIColorTheme);
-        }
-
         if ArrayContains(changedSettings, "showHUDUI") {
             if IsDefined(this.DarkFutureWidgetSlot) {
                 this.DarkFutureWidgetSlot.SetVisible(this.Settings.showHUDUI);
             }
 
             this.UpdateAllBaseGameHUDWidgetPositions();
+        }
+
+        //#if feature:hud_conditions_indicator
+        if ArrayContains(changedSettings, "conditionsIndicatorHUDUIColorTheme") && IsDefined(this.conditionsIndicator) {
+            this.conditionsIndicator.UpdateColorTheme(this.Settings.conditionsIndicatorHUDUIColorTheme);
         }
 
         if ArrayContains(changedSettings, "showConditionsIndicatorHUDUI") {
@@ -742,6 +773,7 @@ public final class DFHUDSystem extends DFSystem {
                 this.conditionsIndicator.EvaluateBarGroupVisibility(false);
             }
         }
+        //#endif
 
         if ArrayContains(changedSettings, "hudUIScale") || ArrayContains(changedSettings, "hudUIPosX") || ArrayContains(changedSettings, "hudUIPosY") {
             this.UpdateHUDWidgetPositionAndScale();
@@ -756,25 +788,23 @@ public final class DFHUDSystem extends DFSystem {
             this.UpdateAllBaseGameHUDWidgetPositions();
         }
 
-        if ArrayContains(changedSettings, "nerveLossIsFatal") && IsDefined(this.nerveBar) {
-            if this.Settings.nerveLossIsFatal {
-                this.nerveBar.SetPulseContinuouslyAtLowThreshold(true, 0.1);
-            } else {
-                this.nerveBar.SetPulseContinuouslyAtLowThreshold(false);
-            }
-        }
-
         if ArrayContains(changedSettings, "compatibilityProjectE3HUD") {
             let shouldShear: Bool = true;
             if this.Settings.compatibilityProjectE3HUD {
                 shouldShear = false;
             }
 
+            if IsDefined(this.hydrationBar) { this.hydrationBar.UpdateShear(shouldShear); }
+            if IsDefined(this.nutritionBar) { this.nutritionBar.UpdateShear(shouldShear); }
+            if IsDefined(this.energyBar) { this.energyBar.UpdateShear(shouldShear); }
+
+            //#if feature:nerve
             if IsDefined(this.nerveBar) { this.nerveBar.UpdateShear(shouldShear); }
-            if IsDefined(this.nerveBar) { this.hydrationBar.UpdateShear(shouldShear); }
-            if IsDefined(this.nerveBar) { this.nutritionBar.UpdateShear(shouldShear); }
-            if IsDefined(this.nerveBar) { this.energyBar.UpdateShear(shouldShear); }
+            //#endif
+
+            //#if feature:hud_conditions_indicator
             if IsDefined(this.conditionsIndicator) { this.conditionsIndicator.UpdateShear(shouldShear); }
+            //#endif
         }
     }
 
@@ -813,17 +843,20 @@ public final class DFHUDSystem extends DFSystem {
         this.DarkFutureWidgetSlot.SetTranslation(posX, posY);
     }
 
+    //#if feature:hud_conditions_indicator
     // TODO - We don't need to rebuild all of the widgets, only Conditions.
     public final func RebuildWidgets() -> Void {
         //DFProfile();
         this.CreateWidgets(this.DarkFutureWidgetSlot, this.player);
         // TODO - Force re-appearance
     }
+    //#endif
 
     private final func CreateWidgets(slot: ref<inkCompoundWidget>, attachedPlayer: ref<PlayerPuppet>) -> Void {
         //DFProfile();
         slot.RemoveAllChildren();
 
+        //#if feature:hud_conditions_indicator
         let conditionSegmentsData: array<DFHUDSegmentSetupDatum>;
         if this.Settings.injuryConditionEnabled {
             ArrayPush(conditionSegmentsData, DFHUDSegmentSetupDatum(DFHUDSegmentedIndicatorSegmentType.Injury, n"DarkFutureConditionInjuryShort", n"DarkFutureConditionInjury"));
@@ -850,7 +883,9 @@ public final class DFHUDSystem extends DFSystem {
             conditionsIndicatorGroup.AddBarToGroup(this.conditionsIndicator);
             conditionsIndicatorGroup.BarGroupSetupDone();
         }
+        //#endif
 
+        //#if feature:nerve
         let nerveIconPath: ResRef = r"base\\gameplay\\gui\\common\\icons\\mappin_icons.inkatlas";
         let nerveIconName: CName = n"illegal";
         let nerveBarSetupData: DFNeedsHUDBarSetupData = DFNeedsHUDBarSetupData(slot, n"nerveBar", nerveIconPath, nerveIconName, GetDarkFutureBarColorTheme(DFBarColorThemeName.Rose), 800.0, 700.0, 0.0, 0.0, true, true);
@@ -866,21 +901,32 @@ public final class DFHUDSystem extends DFSystem {
         nerveBarGroup.AddBarToGroup(this.nerveBar);
         nerveBarGroup.BarGroupSetupDone();
 
+        let physicalNeedsOffsetY: Float = 41.0;
+        let showEmptyBars: Bool = true;
+        let hasEnergyLock: Bool = true;
         let hydrationIconPath: ResRef = r"base\\gameplay\\gui\\widgets\\healthbar\\atlas_buffinfo.inkatlas";
         let hydrationIconName: CName = n"hydrated";
-        let hydrationBarSetupData: DFNeedsHUDBarSetupData = DFNeedsHUDBarSetupData(slot, n"hydrationBar", hydrationIconPath, hydrationIconName, GetDarkFutureBarColorTheme(DFBarColorThemeName.PigeonPost), 231.6, 198.3, 33.0, 41.0, true, false);
+        //#else
+        //let physicalNeedsOffsetY: Float = 0.0;
+        //let showEmptyBars: Bool = false;
+        //let hasEnergyLock: Bool = false;
+        //let hydrationIconPath: ResRef = r"base\\gameplay\\gui\\common\\icons\\mappin_icons.inkatlas";
+        //let hydrationIconName: CName = n"bar";
+        //#endif
+
+        let hydrationBarSetupData: DFNeedsHUDBarSetupData = DFNeedsHUDBarSetupData(slot, n"hydrationBar", hydrationIconPath, hydrationIconName, GetDarkFutureBarColorTheme(DFBarColorThemeName.PigeonPost), 231.6, 198.3, 33.0, physicalNeedsOffsetY, showEmptyBars, false);
         this.hydrationBar = new DFNeedsHUDBar();
         this.hydrationBar.Init(hydrationBarSetupData);
 
         let nutritionIconPath: ResRef = r"base\\gameplay\\gui\\common\\icons\\mappin_icons.inkatlas";
         let nutritionIconName: CName = n"food_vendor";
-        let nutritionBarSetupData: DFNeedsHUDBarSetupData = DFNeedsHUDBarSetupData(slot, n"nutritionBar", nutritionIconPath, nutritionIconName, GetDarkFutureBarColorTheme(DFBarColorThemeName.PigeonPost), 231.6, 198.3, 53.0 + 230.6, 41.0, true, false);
+        let nutritionBarSetupData: DFNeedsHUDBarSetupData = DFNeedsHUDBarSetupData(slot, n"nutritionBar", nutritionIconPath, nutritionIconName, GetDarkFutureBarColorTheme(DFBarColorThemeName.PigeonPost), 231.6, 198.3, 53.0 + 230.6, physicalNeedsOffsetY, showEmptyBars, false);
         this.nutritionBar = new DFNeedsHUDBar();
         this.nutritionBar.Init(nutritionBarSetupData);
 
         let energyIconPath: ResRef = r"base\\gameplay\\gui\\common\\icons\\mappin_icons.inkatlas";
         let energyIconName: CName = n"wait";
-        let energyBarSetupData: DFNeedsHUDBarSetupData = DFNeedsHUDBarSetupData(slot, n"energyBar", energyIconPath, energyIconName, GetDarkFutureBarColorTheme(DFBarColorThemeName.PigeonPost), 231.6, 198.3, 73.0 + 462.2, 41.0, true, true);
+        let energyBarSetupData: DFNeedsHUDBarSetupData = DFNeedsHUDBarSetupData(slot, n"energyBar", energyIconPath, energyIconName, GetDarkFutureBarColorTheme(DFBarColorThemeName.PigeonPost), 231.6, 198.3, 73.0 + 462.2, physicalNeedsOffsetY, showEmptyBars, hasEnergyLock);
         this.energyBar = new DFNeedsHUDBar();
         this.energyBar.Init(energyBarSetupData);
 
@@ -890,8 +936,11 @@ public final class DFHUDSystem extends DFSystem {
         physicalNeedsBarGroup.AddBarToGroup(this.nutritionBar);
         physicalNeedsBarGroup.AddBarToGroup(this.energyBar);
 
+        //#if feature:nerve
         // The Physical Needs Bar Group is the Parent Group of the Nerve Bar Group. When the Physical Needs Bars display, so should the Nerve Bar.
         physicalNeedsBarGroup.AddGroupToChildren(nerveBarGroup);
+        //#endif
+
         physicalNeedsBarGroup.BarGroupSetupDone();
     }
 
@@ -904,16 +953,15 @@ public final class DFHUDSystem extends DFSystem {
                 return this.nutritionBar;
             case DFHUDBarType.Energy:
                 return this.energyBar;
+
+            //#if feature:nerve
             case DFHUDBarType.Nerve:
                 return this.nerveBar;
+            //#endif
+
             default:
                 return null;
         }
-    }
-
-    private final func GetHUDConditionsIndicator() -> ref<DFHUDSegmentedIndicator> {
-        //DFProfile();
-        return this.conditionsIndicator;
     }
 
     public final func DisplayNeedsUI(uiToShow: DFBarUIDisplay) -> Void {
@@ -936,6 +984,33 @@ public final class DFHUDSystem extends DFSystem {
         }
     }
 
+    public final func RefreshHUDUIVisibility() -> Void {
+        //DFProfile();
+        this.hydrationBar.EvaluateBarGroupVisibility(false);
+    }
+
+    public final func UpdateNeedsUI(update: DFNeedHUDUIUpdate) -> Void {
+        //DFProfile();
+        let bar: ref<DFNeedsHUDBar> = this.GetHUDBarFromType(update.bar);
+
+        this.UpdateBarLimit(bar, update.newLimitValue);
+        this.UpdateBarOvercharge(bar, update.newOverchargeValue);
+        this.UpdateBar(bar, update.newValue, update.forceMomentaryDisplay, update.instant, update.forceBright, update.momentaryDisplayIgnoresSceneTier, update.isSoftCapRestrictedChange, update.showLock);
+
+        //#if feature:hud_conditions_indicator
+        // If this was the Nerve bar, also check if we should display Conditions based on Nerve Lock display.
+        if Equals(update.bar, DFHUDBarType.Nerve) {
+            this.RefreshHUDConditionsUIVisibilityFromNerve();
+        }
+        //#endif
+    }
+
+    //#if feature:hud_conditions_indicator
+    private final func GetHUDConditionsIndicator() -> ref<DFHUDSegmentedIndicator> {
+        //DFProfile();
+        return this.conditionsIndicator;
+    }
+
     public final func DisplayConditionsUI(uiToShow: DFSegmentedIndicatorUIDisplay) -> Void {
         //DFProfile();
         let indicator: ref<DFHUDSegmentedIndicator> = this.GetHUDConditionsIndicator();
@@ -947,11 +1022,6 @@ public final class DFHUDSystem extends DFSystem {
                 indicator.SetSegmentPulse(uiToShow.targetSegment, 0.3);
             }
         }
-    }
-
-    public final func RefreshHUDUIVisibility() -> Void {
-        //DFProfile();
-        this.hydrationBar.EvaluateBarGroupVisibility(false);
     }
 
     public final func RefreshHUDConditionsUIVisibilityFromHealthBar(healthBarVisible: Bool) {
@@ -979,20 +1049,6 @@ public final class DFHUDSystem extends DFSystem {
         }
     }
 
-    public final func UpdateNeedsUI(update: DFNeedHUDUIUpdate) -> Void {
-        //DFProfile();
-        let bar: ref<DFNeedsHUDBar> = this.GetHUDBarFromType(update.bar);
-
-        this.UpdateBarLimit(bar, update.newLimitValue);
-        this.UpdateBarOvercharge(bar, update.newOverchargeValue);
-        this.UpdateBar(bar, update.newValue, update.forceMomentaryDisplay, update.instant, update.forceBright, update.momentaryDisplayIgnoresSceneTier, update.isSoftCapRestrictedChange, update.showLock);
-
-        // If this was the Nerve bar, also check if we should display Conditions based on Nerve Lock display.
-        if Equals(update.bar, DFHUDBarType.Nerve) {
-            this.RefreshHUDConditionsUIVisibilityFromNerve();
-        }
-    }
-
     public final func UpdateConditionsUI(update: DFHUDSegmentedIndicatorUIUpdate) -> Void {
         //DFProfile();
 
@@ -1002,6 +1058,7 @@ public final class DFHUDSystem extends DFSystem {
             this.conditionsIndicator.SetSegmentPulse(update.segment, 0.3);
         }
     }
+    //#endif
 
     public final func SendUpdateAllUIRequest() -> Void {
         //DFProfile();
@@ -1052,8 +1109,10 @@ public final class DFHUDSystem extends DFSystem {
 
                 this.DisplayNeedsUI(barToShow);
 
+                //#if feature:hud_conditions_indicator
                 let segmentedIndicatorToShow: DFSegmentedIndicatorUIDisplay;
                 this.DisplayConditionsUI(segmentedIndicatorToShow);
+                //#endif
             } else {
                 // A menu was opened, but it was not the Radial Menu. Block the HUD UI.
                 this.HUDUIBlockedDueToMenuOpen = true;
@@ -1218,6 +1277,7 @@ public final class DFHUDSystem extends DFSystem {
         UnregisterDFDelayCallback(this.DelaySystem, this.phoneIconCheckDelayID);
     }
 
+    //#if feature:hud_conditions_indicator
     public final func SetHealthBarWidget(healthBar: ref<healthbarWidgetGameController>) -> Void {
         //DFProfile();
         this.healthBarController = healthBar;
@@ -1232,6 +1292,7 @@ public final class DFHUDSystem extends DFSystem {
         //DFProfile();
         return this.nerveBar.m_lockShown;
     }
+    //#endif
 
     public final func SetCooldownController(cooldownController: ref<inkCooldownGameController>) -> Void {
         //DFProfile();
