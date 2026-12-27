@@ -233,6 +233,37 @@ public func IsVisible(const context: script_ref<GetActionsContext>, objectAction
     return wrappedMethod(context, objectActionsCallbackController);
 }
 
+public func DFHasBiocorruptionFeature() -> Bool {
+    //DFProfile();
+
+    //#if feature:biocorruption
+    return true;
+    //#else
+    //return false;
+    //#endif
+}
+
+public func DFApplyFoodAndDrinkDescriptionsWithoutBiocorruption() -> Void {
+    //DFProfile();
+    let emptyIntArray: array<Int32>;
+
+    TweakDBManager.SetFlat(t"DarkFutureStatusEffect.Nourishment_UIData.localizedDescription", GetLocalizedTextByKey(n"DarkFutureConsumableUIDescriptionNourishmentNoBiocorruption"));
+    TweakDBManager.SetFlat(t"DarkFutureStatusEffect.Nourishment_UIData.intValues", emptyIntArray);
+    TweakDBManager.SetFlat(t"BaseStatusEffect.WellFed_inline4.description", GetLocalizedTextByKey(n"DarkFutureEffectDescriptionWellFedNoBiocorruption"));
+    TweakDBManager.SetFlat(t"BaseStatusEffect.WellFed_inline4.intValues", emptyIntArray);
+
+    TweakDBManager.SetFlat(t"DarkFutureStatusEffect.Hydrated_UIData.localizedDescription", n"DarkFutureConsumableUIDescriptionHydratedNoBiocorruption");
+    TweakDBManager.SetFlat(t"DarkFutureStatusEffect.Hydrated_UIData.intValues", [5]);
+    TweakDBManager.SetFlat(t"BaseStatusEffect.Sated_inline2.description", GetLocalizedTextByKey(n"DarkFutureEffectDescriptionSatedNoBiocorruption"));
+    TweakDBManager.SetFlat(t"BaseStatusEffect.Sated_inline2.intValues", [5]);
+
+    TweakDBManager.UpdateRecord(t"DarkFutureStatusEffect.Nourishment_UIData");
+    TweakDBManager.UpdateRecord(t"BaseStatusEffect.WellFed_inline4");
+
+    TweakDBManager.UpdateRecord(t"DarkFutureStatusEffect.Hydrated_UIData");
+    TweakDBManager.UpdateRecord(t"BaseStatusEffect.Sated_inline2");
+}
+
 public func GetConsumableNeedsData(itemRecord: wref<Item_Record>) -> DFNeedsDatum {
     //DFProfile();
     // Consumable Need Restoration Values

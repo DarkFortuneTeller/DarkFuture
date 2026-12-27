@@ -648,6 +648,11 @@ public final class DFMainSystem extends ScriptableSystem {
         //DFProfile();
         // Dark Future 2.0 Preview Release Fix: Remove the consolidated Condition Icon.
         StatusEffectHelper.RemoveStatusEffectsWithTag(this.player, n"DarkFutureBuffBarConditionIndicator");
+
+        // Without Vice Affinity, no condition system updates the default Crash descriptions.
+        if !DFHasBiocorruptionFeature() {
+            DFApplyFoodAndDrinkDescriptionsWithoutBiocorruption();
+        }
     }
 
     private final func TryToInfer20Upgrade() -> Void {

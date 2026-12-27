@@ -1345,6 +1345,12 @@ public class DFBiocorruptionConditionSystem extends DFConditionSystemBase {
             TweakDBManager.SetFlat(t"BaseStatusEffect.Sated_inline2.description", GetLocalizedTextByKey(n"DarkFutureEffectDescriptionSated"));
             TweakDBManager.SetFlat(t"BaseStatusEffect.Sated_inline2.intValues", [5, 2]);
 
+            TweakDBManager.UpdateRecord(t"DarkFutureStatusEffect.Nourishment_UIData");
+            TweakDBManager.UpdateRecord(t"BaseStatusEffect.WellFed_inline4");
+
+            TweakDBManager.UpdateRecord(t"DarkFutureStatusEffect.Hydrated_UIData");
+            TweakDBManager.UpdateRecord(t"BaseStatusEffect.Sated_inline2");
+
             TweakDBManager.SetFlat(t"DarkFutureStatusEffect.HangoverTreatmentDrug_OnEquip_UIData.localizedDescription", GetLocalizedTextByKey(n"DarkFutureConsumableUIDescriptionHangoverTreatment"));
             TweakDBManager.SetFlat(t"DarkFutureStatusEffect.HangoverTreatmentDrug_OnEquip_UIData.intValues", [4, 5]);
             TweakDBManager.SetFlat(t"DarkFutureStatusEffect.HangoverTreatment_UIData.description", GetLocalizedTextByKey(n"DarkFutureConsumableHangoverTreatmentEffectDesc"));
@@ -1399,27 +1405,13 @@ public class DFBiocorruptionConditionSystem extends DFConditionSystemBase {
             }
 
         } else {
-            TweakDBManager.SetFlat(t"DarkFutureStatusEffect.Nourishment_UIData.localizedDescription", GetLocalizedTextByKey(n"DarkFutureConsumableUIDescriptionNourishmentNoBiocorruption"));
-            TweakDBManager.SetFlat(t"DarkFutureStatusEffect.Nourishment_UIData.intValues", emptyIntArray);
-            TweakDBManager.SetFlat(t"BaseStatusEffect.WellFed_inline4.description", GetLocalizedTextByKey(n"DarkFutureEffectDescriptionWellFedNoBiocorruption"));
-            TweakDBManager.SetFlat(t"BaseStatusEffect.WellFed_inline4.intValues", emptyIntArray);
-
-            TweakDBManager.SetFlat(t"DarkFutureStatusEffect.Hydrated_UIData.localizedDescription", n"DarkFutureConsumableUIDescriptionHydratedNoBiocorruption");
-            TweakDBManager.SetFlat(t"DarkFutureStatusEffect.Hydrated_UIData.intValues", [5]);
-            TweakDBManager.SetFlat(t"BaseStatusEffect.Sated_inline2.description", GetLocalizedTextByKey(n"DarkFutureEffectDescriptionSatedNoBiocorruption"));
-            TweakDBManager.SetFlat(t"BaseStatusEffect.Sated_inline2.intValues", [5]);
+            DFApplyFoodAndDrinkDescriptionsWithoutBiocorruption();
 
             TweakDBManager.SetFlat(t"DarkFutureStatusEffect.HangoverTreatmentDrug_OnEquip_UIData.localizedDescription", GetLocalizedTextByKey(n"DarkFutureConsumableUIDescriptionHangoverTreatmentNoBiocorruption"));
             TweakDBManager.SetFlat(t"DarkFutureStatusEffect.HangoverTreatmentDrug_OnEquip_UIData.intValues", [5]);
             TweakDBManager.SetFlat(t"DarkFutureStatusEffect.HangoverTreatment_UIData.description", GetLocalizedTextByKey(n"DarkFutureConsumableHangoverTreatmentEffectDescNoBiocorruption"));
             TweakDBManager.SetFlat(t"DarkFutureStatusEffect.HangoverTreatment_UIData.intValues", [5]);
         }
-
-        TweakDBManager.UpdateRecord(t"DarkFutureStatusEffect.Nourishment_UIData");
-        TweakDBManager.UpdateRecord(t"BaseStatusEffect.WellFed_inline4");
-
-        TweakDBManager.UpdateRecord(t"DarkFutureStatusEffect.Hydrated_UIData");
-        TweakDBManager.UpdateRecord(t"BaseStatusEffect.Sated_inline2");
 
         TweakDBManager.UpdateRecord(t"DarkFutureStatusEffect.HangoverTreatmentDrug_OnEquip_UIData");
         TweakDBManager.UpdateRecord(t"DarkFutureStatusEffect.HangoverTreatment_UIData");
