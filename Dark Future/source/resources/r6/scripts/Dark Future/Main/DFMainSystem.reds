@@ -553,7 +553,7 @@ public final class DFMainSystem extends ScriptableSystem {
     public final func CheckForInvalidConfiguration() -> Void {
         //DFProfile();
 
-        //#if feature:needs_base
+        //#if feature:basic_needs
         DFStartupMessages.CheckNeedThresholds();
         //#endif
     }

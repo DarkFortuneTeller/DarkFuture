@@ -19,7 +19,7 @@ public abstract class DFCodex {
         // Activate the always-on entries before their descriptions.
         let entries: array<String>;
 
-        //#if feature:needs_base
+        //#if feature:basic_needs
         ArrayPush(entries, "codex/tutorials/playercharacter/basic_needs");
         //#endif
 

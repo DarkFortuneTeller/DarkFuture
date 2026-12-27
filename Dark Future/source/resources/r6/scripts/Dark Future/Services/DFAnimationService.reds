@@ -49,10 +49,13 @@ import DarkFuture.Gameplay.{
     DFImpairedDrivingSystem,
     DFRelaxActionSystem
 }
+
+//#if feature:basic_needs
 import DarkFuture.Needs.{
     DFEnergySystem,
-    DFNerveSystem
+    DFGetHasNausea
 }
+//#endif
 
 // AudioSystem - Don't play item action sounds immediately, instead allow the Animation Service
 // to attempt to play them. If we don't play the animation, the Animation Service will play
@@ -132,23 +135,25 @@ public func DFIsAnimatedConsumable() -> Bool {
 @addMethod(LootingController)
 public func DFIsConsumptionAllowed() -> Bool {
     //DFProfile();
+
+    //#if feature:basic_needs
     let itemData: ref<gameItemData> = this.DFGetSelectedLootGameItemData();
 
     // Simplification - Just disable if player in Overdose instead of checking item types.
     let inOverdose: Bool = DFPlayerStateService.Get().GetInOverdose();
-    let hasNausea: Bool = DFNerveSystem.Get().GetHasNausea();
+    let hasNausea: Bool = DFGetHasNausea();
     let isFood: Bool = itemData.HasTag(n"Food");
 
     if inOverdose {
         return false;
-
-    } else if isFood && hasNausea {
-        return false;
-
-    } else {
-        return true;
     }
 
+    if isFood && hasNausea {
+        return false;
+    }
+    //#endif
+
+    return true;
 }
 
 // LootingContainer - Helper method to obtain the selected item's Secondary Action Name.

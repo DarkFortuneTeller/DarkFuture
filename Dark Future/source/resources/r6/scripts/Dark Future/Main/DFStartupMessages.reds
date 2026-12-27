@@ -18,7 +18,7 @@ import DarkFuture.UI.DFHUDBarType
 //#endif
 
 public abstract class DFStartupMessages {
-    //#if feature:needs_base
+    //#if feature:basic_needs
     public static func CheckNeedThresholds() -> Void {
         //DFProfile();
         let settings: ref<DFSettings> = DFSettings.Get();
