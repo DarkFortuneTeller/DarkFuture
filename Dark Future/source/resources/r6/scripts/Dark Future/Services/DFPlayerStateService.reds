@@ -1835,10 +1835,10 @@ public final class DFPlayerStateService extends DFSystem {
         // Find this item's managed effect in state.
         let managedEffectStateIdx: Int32 = this.GetItemManagedEffectStateIndex(itemRecord);
         pipelineResult.managedEffectStateIndex = managedEffectStateIdx;
+        if managedEffectStateIdx == -1 { return pipelineResult; }
 
         let managedEffect: DFManagedEffect = this.managedEffectsState[managedEffectStateIdx];
         let managedEffectDef: DFManagedEffectDefinition = this.GetManagedEffectDefinitionByType(managedEffect.type);
-        if managedEffectStateIdx == -1 { return pipelineResult; }
 
         pipelineResult.type = managedEffect.type;
 
@@ -1942,7 +1942,8 @@ public final class DFPlayerStateService extends DFSystem {
 
         if !IsDefined(itemRecord) { return; }
 
-        if IsDefined(overridePipeline.addictionSystem) {
+        let hasPipelineOverride: Bool = NotEquals(overridePipeline.managedEffectItemDef.itemRecordTag, n"");
+        if hasPipelineOverride {
             // Allows injecting custom results for special circumstances (like the Dum Dum Black Lace inhaler scene.)
             pipelineResult = overridePipeline;
         } else {
