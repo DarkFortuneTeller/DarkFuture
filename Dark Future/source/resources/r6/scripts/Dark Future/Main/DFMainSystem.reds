@@ -634,74 +634,10 @@ public final class DFMainSystem extends ScriptableSystem {
 
     public final func UpdateCodexEntries() -> Void {
         //DFProfile();
-        let gameInstance: GameInstance = GetGameInstance();
-        let journalManager: ref<JournalManager> = GameInstance.GetJournalManager(gameInstance);
-        let injuryConditionSystemEnabled: Bool = DFInjuryConditionSystem.GetInstance(gameInstance).GetSystemToggleSettingValue();
-        let humanityLossConditionSystemEnabled: Bool = DFHumanityLossConditionSystem.GetInstance(gameInstance).GetSystemToggleSettingValue();
-        let biocorruptionConditionSystemEnabled: Bool = DFBiocorruptionConditionSystem.GetInstance(gameInstance).GetSystemToggleSettingValue();
-        let Settings: ref<DFSettings> = DFSettings.GetInstance(gameInstance);
 
-        // Always on.
-        journalManager.ChangeEntryState("codex/tutorials/playercharacter/basic_needs", "gameJournalCodexEntry", gameJournalEntryState.Active, JournalNotifyOption.Notify);
-        journalManager.ChangeEntryState("codex/tutorials/playercharacter/nerve", "gameJournalCodexEntry", gameJournalEntryState.Active, JournalNotifyOption.Notify);
-        journalManager.ChangeEntryState("codex/tutorials/playercharacter/sleeping_in_vehicles", "gameJournalCodexEntry", gameJournalEntryState.Active, JournalNotifyOption.Notify);
-        journalManager.ChangeEntryState("codex/tutorials/playercharacter/basic_needs/desc", "gameJournalCodexDescription", gameJournalEntryState.Active, JournalNotifyOption.Notify);
-        journalManager.ChangeEntryState("codex/tutorials/playercharacter/nerve/desc", "gameJournalCodexDescription", gameJournalEntryState.Active, JournalNotifyOption.Notify);
-        journalManager.ChangeEntryState("codex/tutorials/playercharacter/sleeping_in_vehicles/desc", "gameJournalCodexDescription", gameJournalEntryState.Active, JournalNotifyOption.Notify);
-
-        // Based on settings.
-        let addictionCodexState: gameJournalEntryState = (DFAlcoholAddictionSystem.GetInstance(gameInstance).GetSystemToggleSettingValue() || DFNicotineAddictionSystem.GetInstance(gameInstance).GetSystemToggleSettingValue() || DFNarcoticAddictionSystem.GetInstance(gameInstance).GetSystemToggleSettingValue()) ? gameJournalEntryState.Active : gameJournalEntryState.Inactive;
-        let conditionCodexState: gameJournalEntryState = (injuryConditionSystemEnabled || humanityLossConditionSystemEnabled) ? gameJournalEntryState.Active : gameJournalEntryState.Inactive;
-        let injuryCodexState: gameJournalEntryState = injuryConditionSystemEnabled ? gameJournalEntryState.Active : gameJournalEntryState.Inactive;
-        let humanityLossCodexState: gameJournalEntryState = humanityLossConditionSystemEnabled ? gameJournalEntryState.Active : gameJournalEntryState.Inactive;
-        let cyberpsychosisCodexState: gameJournalEntryState = (humanityLossConditionSystemEnabled && Settings.humanityLossCyberpsychosisEnabled) ? gameJournalEntryState.Active : gameJournalEntryState.Inactive;
-        let biocorruptionCodexState: gameJournalEntryState = biocorruptionConditionSystemEnabled ? gameJournalEntryState.Active : gameJournalEntryState.Inactive;
-
-        journalManager.ChangeEntryState("codex/tutorials/playercharacter/addiction", "gameJournalCodexEntry", addictionCodexState, JournalNotifyOption.Notify);
-        journalManager.ChangeEntryState("codex/tutorials/playercharacter/addiction/desc", "gameJournalCodexDescription", addictionCodexState, JournalNotifyOption.Notify);
-
-        journalManager.ChangeEntryState("codex/tutorials/playercharacter/conditions", "gameJournalCodexEntry", conditionCodexState, JournalNotifyOption.Notify);
-        journalManager.ChangeEntryState("codex/tutorials/playercharacter/conditions/desc", "gameJournalCodexDescription", conditionCodexState, JournalNotifyOption.Notify);
-
-        journalManager.ChangeEntryState("codex/tutorials/playercharacter/injury", "gameJournalCodexEntry", injuryCodexState, JournalNotifyOption.Notify);
-        journalManager.ChangeEntryState("codex/tutorials/playercharacter/injury/desc", "gameJournalCodexDescription", injuryCodexState, JournalNotifyOption.Notify);
-
-        journalManager.ChangeEntryState("codex/tutorials/playercharacter/humanity_loss", "gameJournalCodexEntry", humanityLossCodexState, JournalNotifyOption.Notify);
-        journalManager.ChangeEntryState("codex/tutorials/playercharacter/humanity_loss/desc", "gameJournalCodexDescription", humanityLossCodexState, JournalNotifyOption.Notify);
-
-        journalManager.ChangeEntryState("codex/tutorials/playercharacter/cyberpsychosis", "gameJournalCodexEntry", cyberpsychosisCodexState, JournalNotifyOption.Notify);
-        journalManager.ChangeEntryState("codex/tutorials/playercharacter/cyberpsychosis/desc", "gameJournalCodexDescription", cyberpsychosisCodexState, JournalNotifyOption.Notify);
-
-        journalManager.ChangeEntryState("codex/tutorials/playercharacter/biocorruption", "gameJournalCodexEntry", biocorruptionCodexState, JournalNotifyOption.Notify);
-        journalManager.ChangeEntryState("codex/tutorials/playercharacter/biocorruption/desc", "gameJournalCodexDescription", biocorruptionCodexState, JournalNotifyOption.Notify);
-
-        journalManager.ChangeEntryState("codex/tutorials/playercharacter/biocorruption_crash", "gameJournalCodexEntry", biocorruptionCodexState, JournalNotifyOption.Notify);
-        journalManager.ChangeEntryState("codex/tutorials/playercharacter/biocorruption_crash/desc", "gameJournalCodexDescription", biocorruptionCodexState, JournalNotifyOption.Notify);
-
-        journalManager.ChangeEntryState("codex/tutorials/playercharacter/biocorruption_restless", "gameJournalCodexEntry", biocorruptionCodexState, JournalNotifyOption.Notify);
-        journalManager.ChangeEntryState("codex/tutorials/playercharacter/biocorruption_restless/desc", "gameJournalCodexDescription", biocorruptionCodexState, JournalNotifyOption.Notify);
-
-        // Base Game - Fast Travel
-        if Equals(Settings.fastTravelSettingV2, DFFastTravelSetting.Enabled) {
-            journalManager.ChangeEntryState("codex/tutorials/exploration/fasttravel", "gameJournalCodexEntry", gameJournalEntryState.Active, JournalNotifyOption.Notify);
-            journalManager.ChangeEntryState("codex/tutorials/exploration/fasttravel/fasttravel_desc", "gameJournalCodexDescription", gameJournalEntryState.Active, JournalNotifyOption.Notify);
-
-            journalManager.ChangeEntryState("codex/tutorials/exploration/fasttravel_metrogatesonly", "gameJournalCodexEntry", gameJournalEntryState.Inactive, JournalNotifyOption.Notify);
-            journalManager.ChangeEntryState("codex/tutorials/exploration/fasttravel_metrogatesonly/desc", "gameJournalCodexDescription", gameJournalEntryState.Inactive, JournalNotifyOption.Notify);
-
-        } else if Equals(Settings.fastTravelSettingV2, DFFastTravelSetting.Disabled) {
-            journalManager.ChangeEntryState("codex/tutorials/exploration/fasttravel", "gameJournalCodexEntry", gameJournalEntryState.Inactive, JournalNotifyOption.Notify);
-            journalManager.ChangeEntryState("codex/tutorials/exploration/fasttravel/fasttravel_desc", "gameJournalCodexDescription", gameJournalEntryState.Inactive, JournalNotifyOption.Notify);
-
-            journalManager.ChangeEntryState("codex/tutorials/exploration/fasttravel_metrogatesonly", "gameJournalCodexEntry", gameJournalEntryState.Inactive, JournalNotifyOption.Notify);
-            journalManager.ChangeEntryState("codex/tutorials/exploration/fasttravel_metrogatesonly/desc", "gameJournalCodexDescription", gameJournalEntryState.Inactive, JournalNotifyOption.Notify);
-        } else if Equals(Settings.fastTravelSettingV2, DFFastTravelSetting.DisabledAllowMetro) {
-            journalManager.ChangeEntryState("codex/tutorials/exploration/fasttravel", "gameJournalCodexEntry", gameJournalEntryState.Inactive, JournalNotifyOption.Notify);
-            journalManager.ChangeEntryState("codex/tutorials/exploration/fasttravel/fasttravel_desc", "gameJournalCodexDescription", gameJournalEntryState.Inactive, JournalNotifyOption.Notify);
-
-            journalManager.ChangeEntryState("codex/tutorials/exploration/fasttravel_metrogatesonly", "gameJournalCodexEntry", gameJournalEntryState.Active, JournalNotifyOption.Notify);
-            journalManager.ChangeEntryState("codex/tutorials/exploration/fasttravel_metrogatesonly/desc", "gameJournalCodexDescription", gameJournalEntryState.Active, JournalNotifyOption.Notify);
-        }
+        //#if feature:dark_future_general
+        DFCodex.UpdateEntries();
+        //#endif
     }
 
     private final func DoPreStartUpTasks() -> Void {

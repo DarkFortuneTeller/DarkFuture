@@ -132,6 +132,7 @@ public enum DFItemBenefitRestrictedNotificationType {
 //
 public func DFGetHasNausea() -> Bool {
     //DFProfile();
+
     //#if feature:nerve
     return DFNerveSystem.Get().GetHasNausea();
     //#else

@@ -15,9 +15,11 @@ import DarkFuture.Needs.{
     DFHydrationSystem,
     DFEnergySystem
 }
+
 //#if feature:biocorruption
 import DarkFuture.Conditions.DFBiocorruptionConditionSystem
 //#endif
+
 import DarkFuture.System.{
     DFSystem,
     IsSystemEnabledAndRunning
@@ -31,6 +33,7 @@ import DarkFuture.Services.{
     DFManagedEffectStackCountDef,
     DFManagedEffectStackCountMode
 }
+
 //#if feature:cyberware
 import DarkFuture.Services.DFCyberwareService
 //#endif
@@ -46,6 +49,7 @@ public struct DFStatsBarData {
 //
 public func DFShouldShowEuphoriaBuildUpBar(hideIfEuphoric: Bool) -> Bool {
     //DFProfile();
+
     //#if feature:biocorruption
     let BiocorruptionCondition: ref<DFBiocorruptionConditionSystem> = DFBiocorruptionConditionSystem.Get();
     return IsSystemEnabledAndRunning(BiocorruptionCondition) && BiocorruptionCondition.GetConditionLevel() > 0u && (!hideIfEuphoric || !BiocorruptionCondition.GetHasEuphoria());
@@ -58,6 +62,7 @@ public func DFShouldShowEuphoriaBuildUpBar(hideIfEuphoric: Bool) -> Bool {
 //
 public func DFGetNarcoticExcessStacksAllowedBonus() -> Int32 {
     //DFProfile();
+
     //#if feature:cyberware
     return DFCyberwareService.Get().GetNarcoticExcessStacksAllowedBonus();
     //#else
