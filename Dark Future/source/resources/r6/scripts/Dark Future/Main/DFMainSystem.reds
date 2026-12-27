@@ -19,6 +19,8 @@ import DarkFuture.Services.{
     DFAnimationService
 }
 import DarkFuture.Gameplay.{
+    DFAlwaysOnEffects,
+    DFCarryWeight,
     DFInteractionSystem,
     DFVehicleSleepSystem,
     DFVehicleSummonSystem,
@@ -165,18 +167,6 @@ protected cb func OnInitialize() -> Bool {
     DFMainSystem.DispatchPlayerDeathEvent();
 
     return val;
-}
-
-@wrapMethod(PlayerDevelopmentData)
-private final const func ModifyProficiencyLevel(proficiencyIndex: Int32, isDebug: Bool, opt levelIncrease: Int32) -> Void {
-    //DFProfile();
-    wrappedMethod(proficiencyIndex, isDebug, levelIncrease);
-
-    let strengthSkillIndex: Int32 = this.GetProficiencyIndexByType(gamedataProficiencyType.StrengthSkill);
-    if Equals(strengthSkillIndex, proficiencyIndex) {
-        DFLogNoSystem(DFSystemlessDebugEnabled(), this, "ModifyProficiencyLevel: Updating Strength Skill Proficiency Carry Weight bonus.");
-        DFMainSystem.Get().UpdateStrengthSkillBonuses();
-    }
 }
 
 public class MainSystemPlayerDeathEvent extends CallbackSystemEvent {
@@ -526,39 +516,21 @@ public final class DFMainSystem extends ScriptableSystem {
 
     private final func RefreshAlwaysOnEffects() -> Void {
         //DFProfile();
-        let settings: ref<DFSettings> = DFSettings.Get();
-        if settings.mainSystemEnabled {
-            StatusEffectHelper.ApplyStatusEffect(this.player, t"DarkFutureStatusEffect.DarkFutureAlwaysOnStaminaRegen");
 
-            if Equals(settings.reducedCarryWeight, DFReducedCarryWeightAmount.Full) {
-                if !StatusEffectSystem.ObjectHasStatusEffect(this.player, t"DarkFutureStatusEffect.DarkFutureAlwaysOnCarryCapacityFull") {
-                    StatusEffectHelper.ApplyStatusEffect(this.player, t"DarkFutureStatusEffect.DarkFutureAlwaysOnCarryCapacityFull");
-                }
-            } else {
-                StatusEffectHelper.RemoveStatusEffect(this.player, t"DarkFutureStatusEffect.DarkFutureAlwaysOnCarryCapacityFull");
-            }
-
-            if Equals(settings.reducedCarryWeight, DFReducedCarryWeightAmount.Half) {
-                if !StatusEffectSystem.ObjectHasStatusEffect(this.player, t"DarkFutureStatusEffect.DarkFutureAlwaysOnCarryCapacityHalf") {
-                    StatusEffectHelper.ApplyStatusEffect(this.player, t"DarkFutureStatusEffect.DarkFutureAlwaysOnCarryCapacityHalf");
-                }
-            } else {
-                StatusEffectHelper.RemoveStatusEffect(this.player, t"DarkFutureStatusEffect.DarkFutureAlwaysOnCarryCapacityHalf");
-            }
-
-        } else {
-            StatusEffectHelper.RemoveStatusEffect(this.player, t"DarkFutureStatusEffect.DarkFutureAlwaysOnCarryCapacity");
-        }
-
-        this.UpdateStrengthSkillBonuses();
+        //#if feature:dark_future_general
+        DFAlwaysOnEffects.Refresh(this.player, this.debugEnabled);
+        //#endif
     }
 
     public final func OnSettingChanged(changedSettings: array<String>) -> Void {
         //DFProfile();
         let settings: ref<DFSettings> = DFSettings.Get();
-        if ArrayContains(changedSettings, "reducedCarryWeight") {
+
+        //#if feature:dark_future_general
+        if DFAlwaysOnEffects.ShouldRefresh(changedSettings) {
             this.RefreshAlwaysOnEffects();
         }
+        //#endif
 
         if ArrayContains(changedSettings, "mainSystemEnabled") {
             if settings.mainSystemEnabled {
@@ -572,45 +544,10 @@ public final class DFMainSystem extends ScriptableSystem {
 
     public final func UpdateStrengthSkillBonuses() -> Void {
         //DFProfile();
-        let developmentData: ref<PlayerDevelopmentData> = PlayerDevelopmentSystem.GetInstance(this.player).GetDevelopmentData(this.player);
-        let newLevel: Int32 = developmentData.GetProficiencyLevel(gamedataProficiencyType.StrengthSkill);
-        StatusEffectHelper.RemoveStatusEffectsWithTag(this.player, n"DarkFutureStrengthSkillCarryWeightPenalty");
-        DFLogNoSystem(this.debugEnabled, this, "    Solo Skill: " + ToString(newLevel));
 
-        let strengthSkillLevel5NewBonus: Int32;
-        let strengthSkillLevel25NewBonus: Int32;
-
-        let reducedCarryWeightSettingValue: DFReducedCarryWeightAmount = DFSettings.Get().reducedCarryWeight;
-        if Equals(reducedCarryWeightSettingValue, DFReducedCarryWeightAmount.Full) {
-            strengthSkillLevel5NewBonus = 20;
-            strengthSkillLevel25NewBonus = 30;
-            if newLevel >= 25 {
-                StatusEffectHelper.ApplyStatusEffect(this.player, t"DarkFutureStatusEffect.StrengthSkillPenaltyFull25");
-
-            } else if newLevel >= 5 {
-                StatusEffectHelper.ApplyStatusEffect(this.player, t"DarkFutureStatusEffect.StrengthSkillPenaltyFull5");
-            }
-
-        } else if Equals(reducedCarryWeightSettingValue, DFReducedCarryWeightAmount.Half) {
-            strengthSkillLevel5NewBonus = 25;
-            strengthSkillLevel25NewBonus = 50;
-            if newLevel >= 25 {
-                StatusEffectHelper.ApplyStatusEffect(this.player, t"DarkFutureStatusEffect.StrengthSkillPenaltyHalf25");
-
-            } else if newLevel >= 5 {
-                StatusEffectHelper.ApplyStatusEffect(this.player, t"DarkFutureStatusEffect.StrengthSkillPenaltyHalf5");
-            }
-
-        } else if Equals(reducedCarryWeightSettingValue, DFReducedCarryWeightAmount.Off) {
-            strengthSkillLevel5NewBonus = 50;
-            strengthSkillLevel25NewBonus = 100;
-        }
-
-        // Update the descriptions in the Skill Proficiencies UI
-        TweakDBManager.SetFlat(t"Proficiencies.StrengthSkill_inline1.intValues", [strengthSkillLevel5NewBonus]);
-        TweakDBManager.SetFlat(t"Proficiencies.StrengthSkill_inline7.intValues", [strengthSkillLevel25NewBonus]);
-        TweakDBManager.UpdateRecord(t"Proficiencies.StrengthSkill_inline1");
-        TweakDBManager.UpdateRecord(t"Proficiencies.StrengthSkill_inline7");
+        //#if feature:carry_weight
+        DFCarryWeight.UpdateStrengthSkillBonuses(this.player, this.debugEnabled);
+        //#endif
     }
 
     public final func CheckForInvalidConfiguration() -> Void {

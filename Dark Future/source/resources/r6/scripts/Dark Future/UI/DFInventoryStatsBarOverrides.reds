@@ -54,7 +54,7 @@ public func DFShouldShowEuphoriaBuildUpBar(hideIfEuphoric: Bool) -> Bool {
     let BiocorruptionCondition: ref<DFBiocorruptionConditionSystem> = DFBiocorruptionConditionSystem.Get();
     return IsSystemEnabledAndRunning(BiocorruptionCondition) && BiocorruptionCondition.GetConditionLevel() > 0u && (!hideIfEuphoric || !BiocorruptionCondition.GetHasEuphoria());
     //#else
-    //    return false;
+    //return false;
     //#endif
 }
 
@@ -66,7 +66,7 @@ public func DFGetNarcoticExcessStacksAllowedBonus() -> Int32 {
     //#if feature:cyberware
     return DFCyberwareService.Get().GetNarcoticExcessStacksAllowedBonus();
     //#else
-    //    return 0;
+    //return 0;
     //#endif
 }
 

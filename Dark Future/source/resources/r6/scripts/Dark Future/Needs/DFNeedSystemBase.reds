@@ -136,7 +136,7 @@ public func DFGetHasNausea() -> Bool {
     //#if feature:nerve
     return DFNerveSystem.Get().GetHasNausea();
     //#else
-    //    return false;
+    //return false;
     //#endif
 }
 
