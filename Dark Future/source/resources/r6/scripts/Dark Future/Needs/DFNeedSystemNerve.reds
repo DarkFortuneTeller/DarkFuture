@@ -222,6 +222,13 @@ public class RemoveNarcoticFXCallback extends DFDelayCallback {
     }
 }
 
+public class NerveSystemEuphoriaDepletedFromTimeSkipEvent extends CallbackSystemEvent {
+    public static func Create() -> ref<NerveSystemEuphoriaDepletedFromTimeSkipEvent> {
+        //DFProfile();
+        return new NerveSystemEuphoriaDepletedFromTimeSkipEvent();
+    }
+}
+
 class DFNerveSystemEventListener extends DFNeedSystemEventListener {
     private func GetSystemInstance() -> wref<DFNeedSystemBase> {
         //DFProfile();
@@ -234,6 +241,11 @@ public final class DFNerveSystem extends DFNeedSystemBase {
     private let HydrationSystem: ref<DFHydrationSystem>;
     private let NutritionSystem: ref<DFNutritionSystem>;
     private let EnergySystem: ref<DFEnergySystem>;
+    private let CyberwareService: ref<DFCyberwareService>;
+    private let AlcoholAddictionSystem: ref<DFAlcoholAddictionSystem>;
+    private let NicotineAddictionSystem: ref<DFNicotineAddictionSystem>;
+    private let NarcoticAddictionSystem: ref<DFNarcoticAddictionSystem>;
+    private let BiocorruptionConditionSystem: ref<DFBiocorruptionConditionSystem>;
     private let HumanityLossConditionSystem: ref<DFHumanityLossConditionSystem>;
 
     private const let nerveAmountOnVehicleKnockdown: Float = 2.0;
@@ -312,6 +324,11 @@ public final class DFNerveSystem extends DFNeedSystemBase {
         this.HydrationSystem = DFHydrationSystem.GetInstance(gameInstance);
         this.NutritionSystem = DFNutritionSystem.GetInstance(gameInstance);
         this.EnergySystem = DFEnergySystem.GetInstance(gameInstance);
+        this.CyberwareService = DFCyberwareService.GetInstance(gameInstance);
+        this.NicotineAddictionSystem = DFNicotineAddictionSystem.GetInstance(gameInstance);
+        this.AlcoholAddictionSystem = DFAlcoholAddictionSystem.GetInstance(gameInstance);
+        this.NarcoticAddictionSystem = DFNarcoticAddictionSystem.GetInstance(gameInstance);
+        this.BiocorruptionConditionSystem = DFBiocorruptionConditionSystem.GetInstance(gameInstance);
         this.HumanityLossConditionSystem = DFHumanityLossConditionSystem.GetInstance(gameInstance);
     }
 
@@ -411,6 +428,20 @@ public final class DFNerveSystem extends DFNeedSystemBase {
 
         this.QueueContextuallyDelayedNeedValueChange(queuedChange);
     }
+
+    //#if feature:biocorruption
+    private final func OnTimeSkipTargetApplied(changeValueProps: DFChangeNeedValueProps, oldOvercharge: Float) -> Void {
+        //DFProfile();
+        this.BiocorruptionConditionSystem.UpdateBiocorruptionDataFromTimeskipSerializedWithNerveUpdate(changeValueProps.biocorruptionData);
+        this.BiocorruptionConditionSystem.RefreshEuphoria();
+        this.BiocorruptionConditionSystem.RefreshCrashStatusEffectAndUpdateLimit(true);
+
+        if oldOvercharge > 0.0 && this.needValueOvercharge == 0.0 {
+            // If this would cause the player to experience Withdrawal symptoms, update that now.
+            GameInstance.GetCallbackSystem().DispatchEvent(NerveSystemEuphoriaDepletedFromTimeSkipEvent.Create());
+        }
+    }
+    //#endif
 
     private final func HandleOverchargeDepleted() -> Void {
         //DFProfile();

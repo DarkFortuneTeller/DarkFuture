@@ -10,12 +10,7 @@ import DarkFuture.Main.{
     DFNeedsDatum,
     DFNeedChangeDatum
 }
-import DarkFuture.Needs.{
-    DFNerveSystem
-}
-import DarkFuture.Conditions.{
-    DFBiocorruptionConditionSystem
-}
+import DarkFuture.Needs.DFGetHasNausea
 import DarkFuture.Services.{
     DFNotificationService,
     DFPlayerStateService
@@ -67,7 +62,7 @@ public final static func CanUse(const itemData: script_ref<InventoryItemData>, p
             // Dark Future 3.0 - Simplification, only block eating when Nauseous, to avoid needing to support vomiting due to world interactions
             // when drinking.
             let isFood: Bool = consumable.HasTag(n"Food");
-            if isFood && DFNerveSystem.Get().GetHasNausea() {
+            if isFood && DFGetHasNausea() {
                 DFNotificationService.Get().backpackController.DarkFutureCustomBackpackNotificationOverride = DFBackpackNotificationType.CannotUseNausea;
                 canUse = false;
 
@@ -121,7 +116,7 @@ public final static func CanUse(itemData: wref<UIInventoryItem>, playerPuppet: w
             // Dark Future 3.0 - Simplification, only block eating when Nauseous, to avoid needing to support vomiting due to world interactions
             // when drinking.
             let isFood: Bool = itemData.m_realItemData.HasTag(n"Food");
-            if isFood && DFNerveSystem.Get().GetHasNausea() {
+            if isFood && DFGetHasNausea() {
                 DFNotificationService.Get().backpackController.DarkFutureCustomBackpackNotificationOverride = DFBackpackNotificationType.CannotUseNausea;
                 canUse = false;
 
@@ -231,7 +226,7 @@ protected cb func OnUINotification(evt: ref<UIMenuNotificationEvent>) -> Bool {
 public func IsVisible(const context: script_ref<GetActionsContext>, objectActionsCallbackController: wref<gameObjectActionsCallbackController>) -> Bool {
     //DFProfile();
 
-    if DFPlayerStateService.Get().GetInOverdose() || (DFNerveSystem.Get().GetHasNausea() && this.GetItemData().HasTag(n"Food")) {
+    if DFPlayerStateService.Get().GetInOverdose() || (DFGetHasNausea() && this.GetItemData().HasTag(n"Food")) {
         return false;
     }
 

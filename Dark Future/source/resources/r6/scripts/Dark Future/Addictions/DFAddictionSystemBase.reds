@@ -45,7 +45,10 @@ import DarkFuture.Services.{
     DFAddictionType,
     DFManagedEffectType
 }
-import DarkFuture.Needs.DFNerveSystem
+import DarkFuture.Needs.{
+    DFNerveSystem,
+    NerveSystemEuphoriaDepletedFromTimeSkipEvent
+}
 import DarkFuture.Conditions.DFBiocorruptionConditionSystem
 
 public enum DFAddictionEventType {
@@ -123,6 +126,7 @@ public abstract class DFAddictionSystemEventListener extends DFSystemEventListen
         GameInstance.GetCallbackSystem().RegisterCallback(NameOf<PlayerStateServiceAddictionTreatmentEffectAppliedOrRemovedEvent>(), this, n"OnPlayerStateServiceAddictionTreatmentEffectAppliedOrRemovedEvent", true);
         GameInstance.GetCallbackSystem().RegisterCallback(NameOf<PlayerStateServiceAddictionManagedEffectAppliedEvent>(), this, n"OnPlayerStateServiceAddictionManagedEffectAppliedEvent", true);
         GameInstance.GetCallbackSystem().RegisterCallback(NameOf<PlayerStateServiceAddictionManagedEffectRemovedEvent>(), this, n"OnPlayerStateServiceAddictionManagedEffectRemovedEvent", true);
+        GameInstance.GetCallbackSystem().RegisterCallback(NameOf<NerveSystemEuphoriaDepletedFromTimeSkipEvent>(), this, n"OnNerveSystemEuphoriaDepletedFromTimeSkipEvent", true);
     }
 
     private cb func OnGameStateServiceSceneTierChangedEvent(event: ref<DFGameStateServiceSceneTierChangedEvent>) {
@@ -163,6 +167,11 @@ public abstract class DFAddictionSystemEventListener extends DFSystemEventListen
     private cb func OnPlayerStateServiceAddictionManagedEffectRemovedEvent(event: ref<PlayerStateServiceAddictionManagedEffectRemovedEvent>) {
         //DFProfile();
         this.GetSystemInstance().OnAddictionManagedEffectRemoved(event.GetType());
+    }
+
+    private cb func OnNerveSystemEuphoriaDepletedFromTimeSkipEvent(event: ref<NerveSystemEuphoriaDepletedFromTimeSkipEvent>) {
+        //DFProfile();
+        this.GetSystemInstance().OnEuphoriaDepletedFromTimeSkip();
     }
 }
 
@@ -316,6 +325,13 @@ public abstract class DFAddictionSystemBase extends DFSystem {
         //DFProfile();
         if DFRunGuard(this) { return; }
         DFLog(this, "OnAddictionTreatmentEffectAppliedOrRemoved");
+
+        this.ReevaluateSystem();
+    }
+
+    public final func OnEuphoriaDepletedFromTimeSkip() -> Void {
+        //DFProfile();
+        if DFRunGuard(this) { return; }
 
         this.ReevaluateSystem();
     }

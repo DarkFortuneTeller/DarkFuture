@@ -37,15 +37,18 @@ import DarkFuture.Addictions.{
     DFAddictionSystemBase
 }
 import DarkFuture.Needs.{
+    DFGetHasEuphoria,
     DFHydrationSystem,
     DFNutritionSystem,
     DFEnergySystem,
-    DFNerveSystem,
     DFChangeNeedValueProps,
     DFNeedChangeUIFlags
 }
-import DarkFuture.Conditions.DFBiocorruptionConditionSystem
 import DarkFuture.Gameplay.DFInteractionSystem
+
+//#if feature:nerve
+import DarkFuture.Needs.DFNerveSystem
+//#endif
 
 //#if feature:humanity_loss
 import DarkFuture.Conditions.DFHumanityLossConditionSystem
@@ -573,11 +576,9 @@ public final class DFPlayerStateService extends DFSystem {
     private let GameStateService: ref<DFGameStateService>;
     private let NotificationService: ref<DFNotificationService>;
     private let AnimationService: ref<DFAnimationService>;
-    private let CyberwareService: ref<DFCyberwareService>;
     private let NicotineAddictionSystem: ref<DFNicotineAddictionSystem>;
     private let AlcoholAddictionSystem: ref<DFAlcoholAddictionSystem>;
     private let NarcoticAddictionSystem: ref<DFNarcoticAddictionSystem>;
-    private let BiocorruptionConditionSystem: ref<DFBiocorruptionConditionSystem>;
 
     public let PSMBlackboard: ref<IBlackboard>;
     private let BlackboardDefs: ref<AllBlackboardDefinitions>;
@@ -1051,11 +1052,9 @@ public final class DFPlayerStateService extends DFSystem {
         this.GameStateService = DFGameStateService.GetInstance(gameInstance);
         this.NotificationService = DFNotificationService.GetInstance(gameInstance);
         this.AnimationService = DFAnimationService.GetInstance(gameInstance);
-        this.CyberwareService = DFCyberwareService.GetInstance(gameInstance);
         this.NicotineAddictionSystem = DFNicotineAddictionSystem.GetInstance(gameInstance);
         this.AlcoholAddictionSystem = DFAlcoholAddictionSystem.GetInstance(gameInstance);
         this.NarcoticAddictionSystem = DFNarcoticAddictionSystem.GetInstance(gameInstance);
-        this.BiocorruptionConditionSystem = DFBiocorruptionConditionSystem.GetInstance(gameInstance);
     }
 
     public func InitSpecific(attachedPlayer: ref<PlayerPuppet>) -> Void {
@@ -1608,7 +1607,7 @@ public final class DFPlayerStateService extends DFSystem {
 
     public final func HasEuphoria() -> Bool {
         //DFProfile();
-        return this.NerveSystem.GetOverchargeValue() > 0.0;
+        return DFGetHasEuphoria();
     }
 
     //
@@ -1865,10 +1864,12 @@ public final class DFPlayerStateService extends DFSystem {
 
             DFLog(this, "stacksToApply (after Active): " + ToString(stacksToApplyAfterActive));
 
+            //#if feature:cyberware
             // Cyberware bonus.
             if Equals(managedEffect.type, DFManagedEffectType.Narcotic) && stacksAvailable > 0 {
-                stacksToApplyAfterActive -= this.CyberwareService.GetNarcoticExcessStacksAllowedBonus();
+                stacksToApplyAfterActive -= DFCyberwareService.Get().GetNarcoticExcessStacksAllowedBonus();
             }
+            //#endif
 
             if stacksToApplyAfterActive > 0 {
                 pipelineResult.triggerExcessStackEffect = true;
@@ -1949,16 +1950,25 @@ public final class DFPlayerStateService extends DFSystem {
         }
     }
 
+    public final func GetEnergyChangePerActiveStack(type: DFManagedEffectType, itemDef: DFManagedEffectItemDefinition) -> Float {
+        //DFProfile();
+        let energyToChange: Float = itemDef.energyChangeWhileActive;
+
+        //#if feature:cyberware
+        // Cyberware bonus.
+        if Equals(type, DFManagedEffectType.Alcohol) {
+            energyToChange += DFCyberwareService.Get().GetAlcoholEnergyLossBonus();
+        }
+        //#endif
+
+        return energyToChange;
+    }
+
     private final func ApplyManagedEffectStacks(type: DFManagedEffectType, itemDef: DFManagedEffectItemDefinition, stateIdx: Int32, stacksToApply: Int32, animateUI: Bool) -> Void {
         //DFProfile();
         let j: Int32 = 0;
         while j < stacksToApply {
-            let energyToChange: Float = itemDef.energyChangeWhileActive;
-
-            // Cyberware bonus.
-            if Equals(type, DFManagedEffectType.Alcohol) {
-                energyToChange += this.CyberwareService.GetAlcoholEnergyLossBonus();
-            }
+            let energyToChange: Float = this.GetEnergyChangePerActiveStack(type, itemDef);
 
             // Handle if the Energy change would exceed the min or the max.
             let energyValue: Float = this.EnergySystem.GetNeedValue();
@@ -1978,10 +1988,12 @@ public final class DFPlayerStateService extends DFSystem {
             props.uiFlags = uiFlags;
             this.EnergySystem.ChangeNeedValue(energyToChange, props);
 
+            //#if feature:nerve
             let nerveToChange: Float = itemDef.nerveChangeWhenApplied;
             if nerveToChange > 0.0 {
                 this.NerveSystem.ChangeNeedValue(nerveToChange, props);
             }
+            //#endif
 
             // Mutate state.
             ArrayPush(this.managedEffectsState[stateIdx].activeEffectEnergyChanges, energyToChange);
@@ -2284,7 +2296,7 @@ public final class DFPlayerStateService extends DFSystem {
 
                 changeNeedValueProps.uiFlags = uiFlags;
 
-                if this.BiocorruptionConditionSystem.GetHasEuphoria() && energyToChange > 0.0 {
+                if DFGetHasEuphoria() && energyToChange > 0.0 {
                     // If under Euphoria, instead of removing the amount, add it to the delayed need loss pool.
                     // TODO - Make sure timeskip also does this
                     // TODO - Euphoria should be utilizing Lasting effects, verify

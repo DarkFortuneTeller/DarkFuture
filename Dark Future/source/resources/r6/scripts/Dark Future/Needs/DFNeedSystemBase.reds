@@ -25,20 +25,9 @@ import DarkFuture.Main.{
     DFBiocorruptionDatum,
     MainSystemItemConsumedEvent
 }
-import DarkFuture.Addictions.{
-    DFAlcoholAddictionSystem,
-    DFNicotineAddictionSystem,
-    DFNarcoticAddictionSystem
-}
-import DarkFuture.Conditions.{
-    DFBiocorruptionConditionSystem,
-    BiocorruptionApplyDelayedNeedLossEvent,
-    DFBiocorruptionDelayedNeedLossDatum
-}
 import DarkFuture.Gameplay.DFInteractionSystem
 import DarkFuture.Services.{
     DFPlayerStateService,
-    DFCyberwareService,
     DFGameStateService,
     GameState,
     DFGameStateServiceSceneTierChangedEvent,
@@ -50,13 +39,20 @@ import DarkFuture.Services.{
     DFTutorial,
     DFNotification,
     DFAudioCue
-
 }
 import DarkFuture.UI.{
     DFNeedHUDUIUpdate,
     DFHUDBarType,
     HUDSystemUpdateUIRequestEvent
 }
+
+//#if feature:biocorruption
+import DarkFuture.Conditions.{
+    DFBiocorruptionConditionSystem,
+    BiocorruptionApplyDelayedNeedLossEvent,
+    DFBiocorruptionDelayedNeedLossDatum
+}
+//#endif
 
 public enum DFNeedType {
   None = 0,
@@ -135,6 +131,18 @@ public func DFGetHasNausea() -> Bool {
 
     //#if feature:nerve
     return DFNerveSystem.Get().GetHasNausea();
+    //#else
+    //return false;
+    //#endif
+}
+
+//  Euphoria defers basic need loss while Nerve is overcharged.
+//
+public func DFGetHasEuphoria() -> Bool {
+    //DFProfile();
+
+    //#if feature:nerve
+    return DFNerveSystem.Get().GetOverchargeValue() > 0.0;
     //#else
     //return false;
     //#endif
@@ -384,7 +392,10 @@ public abstract class DFNeedSystemEventListener extends DFSystemEventListener {
         GameInstance.GetCallbackSystem().RegisterCallback(NameOf<DFGameStateServiceFuryChangedEvent>(), this, n"OnGameStateServiceFuryChangedEvent", true);
         GameInstance.GetCallbackSystem().RegisterCallback(NameOf<DFGameStateServiceCyberspaceChangedEvent>(), this, n"OnGameStateServiceCyberspaceChangedEvent", true);
         GameInstance.GetCallbackSystem().RegisterCallback(NameOf<HUDSystemUpdateUIRequestEvent>(), this, n"OnHUDSystemUpdateUIRequestEvent", true);
+
+        //#if feature:biocorruption
         GameInstance.GetCallbackSystem().RegisterCallback(NameOf<BiocorruptionApplyDelayedNeedLossEvent>(), this, n"OnBiocorruptionApplyDelayedNeedLossEvent", true);
+        //#endif
     }
 
     private cb func OnMainSystemItemConsumedEvent(event: ref<MainSystemItemConsumedEvent>) {
@@ -412,10 +423,12 @@ public abstract class DFNeedSystemEventListener extends DFSystemEventListener {
         this.GetSystemInstance().UpdateNeedHUDUI();
     }
 
+    //#if feature:biocorruption
     private cb func OnBiocorruptionApplyDelayedNeedLossEvent(event: ref<BiocorruptionApplyDelayedNeedLossEvent>) {
         //DFProfile();
         this.GetSystemInstance().ApplyDelayedNeedLoss(event.data);
     }
+    //#endif
 }
 
 public abstract class DFNeedSystemBase extends DFSystem {
@@ -428,12 +441,7 @@ public abstract class DFNeedSystemBase extends DFSystem {
     private let InteractionSystem: ref<DFInteractionSystem>;
     public let GameStateService: ref<DFGameStateService>;
     public let NotificationService: ref<DFNotificationService>;
-    public let CyberwareService: ref<DFCyberwareService>;
     public let PlayerStateService: ref<DFPlayerStateService>;
-    public let AlcoholAddictionSystem: ref<DFAlcoholAddictionSystem>;
-    public let NicotineAddictionSystem: ref<DFNicotineAddictionSystem>;
-    public let NarcoticAddictionSystem: ref<DFNarcoticAddictionSystem>;
-    public let BiocorruptionConditionSystem: ref<DFBiocorruptionConditionSystem>;
 
     public let needStageThresholdDeficits: array<Float>;
     public let needStageStatusEffects: array<TweakDBID>;
@@ -521,12 +529,7 @@ public abstract class DFNeedSystemBase extends DFSystem {
         this.InteractionSystem = DFInteractionSystem.GetInstance(gameInstance);
         this.GameStateService = DFGameStateService.GetInstance(gameInstance);
         this.NotificationService = DFNotificationService.GetInstance(gameInstance);
-        this.CyberwareService = DFCyberwareService.GetInstance(gameInstance);
         this.PlayerStateService = DFPlayerStateService.GetInstance(gameInstance);
-        this.NicotineAddictionSystem = DFNicotineAddictionSystem.GetInstance(gameInstance);
-        this.AlcoholAddictionSystem = DFAlcoholAddictionSystem.GetInstance(gameInstance);
-        this.NarcoticAddictionSystem = DFNarcoticAddictionSystem.GetInstance(gameInstance);
-        this.BiocorruptionConditionSystem = DFBiocorruptionConditionSystem.GetInstance(gameInstance);
     }
 
     private func GetBlackboards(attachedPlayer: ref<PlayerPuppet>) -> Void {}
@@ -712,19 +715,45 @@ public abstract class DFNeedSystemBase extends DFSystem {
 
     public func GetNeedMaxAfterItemUse(itemRecord: wref<Item_Record>) -> Float {
         //DFProfile();
-        this.LogMissingOverrideError("GetNeedMaxAfterItemUse");
-        return this.needMax;
+        if !IsDefined(itemRecord) {
+            return 100.0;
+        }
+
+        return this.GetBasicNeedMaxWithCrashSuppression(itemRecord);
     }
 
     public func GetCalculatedNeedMax() -> Float {
         //DFProfile();
-        this.LogMissingOverrideError("GetCalculatedNeedMax");
-        return this.needMax;
+        return this.GetBasicNeedMaxWithCrashSuppression();
+    }
+
+    // Hydration and Nutrition share the Crash penalty. Energy and Nerve override both maximums.
+    private final func GetBasicNeedMaxWithCrashSuppression(opt itemRecord: wref<Item_Record>) -> Float {
+        //DFProfile();
+
+        //#if feature:biocorruption
+        let hasEuphoria: Bool = DFGetHasEuphoria();
+        if hasEuphoria {
+            return 100.0;
+        }
+
+        let biocorruption: ref<DFBiocorruptionConditionSystem> = DFBiocorruptionConditionSystem.Get();
+        let crashStacks: Int32 = Cast<Int32>(biocorruption.GetLastKnownCrashStackCount());
+        let suppressionStacks: Int32 = biocorruption.GetCrashSuppressionStackCount(itemRecord);
+        return this.GetCalculatedBasicNeedMaxInProvidedState(crashStacks, suppressionStacks, hasEuphoria);
+        //#else
+        //return 100.0;
+        //#endif
     }
 
     private func HandleOverchargeDepleted() -> Void {}
 
+    //#if feature:biocorruption
+    // Runs after applying overcharge and before recalculating the need maximum.
+    private func OnTimeSkipTargetApplied(changeValueProps: DFChangeNeedValueProps, oldOvercharge: Float) -> Void {}
+
     public func ApplyDelayedNeedLoss(data: DFBiocorruptionDelayedNeedLossDatum) -> Void {}
+    //#endif
 
     //
     //  RunGuard Protected Methods
@@ -854,18 +883,11 @@ public abstract class DFNeedSystemBase extends DFSystem {
             // Value Change
             newValue = ClampF(amount, 0.0, needMax);
 
-            if IsDefined(this as DFNerveSystem) && changeValueProps.isFromTimeskip {
-                this.BiocorruptionConditionSystem.UpdateBiocorruptionDataFromTimeskipSerializedWithNerveUpdate(changeValueProps.biocorruptionData);
-                this.BiocorruptionConditionSystem.RefreshEuphoria();
-                this.BiocorruptionConditionSystem.RefreshCrashStatusEffectAndUpdateLimit(true);
-
-                if oldOvercharge > 0.0 && this.needValueOvercharge == 0.0 {
-                    // If this would cause the player to experience Withdrawal symptoms, update that now.
-                    this.AlcoholAddictionSystem.ReevaluateSystem();
-                    this.NicotineAddictionSystem.ReevaluateSystem();
-                    this.NarcoticAddictionSystem.ReevaluateSystem();
-                }
+            //#if feature:biocorruption
+            if changeValueProps.isFromTimeskip {
+                this.OnTimeSkipTargetApplied(changeValueProps, oldOvercharge);
             }
+            //#endif
 
             // Re-check the Need Max; due to Overcharge, it could be different now.
             needMax = changeValueProps.maxOverride > 0.0 ? changeValueProps.maxOverride : this.GetCalculatedNeedMax();

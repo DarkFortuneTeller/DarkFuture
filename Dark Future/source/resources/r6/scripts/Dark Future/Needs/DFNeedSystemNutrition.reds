@@ -20,11 +20,6 @@ import DarkFuture.Main.{
     DFTimeSkipData,
     DFTimeSkipType
 }
-import DarkFuture.Addictions.DFAddictionSystemBase
-import DarkFuture.Conditions.{
-    DFBiocorruptionConditionSystem,
-    DFBiocorruptionDelayedNeedLossDatum
-}
 import DarkFuture.Services.{
     DFGameStateService,
     DFNotificationService,
@@ -39,10 +34,12 @@ import DarkFuture.Services.{
     DFManagedEffectItemDefinition
 }
 import DarkFuture.UI.DFHUDBarType
-import DarkFuture.Settings.{
-    DFSettings,
-    DFCrashAnimSetting
-}
+import DarkFuture.Settings.DFSettings
+
+//#if feature:biocorruption
+import DarkFuture.Conditions.DFBiocorruptionDelayedNeedLossDatum
+import DarkFuture.Settings.DFCrashAnimSetting
+//#endif
 
 @wrapMethod(PlayerPuppet)
 protected cb func OnStatusEffectApplied(evt: ref<ApplyStatusEffectEvent>) -> Bool {
@@ -133,7 +130,7 @@ public final class DFNutritionSystem extends DFNeedSystemBase {
         if !StatusEffectSystem.ObjectHasStatusEffect(this.player, this.GetBonusEffectTDBID()) {
             let props: DFChangeNeedValueProps;
 
-            if this.BiocorruptionConditionSystem.GetHasEuphoria() {
+            if DFGetHasEuphoria() {
                 props.delayPercent = 1.0;
             }
 
@@ -279,6 +276,7 @@ public final class DFNutritionSystem extends DFNeedSystemBase {
         return 100.0;
     }
 
+    //#if feature:biocorruption
     public final func ApplyDelayedNeedLoss(data: DFBiocorruptionDelayedNeedLossDatum) -> Void {
         //DFProfile();
         if data.depleteNutrition {
@@ -297,30 +295,7 @@ public final class DFNutritionSystem extends DFNeedSystemBase {
             this.currentDelayedNeedLoss = 0.0;
         }
     }
-
-    public final func GetNeedMaxAfterItemUse(itemRecord: wref<Item_Record>) -> Float {
-        //DFProfile();
-        let needMax: Float = 100.0;
-
-        if this.BiocorruptionConditionSystem.GetHasEuphoria() {
-            return needMax;
-        }
-
-        if IsDefined(itemRecord) {
-            let effectiveCrashStackCount: Int32 = Max(Cast<Int32>(this.BiocorruptionConditionSystem.GetLastKnownCrashStackCount()) - this.BiocorruptionConditionSystem.GetCrashSuppressionStackCount(itemRecord), 0);
-            needMax -= 5.0 * Cast<Float>(effectiveCrashStackCount);
-        }
-
-        return needMax;
-    }
-
-    public final func GetCalculatedNeedMax() -> Float {
-        //DFProfile();
-        return this.GetCalculatedBasicNeedMaxInProvidedState(
-                    Cast<Int32>(this.BiocorruptionConditionSystem.GetLastKnownCrashStackCount()),
-                    this.BiocorruptionConditionSystem.GetCrashSuppressionStackCount(),
-                    this.BiocorruptionConditionSystem.GetHasEuphoria());
-    }
+    //#endif
 
     //
     //  System-Specific Methods

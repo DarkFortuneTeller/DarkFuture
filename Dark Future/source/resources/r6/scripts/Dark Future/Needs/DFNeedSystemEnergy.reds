@@ -18,21 +18,14 @@ import DarkFuture.Utils.{
 import DarkFuture.Main.{
     DFNeedsDatum,
     DFNeedChangeDatum,
-    DFBiocorruptionDatum,
     DFTimeSkipData,
     DFTimeSkipType,
     DFEnergyChangePreview
-}
-import DarkFuture.Conditions.{
-    DFBiocorruptionConditionSystem,
-    DFBiocorruptionDelayedNeedLossDatum,
-    DFQueuedCrashType
 }
 import DarkFuture.Services.{
     DFGameStateService,
     DFNotificationService,
     DFPlayerStateService,
-    DFAnimationService,
     DFAudioCue,
     DFVisualEffect,
     DFBarUIDisplay,
@@ -44,19 +37,31 @@ import DarkFuture.Services.{
     DFManagedEffect,
     DFManagedEffectDefinition,
     DFManagedEffectStackCountDef,
-    DFManagedEffectPipelineResult,
-    DFCrashAnimMode,
-    DFCyberwareService
+    DFManagedEffectPipelineResult
 }
 import DarkFuture.UI.DFHUDBarType
 import DarkFuture.Settings.{
     DFSettings,
-    DFSleepQualitySetting,
-    DFCrashAnimSetting
+    DFSleepQualitySetting
 }
-import DarkFuture.Addictions.{
-    DFAddictionSystemBase
+
+//#if feature:biocorruption
+import DarkFuture.Main.DFBiocorruptionDatum
+import DarkFuture.Conditions.{
+    DFBiocorruptionConditionSystem,
+    DFBiocorruptionDelayedNeedLossDatum,
+    DFQueuedCrashType
 }
+import DarkFuture.Settings.DFCrashAnimSetting
+//#endif
+
+//#if feature:blackout
+import DarkFuture.Services.DFAnimationService
+//#endif
+
+//#if feature:crash
+import DarkFuture.Services.DFCrashAnimationService
+//#endif
 
 public enum DFStackCountExceedResult {
     Invalid = 0,
@@ -73,11 +78,8 @@ class DFEnergySystemEventListener extends DFNeedSystemEventListener {
 }
 
 public final class DFEnergySystem extends DFNeedSystemBase {
-    let AnimationService: ref<DFAnimationService>;
-    let NerveSystem: ref<DFNerveSystem>;
     let NutritionSystem: ref<DFNutritionSystem>;
     let HydrationSystem: ref<DFHydrationSystem>;
-    let QuestsSystem: ref<QuestsSystem>;
 
     public const let energyRecoverAmountSleeping: Float = 0.74;
     //private const let energyRecoverAmountBlackout: Float = 0.41;
@@ -145,11 +147,8 @@ public final class DFEnergySystem extends DFNeedSystemBase {
         super.GetSystems();
 
         let gameInstance: GameInstance = GetGameInstance();
-        this.AnimationService = DFAnimationService.GetInstance(gameInstance);
-        this.NerveSystem = DFNerveSystem.GetInstance(gameInstance);
         this.NutritionSystem = DFNutritionSystem.GetInstance(gameInstance);
         this.HydrationSystem = DFHydrationSystem.GetInstance(gameInstance);
-        this.QuestsSystem = GameInstance.GetQuestsSystem(gameInstance);
     }
 
     private final func RegisterListeners() -> Void {}
@@ -158,7 +157,16 @@ public final class DFEnergySystem extends DFNeedSystemBase {
     public func InitSpecific(attachedPlayer: ref<PlayerPuppet>) -> Void {
         //DFProfile();
         super.InitSpecific(attachedPlayer);
-        this.TryToSetupBlackoutWithCrash(true, 0u);
+
+        //#if feature:blackout
+        this.TryToSetupBlackout();
+        //#endif
+
+        //#if feature:crash
+        if this.GetNeedValue() > 0.0 {
+            DFCrashAnimationService.Get().TryToQueueCrashAfterEnergyChange(true, 0u);
+        }
+        //#endif
     }
 
     //
@@ -168,7 +176,7 @@ public final class DFEnergySystem extends DFNeedSystemBase {
         //DFProfile();
         let props: DFChangeNeedValueProps;
 
-        if this.BiocorruptionConditionSystem.GetHasEuphoria() {
+        if DFGetHasEuphoria() {
             props.delayPercent = 1.0;
         }
 
@@ -194,16 +202,19 @@ public final class DFEnergySystem extends DFNeedSystemBase {
         queuedChange.value = data.targetNeedValues.energy.value;
         queuedChange.targetDelayedValue = data.targetNeedValues.energy.delayedValue;
         queuedChange.isFromBlackout = Equals(data.timeSkipType, DFTimeSkipType.Blackout);
-        queuedChange.finalChangeInEuphoriaDepletion = true;
         queuedChange.targetValueMode = true;
         queuedChange.skipSevereNeedMessage = data.skipSevereNeedMessage;
         queuedChange.isFromTimeskip = true;
+
+        //#if feature:biocorruption
+        queuedChange.finalChangeInEuphoriaDepletion = true;
         queuedChange.highestCrashStackCountOnTimeskip = data.targetBiocorruptionValues.highestCrashStackCount;
 
         // To avoid race conditions, set this data from this update.
         if data.targetBiocorruptionValues.crashOccuredDuringTimeskip {
-            this.BiocorruptionConditionSystem.SetCrashQueued(DFQueuedCrashType.FromTimeskip);
+            DFBiocorruptionConditionSystem.Get().SetCrashQueued(DFQueuedCrashType.FromTimeskip);
         }
+        //#endif
 
         this.QueueContextuallyDelayedNeedValueChange(queuedChange);
 
@@ -334,6 +345,7 @@ public final class DFEnergySystem extends DFNeedSystemBase {
         return 100.0;
     }
 
+    //#if feature:biocorruption
     public final func ApplyDelayedNeedLoss(data: DFBiocorruptionDelayedNeedLossDatum) -> Void {
         //DFProfile();
         // Sets isFinalChangeInEuphoriaDepletion to True to signal that it's allowed to
@@ -371,6 +383,7 @@ public final class DFEnergySystem extends DFNeedSystemBase {
             }
         }
     }
+    //#endif
 
     public final func GetNeedMaxAfterItemUse(itemRecord: wref<Item_Record>) -> Float {
         //DFProfile();
@@ -394,10 +407,16 @@ public final class DFEnergySystem extends DFNeedSystemBase {
     public final func ChangeNeedValue(amount: Float, opt changeValueProps: DFChangeNeedValueProps) -> Void {
         //DFProfile();
         super.ChangeNeedValue(amount, changeValueProps);
-        // TODO: >>>>>>>>>>>> Ask the Biocorruption Condition, or whoever has the time skip info, for the latest data here regarding crash stacks.
 
-        let crashStackCountFromTimeskip: Uint32 = changeValueProps.highestCrashStackCountOnTimeskip;
-        this.TryToSetupBlackoutWithCrash(changeValueProps.finalChangeInEuphoriaDepletion, crashStackCountFromTimeskip);
+        //#if feature:blackout
+        this.TryToSetupBlackout();
+        //#endif
+
+        //#if feature:crash
+        if this.GetNeedValue() > 0.0 {
+            DFCrashAnimationService.Get().TryToQueueCrashAfterEnergyChange(changeValueProps.finalChangeInEuphoriaDepletion, changeValueProps.highestCrashStackCountOnTimeskip);
+        }
+        //#endif
 
         // If the Need Stage is high, enable impaired driving.
         // TODO - Make setting
@@ -408,39 +427,16 @@ public final class DFEnergySystem extends DFNeedSystemBase {
         }*/
     }
 
-    private final func TryToSetupBlackoutWithCrash(crashAllowed: Bool, crashStackCountFromTimeskip: Uint32) -> Void {
+    //#if feature:blackout
+    private final func TryToSetupBlackout() -> Void {
         //DFProfile();
-        let currentNeedValue: Float = this.GetNeedValue();
-
         // TODO - If Energy is restored while a blackout is pending, cancel the pending blackout and animation registration
-        if currentNeedValue == 0.0 && !this.blackoutNeedChangePending {
+        if this.GetNeedValue() == 0.0 && !this.blackoutNeedChangePending {
             this.blackoutNeedChangePending = true;
-
-            // Ensure that a vomit takes place, if necessary. If this Blackout turns out not to include a vomit,
-            // we'll get that data back after the event and can re-queue it at that time.
-            // TODO - Check Crash stack count
-            if NotEquals(this.BiocorruptionConditionSystem.GetCrashQueued(), DFQueuedCrashType.None) && this.BiocorruptionConditionSystem.GetConditionLevel() > 1u {
-                this.QuestsSystem.SetFact(this.AnimationService.GetNextBlackoutShouldIncludeCrashFact(), 1);
-
-                // If a Crash animation is already queued, unqueue it.
-                this.AnimationService.UnqueuePendingCrashAnim();
-            } else {
-                this.QuestsSystem.SetFact(this.AnimationService.GetNextBlackoutShouldIncludeCrashFact(), 0);
-            }
-
-            this.AnimationService.TryToQueueBlackoutAnimation();
-
-        } else if currentNeedValue > 0.0 {
-            if !this.AnimationService.IsBlackoutQueued() &&
-                NotEquals(this.BiocorruptionConditionSystem.GetCrashQueued(), DFQueuedCrashType.None) &&
-                crashAllowed {
-                // Looks like we changed Energy, and while we didn't black out, the Biocorruption Condition wants a
-                // Crash to occur. There are no more Energy changes coming related to Euphoria depletion, this was the last
-                // one. Since we're definitely not blacking out, queue a Crash animation instead.
-                this.AnimationService.TryToQueueCrashAnimation(DFCrashAnimMode.FromCrash, crashStackCountFromTimeskip);
-            }
+            DFAnimationService.Get().TryToQueueBlackoutAnimation();
         }
     }
+    //#endif
 
     public final func ReduceEnergyFromItem(energyAmount: Float, animateUI: Bool, opt unclampedEnergyAmount: Float) -> Void {
         //DFProfile();
@@ -586,11 +582,7 @@ public final class DFEnergySystem extends DFNeedSystemBase {
         // If no active effect applied, bail.
         if pipelineResult.activeStacksToApply == 0 { return r; }
 
-        let change: Float = pipelineResult.managedEffectItemDef.energyChangeWhileActive;
-        if Equals(pipelineResult.type, DFManagedEffectType.Alcohol) {
-            change += this.CyberwareService.GetAlcoholEnergyLossBonus();
-        }
-
+        let change: Float = this.PlayerStateService.GetEnergyChangePerActiveStack(pipelineResult.type, pipelineResult.managedEffectItemDef);
         r.change = Cast<Float>(pipelineResult.activeStacksToApply) * change;
 
         if pipelineResult.triggerExcessStackEffect {
@@ -709,7 +701,14 @@ public final class DFEnergySystem extends DFNeedSystemBase {
 
     public final func GetNeedChangeWithRecoverLimit(needValue: Float, timeSkipType: DFTimeSkipType, hasEuphoria: Bool, hasRestless: Bool, alreadyDelayedAmount: Float) -> DFNeedChangeWithRecoverLimit {
         //DFProfile();
-        let hasInsomniaNow: Bool = this.NerveSystem.GetNeedStage() >= this.NerveSystem.insomniaNeedStageThreshold;
+
+        //#if feature:nerve
+        let nerveSystem: ref<DFNerveSystem> = DFNerveSystem.Get();
+        let hasInsomniaNow: Bool = nerveSystem.GetNeedStage() >= nerveSystem.insomniaNeedStageThreshold;
+        //#else
+        //let hasInsomniaNow: Bool = false;
+        //#endif
+
         let hasHungerThirstPangsNow: Bool = this.NutritionSystem.GetNeedStage() >= this.NutritionSystem.hungerPangNeedStageThreshold || this.HydrationSystem.GetNeedStage() >= this.HydrationSystem.thirstPangNeedStageThreshold;
         let amountToChange: Float = 0.0;
         let delayedNeedLoss: Float = 0.0;

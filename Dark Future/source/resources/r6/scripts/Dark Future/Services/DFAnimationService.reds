@@ -647,7 +647,7 @@ public final class DFAnimationService extends DFSystem {
     //
     public final func TryToQueueBlackoutAnimation() -> Void {
         //DFProfile();
-        DFBlackoutSystem.Get().TryToQueueBlackoutAnimation();
+        DFBlackoutSystem.Get().RequestBlackoutFromEnergy();
     }
 
     public final func QueueBlackoutAnim(anim: DFBlackoutAnimDatum) -> Void {
