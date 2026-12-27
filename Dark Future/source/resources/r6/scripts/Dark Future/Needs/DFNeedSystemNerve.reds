@@ -257,8 +257,8 @@ public final class DFNerveSystem extends DFNeedSystemBase {
     private const let minDelayedNerveResult: Float = 10.0;
     private const let nauseaNeedStageThreshold: Int32 = 4;
     public const let insomniaNeedStageThreshold: Int32 = 3;
-    public const let nerveRecoverAmountSleeping: Float = 0.083333334;
-    public const let nerveRecoverAmountSleepingMax: Float = 100.0;
+    private const let nerveRecoverAmountSleeping: Float = 0.083333334;
+    private const let nerveRecoverAmountSleepingMax: Float = 100.0;
     private const let nerveRestoreInFuryOnKill: Float = 1.0;
     private const let boosterMemoryTraceNerveLossBonusMult: Float = 0.25;
     private const let boosterMemoryBlackMarketTraceNerveLossBonusMult: Float = 0.35;
@@ -888,6 +888,71 @@ public final class DFNerveSystem extends DFNeedSystemBase {
         }
 
         DFHUDSystem.Get().nerveBar.SetInDanger(danger);
+    }
+
+    public final func GetInitialTimeSkipState() -> DFNeedChangeDatum {
+        //DFProfile();
+        let state: DFNeedChangeDatum;
+        state.value = this.GetNeedValue();
+        state.overcharge = this.GetOverchargeValue();
+        state.ceiling = this.GetNeedMax();
+        return state;
+    }
+
+    public final func GetTimeSkipSoftCap() -> Float {
+        //DFProfile();
+
+        //#if feature:humanity_loss
+        let humanityLossLevel: Uint32 = this.HumanityLossConditionSystem.GetConditionLevel();
+        return this.HumanityLossConditionSystem.GetNerveSoftCapFromHumanityLossAtLevel(humanityLossLevel);
+        //#else
+        //return 100.0;
+        //#endif
+    }
+
+    public final func CalculateTimeSkipState(
+        state: DFNeedChangeDatum,
+        timeSkipType: DFTimeSkipType,
+        nerveSoftCap: Float,
+        hydration: Float,
+        nutrition: Float,
+        energy: Float
+    ) -> DFNeedChangeDatum {
+        //DFProfile();
+        let hydrationStage: Int32 = this.HydrationSystem.GetNeedStageAtValue(hydration);
+        let nutritionStage: Int32 = this.NutritionSystem.GetNeedStageAtValue(nutrition);
+        let energyStage: Int32 = this.EnergySystem.GetNeedStageAtValue(energy);
+
+        if state.overcharge > 0.0 {
+            // Euphoria depletes at a constant rate before Nerve.
+            state.overcharge += this.GetNerveChangeFromTimeInProvidedState(state.value, state.overcharge, hydrationStage, nutritionStage, energyStage);
+            if state.overcharge <= 0.0 {
+                // Allow any Addictions to progress their Withdrawals in the next iteration.
+                state.overcharge = 0.0;
+                DFLog(this, "CRASHED on this iter!");
+            }
+            return state;
+        }
+
+        // Don't change Nerve when blacking out. (Prevents dying after waking up)
+        if Equals(timeSkipType, DFTimeSkipType.Blackout) {
+            return state;
+        }
+
+        if Equals(timeSkipType, DFTimeSkipType.FullSleep) && state.value <= nerveSoftCap && hydrationStage < 3 && nutritionStage < 3 {
+            // Recover Nerve when sleeping in a bed.
+            state.value = MinF(state.value + this.nerveRecoverAmountSleeping, this.nerveRecoverAmountSleepingMax);
+            if state.value >= nerveSoftCap {
+                state.value = nerveSoftCap;
+                if nerveSoftCap < 100.0 {
+                    state.showLock = true;
+                }
+            }
+        } else {
+            state.value += this.GetNerveChangeFromTimeInProvidedState(state.value, state.overcharge, hydrationStage, nutritionStage, energyStage);
+        }
+
+        return state;
     }
 
     public final func GetNerveChangeFromTimeInProvidedState(nerveValue: Float, overchargeValue: Float, hydrationStage: Int32, nutritionStage: Int32, energyStage: Int32) -> Float {

@@ -36,14 +36,12 @@ import DarkFuture.Services.{
     DFGameStateService,
     DFPlayerStateService,
     DFNotificationService,
-    DFAnimationService,
     DFNotification,
     DFAudioCue,
     DFVisualEffect,
     DFNotificationCallback,
     DFManagedEffect,
     DFManagedEffectType,
-    DFCrashAnimMode,
     DFManagedEffectPipelineResult,
     DFManagedEffectMode
 }
@@ -51,12 +49,22 @@ import DarkFuture.Needs.{
     DFHydrationSystem,
     DFNutritionSystem,
     DFEnergySystem,
-    DFNerveSystem,
     DFNeedChangeUIFlags,
     DFChangeNeedValueProps,
     DFNeedChangeWithRecoverLimit,
     DFQueuedNeedValueChange
 }
+
+//#if feature:crash
+import DarkFuture.Services.{
+    DFAnimationService,
+    DFCrashAnimMode
+}
+//#endif
+
+//#if feature:nerve
+import DarkFuture.Needs.DFNerveSystem
+//#endif
 
 //#if feature:addictions
 import DarkFuture.Addictions.{
@@ -676,13 +684,17 @@ public final class DFInteractionSystem extends DFSystem {
         let calculatedNutritionMaxAtHour: Float = this.NutritionSystem.GetNeedMax();
         let calculatedEnergyAtHour: Float = this.EnergySystem.GetNeedValue();
         let calculatedEnergyMaxAtHour: Float = this.EnergySystem.GetNeedMax();
-        let calculatedNerveAtHour: Float = this.NerveSystem.GetNeedValue();
-        let calculatedEuphoriaAtHour: Float = this.NerveSystem.GetOverchargeValue();
-        let calculatedNerveMaxAtHour: Float = this.NerveSystem.GetNeedMax();
 
         let calculatedDelayedHydrationAtHour: Float = this.HydrationSystem.GetAccumulatedDelayedNeedLoss();
         let calculatedDelayedNutritionAtHour: Float = this.NutritionSystem.GetAccumulatedDelayedNeedLoss();
         let calculatedDelayedEnergyAtHour: Float = this.EnergySystem.GetAccumulatedDelayedNeedLoss();
+
+        //#if feature:nerve
+        let nerveState: DFNeedChangeDatum = this.NerveSystem.GetInitialTimeSkipState();
+        let nerveSoftCap: Float = this.NerveSystem.GetTimeSkipSoftCap();
+        //#else
+        //let nerveState: DFNeedChangeDatum = DFNeedChangeDatum(0.0, 0.0, 0.0, 100.0, false, 0.0);
+        //#endif
 
         // Energy Variables
         let managedEffectState: array<DFManagedEffect> = this.PlayerStateService.GetManagedEffectsState();
@@ -703,10 +715,6 @@ public final class DFInteractionSystem extends DFSystem {
 
         //#if feature:humanity_loss
         humanityLossData = this.HumanityLossConditionSystem.GetInitialTimeSkipState();
-        let humanityLossLevel: Uint32 = this.HumanityLossConditionSystem.GetConditionLevel();
-        let nerveSoftCap: Float = this.HumanityLossConditionSystem.GetNerveSoftCapFromHumanityLossAtLevel(humanityLossLevel);
-        //#else
-        //let nerveSoftCap: Float = 100.0;
         //#endif
 
         // Biocorruption Variables
@@ -722,13 +730,11 @@ public final class DFInteractionSystem extends DFSystem {
             let needHydration: DFNeedChangeDatum = DFNeedChangeDatum(0.0, 0.0, 0.0, 100.0, false, 0.0);
             let needNutrition: DFNeedChangeDatum = DFNeedChangeDatum(0.0, 0.0, 0.0, 100.0, false, 0.0);
             let needEnergy: DFNeedChangeDatum = DFNeedChangeDatum(0.0, 0.0, 0.0, 100.0, false, 0.0);
-            let needNerve: DFNeedChangeDatum = DFNeedChangeDatum(0.0, 0.0, 0.0, 100.0, false, 0.0);
 
             let basicNeedsData: DFNeedsDatum;
             basicNeedsData.hydration = needHydration;
             basicNeedsData.nutrition = needNutrition;
             basicNeedsData.energy = needEnergy;
-            basicNeedsData.nerve = needNerve;
 
             let addictionData: DFAddictionDatum;
 
@@ -745,79 +751,42 @@ public final class DFInteractionSystem extends DFSystem {
             DFLog(this, "startingHour = " + ToString(startingHour) + ", currentHour = " + ToString(currentHour));
             //#endif
 
-            let showNerveLock: Bool = false;
+            nerveState.showLock = false;
             let showEnergyLock: Bool = false;
 
             // Accumulate all of the changes by iterating over each update cycle within the hour (60 / 12, or every 5 minutes)
             let j: Int32 = 1;
             while j <= 12 {
+                let hadEuphoria: Bool = nerveState.overcharge > 0.0;
+
                 //#if feature:addictions
-                let hasEuphoria: Bool = calculatedEuphoriaAtHour > 0.0;
-                nicotineState = this.NicotineAddictionSystem.CalculateAddictionWithdrawalStateFromTimeSkip(nicotineState, currentHour, hasEuphoria);
-                alcoholState = this.AlcoholAddictionSystem.CalculateAddictionWithdrawalStateFromTimeSkip(alcoholState, currentHour, hasEuphoria);
-                narcoticState = this.NarcoticAddictionSystem.CalculateAddictionWithdrawalStateFromTimeSkip(narcoticState, currentHour, hasEuphoria);
+                nicotineState = this.NicotineAddictionSystem.CalculateAddictionWithdrawalStateFromTimeSkip(nicotineState, currentHour, hadEuphoria);
+                alcoholState = this.AlcoholAddictionSystem.CalculateAddictionWithdrawalStateFromTimeSkip(alcoholState, currentHour, hadEuphoria);
+                narcoticState = this.NarcoticAddictionSystem.CalculateAddictionWithdrawalStateFromTimeSkip(narcoticState, currentHour, hadEuphoria);
                 //#endif
 
                 //
                 // Nutrition and Hydration
                 //
-                let nutritionChangeTemp: DFNeedChangeWithRecoverLimit = this.NutritionSystem.GetNeedChangeWithRecoverLimit(calculatedNutritionAtHour, isSleeping, calculatedEuphoriaAtHour > 0.0);
+                let nutritionChangeTemp: DFNeedChangeWithRecoverLimit = this.NutritionSystem.GetNeedChangeWithRecoverLimit(calculatedNutritionAtHour, isSleeping, hadEuphoria);
                 calculatedDelayedNutritionAtHour += nutritionChangeTemp.delayedLoss;
 
-                let hydrationChangeTemp: DFNeedChangeWithRecoverLimit = this.HydrationSystem.GetNeedChangeWithRecoverLimit(calculatedHydrationAtHour, isSleeping, calculatedEuphoriaAtHour > 0.0);
+                let hydrationChangeTemp: DFNeedChangeWithRecoverLimit = this.HydrationSystem.GetNeedChangeWithRecoverLimit(calculatedHydrationAtHour, isSleeping, hadEuphoria);
                 calculatedDelayedHydrationAtHour += hydrationChangeTemp.delayedLoss;
 
-                //
-                // Nerve
-                //
-                // Allow Nerve to recover.
-                let hydrationStageAtHour: Int32 = this.HydrationSystem.GetNeedStageAtValue(calculatedHydrationAtHour);
-                let nutritionStageAtHour: Int32 = this.NutritionSystem.GetNeedStageAtValue(calculatedNutritionAtHour);
-                let energyStageAtHour: Int32 = this.EnergySystem.GetNeedStageAtValue(calculatedEnergyAtHour);
+                //#if feature:nerve
+                nerveState = this.NerveSystem.CalculateTimeSkipState(
+                    nerveState,
+                    timeSkipType,
+                    nerveSoftCap,
+                    calculatedHydrationAtHour,
+                    calculatedNutritionAtHour,
+                    calculatedEnergyAtHour
+                );
+                //#endif
 
-                let crashedOnThisIter: Bool = false;
-                let nerveChangeTemp: Float;
-                if calculatedEuphoriaAtHour > 0.0 {
-                    // Euphoria depletes at a constant rate before Nerve.
-                    nerveChangeTemp = this.NerveSystem.GetNerveChangeFromTimeInProvidedState(calculatedNerveAtHour, calculatedEuphoriaAtHour, hydrationStageAtHour, nutritionStageAtHour, energyStageAtHour);
-                    calculatedEuphoriaAtHour += nerveChangeTemp;
-                    if calculatedEuphoriaAtHour <= 0.0 {
-                        // Allow any Addictions to progress their Withdrawals in the next iteration.
-                        calculatedEuphoriaAtHour = 0.0;
-                        crashedOnThisIter = true;
-
-                        DFLog(this, "CRASHED on this iter!");
-                    }
-
-                } else {
-                    if Equals(timeSkipType, DFTimeSkipType.Blackout) {
-                        // Don't change Nerve when blacking out. (Prevents dying after waking up)
-
-                    } else if Equals(timeSkipType, DFTimeSkipType.FullSleep) {
-                        if calculatedNerveAtHour <= nerveSoftCap && hydrationStageAtHour < 3 && nutritionStageAtHour < 3 {
-                            // Recover Nerve when sleeping in a bed.
-                            calculatedNerveAtHour += this.NerveSystem.nerveRecoverAmountSleeping;
-
-                            if calculatedNerveAtHour > this.NerveSystem.nerveRecoverAmountSleepingMax {
-                                calculatedNerveAtHour = this.NerveSystem.nerveRecoverAmountSleepingMax;
-                            }
-
-                            if calculatedNerveAtHour >= nerveSoftCap {
-                                calculatedNerveAtHour = nerveSoftCap;
-                                if nerveSoftCap < 100.0 {
-                                    showNerveLock = true;
-                                }
-                            }
-                        } else {
-                            nerveChangeTemp = this.NerveSystem.GetNerveChangeFromTimeInProvidedState(calculatedNerveAtHour, calculatedEuphoriaAtHour, hydrationStageAtHour, nutritionStageAtHour, energyStageAtHour);
-                            calculatedNerveAtHour += nerveChangeTemp;
-                        }
-
-                    } else {
-                        nerveChangeTemp = this.NerveSystem.GetNerveChangeFromTimeInProvidedState(calculatedNerveAtHour, calculatedEuphoriaAtHour, hydrationStageAtHour, nutritionStageAtHour, energyStageAtHour);
-                        calculatedNerveAtHour += nerveChangeTemp;
-                    }
-                }
+                let hasEuphoria: Bool = nerveState.overcharge > 0.0;
+                let crashedOnThisIter: Bool = hadEuphoria && !hasEuphoria;
 
                 //#if feature:biocorruption
                 // Addiction stages and progress determine the Biocorruption level for this iteration.
@@ -835,7 +804,7 @@ public final class DFInteractionSystem extends DFSystem {
                     biocorruptionData,
                     biocorruptionLevelAtIter,
                     isSleeping,
-                    calculatedEuphoriaAtHour,
+                    nerveState.overcharge,
                     crashedOnThisIter
                 );
                 //#endif
@@ -846,7 +815,7 @@ public final class DFInteractionSystem extends DFSystem {
                 let energyChangeTemp: DFNeedChangeWithRecoverLimit = this.EnergySystem.GetNeedChangeWithRecoverLimit(
                                                                            calculatedEnergyAtHour,
                                                                            timeSkipType,
-                                                                           calculatedEuphoriaAtHour > 0.0,
+                                                                           hasEuphoria,
                                                                            biocorruptionData.isRestless,
                                                                            calculatedDelayedEnergyAtHour);
 
@@ -927,18 +896,22 @@ public final class DFInteractionSystem extends DFSystem {
                 //#endif
 
                 // Basic Needs (final calculation)
-                calculatedHydrationMaxAtHour = this.HydrationSystem.GetCalculatedBasicNeedMaxInProvidedState(Cast<Int32>(biocorruptionData.newCrashStackCount), 0, calculatedEuphoriaAtHour > 0.0);
+                calculatedHydrationMaxAtHour = this.HydrationSystem.GetCalculatedBasicNeedMaxInProvidedState(Cast<Int32>(biocorruptionData.newCrashStackCount), 0, hasEuphoria);
                 calculatedHydrationAtHour = ClampF(calculatedHydrationAtHour, 0.0, calculatedHydrationMaxAtHour);
 
-                calculatedNutritionMaxAtHour = this.NutritionSystem.GetCalculatedBasicNeedMaxInProvidedState(Cast<Int32>(biocorruptionData.newCrashStackCount), 0, calculatedEuphoriaAtHour > 0.0);
+                calculatedNutritionMaxAtHour = this.NutritionSystem.GetCalculatedBasicNeedMaxInProvidedState(Cast<Int32>(biocorruptionData.newCrashStackCount), 0, hasEuphoria);
                 calculatedNutritionAtHour = ClampF(calculatedNutritionAtHour, 0.0, calculatedNutritionMaxAtHour);
 
                 //#if feature:nerve
-                //
-                // Nerve (final calculation)
-                //
-                calculatedNerveMaxAtHour = this.NerveSystem.GetCalculatedNerveMaxInProvidedState(addictionTreatmentDuration, alcoholState.withdrawalLevel, nicotineState.withdrawalLevel, narcoticState.withdrawalLevel, calculatedEuphoriaAtHour > 0.0);
-                calculatedNerveAtHour = ClampF(calculatedNerveAtHour, 0.0, calculatedNerveMaxAtHour);
+                // Apply the withdrawal limits after updating the treatment duration.
+                nerveState.ceiling = this.NerveSystem.GetCalculatedNerveMaxInProvidedState(
+                    addictionTreatmentDuration,
+                    alcoholState.withdrawalLevel,
+                    nicotineState.withdrawalLevel,
+                    narcoticState.withdrawalLevel,
+                    hasEuphoria
+                );
+                nerveState.value = ClampF(nerveState.value, 0.0, nerveState.ceiling);
                 //#endif
 
                 j += 1;
@@ -955,10 +928,7 @@ public final class DFInteractionSystem extends DFSystem {
             basicNeedsData.hydration.value = calculatedHydrationAtHour;
             basicNeedsData.hydration.delayedValue = calculatedDelayedHydrationAtHour;
             basicNeedsData.hydration.ceiling = calculatedHydrationMaxAtHour;
-            basicNeedsData.nerve.value = calculatedNerveAtHour;
-            basicNeedsData.nerve.overcharge = calculatedEuphoriaAtHour;
-            basicNeedsData.nerve.ceiling = calculatedNerveMaxAtHour;
-            basicNeedsData.nerve.showLock = showNerveLock;
+            basicNeedsData.nerve = nerveState;
 
             ArrayPush(calculatedBasicNeedsData, basicNeedsData);
 
