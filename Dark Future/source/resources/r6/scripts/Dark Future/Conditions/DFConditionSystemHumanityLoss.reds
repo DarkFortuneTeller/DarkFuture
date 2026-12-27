@@ -1489,6 +1489,27 @@ public class DFHumanityLossConditionSystem extends DFConditionSystemBase {
         this.RegisterHumanityLossDurationUpdateCallback();
     }
 
+    public final func GetInitialTimeSkipState() -> DFHumanityLossDatum {
+        //DFProfile();
+        let state: DFHumanityLossDatum;
+        state.newTimeUntilNextCyberpsychosisAllowed = this.GetTimeUntilNextCyberpsychosisAllowed();
+        state.newEndotrisineDuration = this.GetRemainingEndotrisineDurationInGameTimeSeconds();
+        return state;
+    }
+
+    public final func CalculateTimeSkipState(state: DFHumanityLossDatum) -> DFHumanityLossDatum {
+        //DFProfile();
+        if state.newTimeUntilNextCyberpsychosisAllowed > 0.0 {
+            state.newTimeUntilNextCyberpsychosisAllowed = ClampF(state.newTimeUntilNextCyberpsychosisAllowed - 300.0, 0.0, HoursToGameTimeSeconds(24));
+        }
+
+        if state.newEndotrisineDuration > 0.0 {
+            state.newEndotrisineDuration = ClampF(state.newEndotrisineDuration - 300.0, 0.0, HoursToGameTimeSeconds(24));
+        }
+
+        return state;
+    }
+
     public final func OnHumanityLossDurationUpdateFromTimeSkip(humanityLossDatum: DFHumanityLossDatum) -> Void {
         //DFProfile();
         this.timeUntilNextCyberpsychosisAllowedDurationInGameTimeSeconds = humanityLossDatum.newTimeUntilNextCyberpsychosisAllowed;

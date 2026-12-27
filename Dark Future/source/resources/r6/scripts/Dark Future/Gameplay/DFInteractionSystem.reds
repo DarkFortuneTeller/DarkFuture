@@ -120,12 +120,6 @@ protected cb func OnStateChanges(hash: Uint32, className: CName, notifyOption: J
     return wrappedMethod(hash, className, notifyOption, changeType);
 }
 
-public struct DFHumanityLossTimeSkipIterationStateDatum {
-    public let level: Uint32;
-    public let newTimeUntilNextCyberpsychosisAllowed: Float;
-    public let newEndotrisineDuration: Float;
-}
-
 public struct DFJournalEntryUpdate {
     public let questID: String;
     public let phaseID: String;
@@ -705,11 +699,15 @@ public final class DFInteractionSystem extends DFSystem {
 
         // Humanity Loss Variables
         let calculatedHumanityLossData: array<DFHumanityLossDatum>;
+        let humanityLossData: DFHumanityLossDatum;
 
-        let humanityLossDataAccumulator: DFHumanityLossTimeSkipIterationStateDatum;
-        humanityLossDataAccumulator.level = this.HumanityLossConditionSystem.GetConditionLevel();
-        humanityLossDataAccumulator.newTimeUntilNextCyberpsychosisAllowed = this.HumanityLossConditionSystem.GetTimeUntilNextCyberpsychosisAllowed();
-        humanityLossDataAccumulator.newEndotrisineDuration = this.HumanityLossConditionSystem.GetRemainingEndotrisineDurationInGameTimeSeconds();
+        //#if feature:humanity_loss
+        humanityLossData = this.HumanityLossConditionSystem.GetInitialTimeSkipState();
+        let humanityLossLevel: Uint32 = this.HumanityLossConditionSystem.GetConditionLevel();
+        let nerveSoftCap: Float = this.HumanityLossConditionSystem.GetNerveSoftCapFromHumanityLossAtLevel(humanityLossLevel);
+        //#else
+        //let nerveSoftCap: Float = 100.0;
+        //#endif
 
         // Biocorruption Variables
         let calculatedBiocorruptionData: array<DFBiocorruptionDatum>;
@@ -747,10 +745,6 @@ public final class DFInteractionSystem extends DFSystem {
             DFLog(this, "startingHour = " + ToString(startingHour) + ", currentHour = " + ToString(currentHour));
             //#endif
 
-            let humanityLossData: DFHumanityLossDatum;
-            humanityLossData.newTimeUntilNextCyberpsychosisAllowed = humanityLossDataAccumulator.newTimeUntilNextCyberpsychosisAllowed;
-            humanityLossData.newEndotrisineDuration = humanityLossDataAccumulator.newEndotrisineDuration;
-
             let showNerveLock: Bool = false;
             let showEnergyLock: Bool = false;
 
@@ -777,7 +771,6 @@ public final class DFInteractionSystem extends DFSystem {
                 // Nerve
                 //
                 // Allow Nerve to recover.
-                let nerveSoftCapAtIter: Float = this.HumanityLossConditionSystem.GetNerveSoftCapFromHumanityLossAtLevel(humanityLossDataAccumulator.level);
                 let hydrationStageAtHour: Int32 = this.HydrationSystem.GetNeedStageAtValue(calculatedHydrationAtHour);
                 let nutritionStageAtHour: Int32 = this.NutritionSystem.GetNeedStageAtValue(calculatedNutritionAtHour);
                 let energyStageAtHour: Int32 = this.EnergySystem.GetNeedStageAtValue(calculatedEnergyAtHour);
@@ -801,7 +794,7 @@ public final class DFInteractionSystem extends DFSystem {
                         // Don't change Nerve when blacking out. (Prevents dying after waking up)
 
                     } else if Equals(timeSkipType, DFTimeSkipType.FullSleep) {
-                        if calculatedNerveAtHour <= nerveSoftCapAtIter && hydrationStageAtHour < 3 && nutritionStageAtHour < 3 {
+                        if calculatedNerveAtHour <= nerveSoftCap && hydrationStageAtHour < 3 && nutritionStageAtHour < 3 {
                             // Recover Nerve when sleeping in a bed.
                             calculatedNerveAtHour += this.NerveSystem.nerveRecoverAmountSleeping;
 
@@ -809,9 +802,9 @@ public final class DFInteractionSystem extends DFSystem {
                                 calculatedNerveAtHour = this.NerveSystem.nerveRecoverAmountSleepingMax;
                             }
 
-                            if calculatedNerveAtHour >= nerveSoftCapAtIter {
-                                calculatedNerveAtHour = nerveSoftCapAtIter;
-                                if nerveSoftCapAtIter < 100.0 {
+                            if calculatedNerveAtHour >= nerveSoftCap {
+                                calculatedNerveAtHour = nerveSoftCap;
+                                if nerveSoftCap < 100.0 {
                                     showNerveLock = true;
                                 }
                             }
@@ -929,23 +922,9 @@ public final class DFInteractionSystem extends DFSystem {
                 }
                 //#endif
 
-                //
-                // Cyberpsychosis
-                //
-
-                // Does the player have a time until next Cyberpsychosis duration?
-                if humanityLossDataAccumulator.newTimeUntilNextCyberpsychosisAllowed > 0.0 {
-                    humanityLossDataAccumulator.newTimeUntilNextCyberpsychosisAllowed = ClampF(humanityLossDataAccumulator.newTimeUntilNextCyberpsychosisAllowed - 300.0, 0.0, HoursToGameTimeSeconds(24));
-                }
-
-                //
-                // Humanity Loss
-                //
-
-                // Does the player have an Endotrisine duration?
-                if humanityLossDataAccumulator.newEndotrisineDuration > 0.0 {
-                    humanityLossDataAccumulator.newEndotrisineDuration = ClampF(humanityLossDataAccumulator.newEndotrisineDuration - 300.0, 0.0, HoursToGameTimeSeconds(24));
-                }
+                //#if feature:humanity_loss
+                humanityLossData = this.HumanityLossConditionSystem.CalculateTimeSkipState(humanityLossData);
+                //#endif
 
                 // Basic Needs (final calculation)
                 calculatedHydrationMaxAtHour = this.HydrationSystem.GetCalculatedBasicNeedMaxInProvidedState(Cast<Int32>(biocorruptionData.newCrashStackCount), 0, calculatedEuphoriaAtHour > 0.0);
@@ -992,10 +971,6 @@ public final class DFInteractionSystem extends DFSystem {
             //#endif
 
             ArrayPush(calculatedAddictionData, addictionData);
-
-            humanityLossData.newTimeUntilNextCyberpsychosisAllowed = humanityLossDataAccumulator.newTimeUntilNextCyberpsychosisAllowed;
-            humanityLossData.newEndotrisineDuration = humanityLossDataAccumulator.newEndotrisineDuration;
-
             ArrayPush(calculatedHumanityLossData, humanityLossData);
             ArrayPush(calculatedBiocorruptionData, biocorruptionData);
 
