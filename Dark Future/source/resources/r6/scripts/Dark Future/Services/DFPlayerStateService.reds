@@ -15,17 +15,14 @@ import DarkFuture.DelayHelper.*
 import DarkFuture.Settings.*
 import DarkFuture.Utils.{
     DFRunGuard,
-    HoursToGameTimeSeconds,
     DFResourceUtils,
     RandRangeInclusive
 }
 import DarkFuture.Main.{
-    DFAddictionDatum,
     DFMainSystem,
     DFTimeSkipData,
     DFAddictionUpdateDatum,
     MainSystemItemConsumedEvent,
-    DFTimeSkipType,
     DFNeedsDatum,
     DFHumanityLossDatum,
     DFAddictionProxyEffectType
@@ -45,6 +42,14 @@ import DarkFuture.Needs.{
     DFNeedChangeUIFlags
 }
 import DarkFuture.Gameplay.DFInteractionSystem
+
+//#if feature:addictions
+import DarkFuture.Main.{
+    DFAddictionDatum,
+    DFTimeSkipType
+}
+import DarkFuture.Utils.HoursToGameTimeSeconds
+//#endif
 
 //#if feature:nerve
 import DarkFuture.Needs.DFNerveSystem
@@ -199,7 +204,6 @@ public class WithdrawalFeedbackDelayCallback extends DFDelayCallback {
         DFPlayerStateService.Get().ProcessWithdrawalFeedback(this.addictionData, this.timeSkipType);
     }
 }
-//#endif
 
 public class PlayerStateEffectsDurationUpdateDelayCallback extends DFDelayCallback {
     public static func Create() -> ref<DFDelayCallback> {
@@ -251,6 +255,14 @@ public class PlayerStateServiceAddictionTreatmentDurationUpdateFromTimeSkipDoneE
     }
 }
 
+public class PlayerStateServiceAddictionTreatmentEffectAppliedOrRemovedEvent extends CallbackSystemEvent {
+    public static func Create() -> ref<PlayerStateServiceAddictionTreatmentEffectAppliedOrRemovedEvent> {
+        //DFProfile();
+        return new PlayerStateServiceAddictionTreatmentEffectAppliedOrRemovedEvent();
+    }
+}
+//#endif
+
 public class PlayerStateServiceAddictionManagedEffectAppliedEvent extends CallbackSystemEvent {
     public let type: DFManagedEffectType;
     public let stackCount: Int32;
@@ -294,13 +306,6 @@ public class PlayerStateServiceAddictionManagedEffectRemovedEvent extends Callba
         let event: ref<PlayerStateServiceAddictionManagedEffectRemovedEvent> = new PlayerStateServiceAddictionManagedEffectRemovedEvent();
         event.type = type;
         return event;
-    }
-}
-
-public class PlayerStateServiceAddictionTreatmentEffectAppliedOrRemovedEvent extends CallbackSystemEvent {
-    public static func Create() -> ref<PlayerStateServiceAddictionTreatmentEffectAppliedOrRemovedEvent> {
-        //DFProfile();
-        return new PlayerStateServiceAddictionTreatmentEffectAppliedOrRemovedEvent();
     }
 }
 
@@ -407,11 +412,10 @@ public final class DFPlayerStateServiceOutOfBreathEffectsFromHydrationNotificati
 protected cb func OnStatusEffectApplied(evt: ref<ApplyStatusEffectEvent>) -> Bool {
     //DFProfile();
     let playerStateService: ref<DFPlayerStateService> = DFPlayerStateService.Get();
-    let nicotineAddictionSystem: ref<DFNicotineAddictionSystem> = DFNicotineAddictionSystem.Get();
-    let effectID: TweakDBID = evt.staticData.GetID();
+    let playerStateEnabled: Bool = IsSystemEnabledAndRunning(playerStateService);
     let effectTags: array<CName> = evt.staticData.GameplayTags();
 
-    if IsSystemEnabledAndRunning(playerStateService) {
+    if playerStateEnabled {
         // DARK FUTURE ENABLED
 
         // Addiction
@@ -422,24 +426,29 @@ protected cb func OnStatusEffectApplied(evt: ref<ApplyStatusEffectEvent>) -> Boo
         } else if ArrayContains(effectTags, n"DarkFutureStaminaBooster") {
             playerStateService.UpdateStaminaCosts();
         }
+    }
 
-    } else {
+    //#if feature:addictions
+    if !playerStateEnabled {
         // TODO
         // DARK FUTURE DISABLED
         // If Dark Future is disabled, don't allow certain player status effects to apply.
 
-        if Equals(effectID, t"DarkFutureStatusEffect.AddictionTreatment") {
+        if Equals(evt.staticData.GetID(), t"DarkFutureStatusEffect.AddictionTreatment") {
             StatusEffectHelper.RemoveStatusEffect(playerStateService.player, t"DarkFutureStatusEffect.AddictionTreatment");
         }
     }
+    //#endif
 
     // DARK FUTURE ENABLED / DISABLED
     // Update Stamina costs when Smoking effect is applied.
     if ArrayContains(effectTags, n"DarkFutureSmokingDebuff") {
         playerStateService.UpdateStaminaCosts();
 
+        //#if feature:addictions
         // Update the effect duration based on installed cyberware.
-        nicotineAddictionSystem.UpdateActiveNicotineDebuffEffectDuration(effectID);
+        DFNicotineAddictionSystem.Get().UpdateActiveNicotineDebuffEffectDuration(evt.staticData.GetID());
+        //#endif
     }
 
     if ArrayContains(effectTags, n"DarkFutureLegacyBlackLaceEffect") {
@@ -547,8 +556,11 @@ class DFPlayerStateServiceEventListeners extends DFSystemEventListener {
 }
 
 public final class DFPlayerStateService extends DFSystem {
+    //#if feature:addictions
     private persistent let remainingAddictionTreatmentEffectDurationInGameTimeSeconds: Float = 0.0;
     public persistent let hasShownAddictionTutorial: Bool = false;
+    //#endif
+
     public persistent let hasShownBasicNeedsTutorial: Bool = false;
     public persistent let hasShownNerveTutorial: Bool = false;
     private persistent let playerInOverdose: Bool = false;
@@ -591,15 +603,15 @@ public final class DFPlayerStateService extends DFSystem {
     private let playerInDanger: Bool = false;
     private let lastLocomotionState: Int32 = 0;
 
+    //#if feature:addictions
     private let addictionTreatmentEffectDurationInGameHours: Int32 = 12;
 
-    //#if feature:addictions
     public let withdrawalFeedbackDelayID: DelayID;
     private const let withdrawalFeedbackDelayInterval: Float = 0.25;
-    //#endif
 
     public let playerStateEffectsDurationUpdateDelayID: DelayID;
     private let playerStateEffectsDurationUpdateIntervalInGameTimeSeconds: Float = 300.0;
+    //#endif
 
     // Low Hydration Stamina Costs
     private let playerHydrationPenalty02StaminaCostSprinting: Float = 0.035;
@@ -985,7 +997,13 @@ public final class DFPlayerStateService extends DFSystem {
         this.locomotionListener = this.PSMBlackboard.RegisterListenerInt(this.BlackboardDefs.PlayerStateMachine.Locomotion, this, n"OnLocomotionStateChanged");
     }
 
-    private func RegisterAllRequiredDelayCallbacks() -> Void {}
+    private func RegisterAllRequiredDelayCallbacks() -> Void {
+        //DFProfile();
+
+        //#if feature:addictions
+        this.RegisterPlayerStateEffectsDurationUpdateCallback();
+        //#endif
+    }
 
     private func UnregisterListeners() -> Void {
         //DFProfile();
@@ -1012,16 +1030,23 @@ public final class DFPlayerStateService extends DFSystem {
 
     public func DoPostResumeActions() -> Void {
         //DFProfile();
-        this.RegisterPlayerStateEffectsDurationUpdateCallback();
         this.UpdateFastTravelState();
+
+        //#if feature:addictions
         this.SetAddictionTreatmentEffectDuration(this.addictionTreatmentEffectDurationInGameHours);
+        //#endif
+
         this.UpdateManagedEffectVFX(true);
     }
 
     public func DoPostSuspendActions() -> Void {
         //DFProfile();
+
+        //#if feature:addictions
         this.remainingAddictionTreatmentEffectDurationInGameTimeSeconds = 0.0;
         this.RefreshAddictionTreatmentEffect();
+        //#endif
+
         this.ClearAllManagedEffects();
 
         this.playerInDanger = false;
@@ -1059,11 +1084,14 @@ public final class DFPlayerStateService extends DFSystem {
 
     public func InitSpecific(attachedPlayer: ref<PlayerPuppet>) -> Void {
         //DFProfile();
-        this.RegisterPlayerStateEffectsDurationUpdateCallback();
         this.UpdateFastTravelState();
         this.StopOutOfBreathEffects();
         this.ShowIncompatibilityWarnings();
+
+        //#if feature:addictions
         this.SetAddictionTreatmentEffectDuration(this.addictionTreatmentEffectDurationInGameHours);
+        //#endif
+
         this.UpdateManagedEffectVFX();
 
         this.PrintManagedEffectsState();
@@ -1074,9 +1102,9 @@ public final class DFPlayerStateService extends DFSystem {
 
         //#if feature:addictions
         this.UnregisterWithdrawalFeedback();
+        this.UnregisterPlayerStateEffectsDurationUpdateCallback();
         //#endif
 
-        this.UnregisterPlayerStateEffectsDurationUpdateCallback();
         this.UnregisterOutOfBreathRecheckDefaultCallback();
         this.UnregisterOutOfBreathRecheckSprintCallback();
         this.UnregisterOutOfBreathStopCallback();
@@ -1089,7 +1117,9 @@ public final class DFPlayerStateService extends DFSystem {
         if DFRunGuard(this) { return; }
         DFLog(this, "OnTimeSkipStart");
 
+        //#if feature:addictions
         this.UnregisterPlayerStateEffectsDurationUpdateCallback();
+        //#endif
     }
 
     public func OnTimeSkipCancelled() -> Void {
@@ -1097,7 +1127,9 @@ public final class DFPlayerStateService extends DFSystem {
         if DFRunGuard(this) { return; }
         DFLog(this, "OnTimeSkipCancelled");
 
+        //#if feature:addictions
         this.RegisterPlayerStateEffectsDurationUpdateCallback();
+        //#endif
     }
 
     public func OnTimeSkipBegin() -> Void {}
@@ -1108,11 +1140,14 @@ public final class DFPlayerStateService extends DFSystem {
         DFLog(this, "OnTimeSkipFinished");
 
         this.ClearAllManagedEffects(true);
+
+        //#if feature:addictions
         this.RegisterPlayerStateEffectsDurationUpdateCallback();
 
         if this.GameStateService.IsValidGameState(this, true) {
             this.OnPlayerStateEffectsDurationUpdateFromTimeSkip(data.targetAddictionValues, data.timeSkipType);
         }
+        //#endif
     }
 
     public func OnSettingChangedSpecific(changedSettings: array<String>) -> Void {
@@ -1441,8 +1476,9 @@ public final class DFPlayerStateService extends DFSystem {
         this.StopOutOfBreathEffects();
     }
 
+    //#if feature:addictions
     //
-    //  Player State Effects
+    //  Addiction Treatment and Withdrawal
     //
     public final func OnPlayerStateEffectsDurationUpdate(gameTimeSecondsToReduce: Float) -> Void {
         //DFProfile();
@@ -1482,15 +1518,9 @@ public final class DFPlayerStateService extends DFSystem {
         DFLog(this, "remainingAddictionTreatmentEffectDurationInGameTimeSeconds = " + ToString(this.remainingAddictionTreatmentEffectDurationInGameTimeSeconds));
 
         this.DispatchAddictionTreatmentDurationUpdateFromTimeSkipDoneEvent(addictionData);
-
-        //#if feature:addictions
         this.ProcessWithdrawalFeedback(addictionData, timeSkipType);
-        //#endif
-
-        this.RegisterPlayerStateEffectsDurationUpdateCallback();
     }
 
-    //#if feature:addictions
     public final func ProcessWithdrawalFeedback(addictionData: DFAddictionDatum, timeSkipType: DFTimeSkipType) -> Void {
         //DFProfile();
         if DFRunGuard(this) { return; }
@@ -1534,7 +1564,23 @@ public final class DFPlayerStateService extends DFSystem {
             this.NarcoticAddictionSystem.PlayWithdrawalAdvanceSFX();
         }
     }
-    //#endif
+
+    public final func SetAddictionTreatmentEffectDuration(newDurationInGameTimeHours: Int32) -> Void {
+        //DFProfile();
+        // Set the default duration for this consumable.
+        this.addictionTreatmentEffectDurationInGameHours = newDurationInGameTimeHours;
+
+        // Update UI records.
+        TweakDBManager.SetFlat(t"DarkFutureStatusEffect.AddictionTreatment_UIData.intValues", [newDurationInGameTimeHours]);
+        TweakDBManager.SetFlat(t"DarkFutureItem.AddictionTreatmentDrugOnEquip_UIData.intValues", [-40, newDurationInGameTimeHours]);
+        TweakDBManager.UpdateRecord(t"DarkFutureStatusEffect.AddictionTreatment_UIData");
+        TweakDBManager.UpdateRecord(t"DarkFutureItem.AddictionTreatmentDrugOnEquip_UIData");
+
+        // Update the existing duration, if it is greater than the new value.
+        if this.remainingAddictionTreatmentEffectDurationInGameTimeSeconds > HoursToGameTimeSeconds(newDurationInGameTimeHours) {
+            this.remainingAddictionTreatmentEffectDurationInGameTimeSeconds = HoursToGameTimeSeconds(newDurationInGameTimeHours);
+        }
+    }
 
     private func RefreshAddictionTreatmentEffect() -> Void {
         //DFProfile();
@@ -1585,14 +1631,20 @@ public final class DFPlayerStateService extends DFSystem {
         GameInstance.GetCallbackSystem().DispatchEvent(PlayerStateServiceAddictionTreatmentEffectAppliedOrRemovedEvent.Create());
     }
 
-    public final func GetRemainingAddictionTreatmentDurationInGameTimeSeconds() -> Float {
-        //DFProfile();
-        return this.remainingAddictionTreatmentEffectDurationInGameTimeSeconds;
-    }
-
     public final func GetPlayerStateEffectsDurationUpdateIntervalInGameTimeSeconds() -> Float {
         //DFProfile();
         return this.playerStateEffectsDurationUpdateIntervalInGameTimeSeconds;
+    }
+    //#endif
+
+    public final func GetRemainingAddictionTreatmentDurationInGameTimeSeconds() -> Float {
+        //DFProfile();
+
+        //#if feature:addictions
+        return this.remainingAddictionTreatmentEffectDurationInGameTimeSeconds;
+        //#else
+        //return 0.0;
+        //#endif
     }
 
     public final func DispatchAddictionManagedEffectApplied(type: DFManagedEffectType, stackCount: Int32, activeEffectApplied: Bool) -> Void {
@@ -1731,10 +1783,15 @@ public final class DFPlayerStateService extends DFSystem {
         DFLog(this, "OnItemConsumed");
 
         let itemTags: array<CName> = itemRecord.Tags();
+
+        //#if feature:addictions
         if ArrayContains(itemTags, n"DarkFutureConsumableAddictionTreatmentDrug") {
             this.OnAddictionTreatmentDrugConsumed();
+            return;
+        }
+        //#endif
 
-        } else if ArrayContains(itemTags, n"DarkFutureManagedConsumable") {
+        if ArrayContains(itemTags, n"DarkFutureManagedConsumable") {
             this.HandleManagedConsumable(itemRecord, animateUI);
         }
     }
@@ -2789,23 +2846,6 @@ public final class DFPlayerStateService extends DFSystem {
         this.NotificationService.QueueTutorial(warning);
     }
 
-    public final func SetAddictionTreatmentEffectDuration(newDurationInGameTimeHours: Int32) -> Void {
-        //DFProfile();
-        // Set the default duration for this consumable.
-        this.addictionTreatmentEffectDurationInGameHours = newDurationInGameTimeHours;
-
-        // Update UI records.
-        TweakDBManager.SetFlat(t"DarkFutureStatusEffect.AddictionTreatment_UIData.intValues", [newDurationInGameTimeHours]);
-        TweakDBManager.SetFlat(t"DarkFutureItem.AddictionTreatmentDrugOnEquip_UIData.intValues", [-40, newDurationInGameTimeHours]);
-        TweakDBManager.UpdateRecord(t"DarkFutureStatusEffect.AddictionTreatment_UIData");
-        TweakDBManager.UpdateRecord(t"DarkFutureItem.AddictionTreatmentDrugOnEquip_UIData");
-
-        // Update the existing duration, if it is greater than the new value.
-        if this.remainingAddictionTreatmentEffectDurationInGameTimeSeconds > HoursToGameTimeSeconds(newDurationInGameTimeHours) {
-            this.remainingAddictionTreatmentEffectDurationInGameTimeSeconds = HoursToGameTimeSeconds(newDurationInGameTimeHours);
-        }
-    }
-
     //
     //  Registration
     //
@@ -2857,12 +2897,12 @@ public final class DFPlayerStateService extends DFSystem {
         RegisterDFDelayCallback(this.DelaySystem, ManagedEffectVFXRecheckDelayCallback.Create(), this.managedEffectVFXRecheckDelayID, interval, true);
     }
 
+    //#if feature:addictions
     private final func RegisterPlayerStateEffectsDurationUpdateCallback() -> Void {
         //DFProfile();
         RegisterDFDelayCallback(this.DelaySystem, PlayerStateEffectsDurationUpdateDelayCallback.Create(), this.playerStateEffectsDurationUpdateDelayID, this.playerStateEffectsDurationUpdateIntervalInGameTimeSeconds / this.Settings.timescale);
     }
 
-    //#if feature:addictions
     private final func RegisterWithdrawalFeedback(addictionData: DFAddictionDatum, timeSkipType: DFTimeSkipType) -> Void {
         //DFProfile();
         RegisterDFDelayCallback(this.DelaySystem, WithdrawalFeedbackDelayCallback.Create(addictionData, timeSkipType), this.withdrawalFeedbackDelayID, this.withdrawalFeedbackDelayInterval);
@@ -2897,12 +2937,12 @@ public final class DFPlayerStateService extends DFSystem {
         UnregisterDFDelayCallback(this.DelaySystem, this.managedEffectVFXRecheckDelayID);
     }
 
+    //#if feature:addictions
     private final func UnregisterPlayerStateEffectsDurationUpdateCallback() -> Void {
         //DFProfile();
         UnregisterDFDelayCallback(this.DelaySystem, this.playerStateEffectsDurationUpdateDelayID);
     }
 
-    //#if feature:addictions
     public final func UnregisterWithdrawalFeedback() -> Void {
         //DFProfile();
         UnregisterDFDelayCallback(this.DelaySystem, this.withdrawalFeedbackDelayID);
