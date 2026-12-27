@@ -55,13 +55,6 @@ import DarkFuture.Needs.{
     DFQueuedNeedValueChange
 }
 
-//#if feature:crash
-import DarkFuture.Services.{
-    DFAnimationService,
-    DFCrashAnimMode
-}
-//#endif
-
 //#if feature:nerve
 import DarkFuture.Needs.DFNerveSystem
 //#endif
@@ -88,6 +81,7 @@ import DarkFuture.Conditions.{
 import DarkFuture.Conditions.DFBiocorruptionConditionSystem
 //#endif
 
+//#if feature:nerve
 //  Edgerunner's Mansion Compatibility - Detect shower interactions.
 //
 @wrapMethod(ArcadeMachine)
@@ -105,6 +99,7 @@ protected cb func OnTakeControl(ri: EntityResolveComponentsInterface) -> Bool {
 
     return r;
 }
+//#endif
 
 //  Hotscenes Compatibility
 //
@@ -154,6 +149,7 @@ public class DFInteractionSystemClearLastAttemptedChoiceForFXCheckCallback exten
     }
 }
 
+//#if feature:nerve
 public class DFInteractionSystemSmokeChoiceDebounceCallback extends DFDelayCallback {
     public static func Create() -> ref<DFDelayCallback> {
         //DFProfile();
@@ -170,6 +166,7 @@ public class DFInteractionSystemSmokeChoiceDebounceCallback extends DFDelayCallb
         DFInteractionSystem.Get().OnSmokePromptDebounceCallback();
     }
 }
+//#endif
 
 @wrapMethod(PlayerPuppet)
 protected cb func OnStatusEffectApplied(evt: ref<ApplyStatusEffectEvent>) -> Bool {
@@ -198,12 +195,14 @@ public final class DFInteractionSystem extends DFSystem {
     private let GameStateService: ref<DFGameStateService>;
     private let PlayerStateService: ref<DFPlayerStateService>;
     private let NotificationService: ref<DFNotificationService>;
-    private let AnimationService: ref<DFAnimationService>;
     private let HydrationSystem: ref<DFHydrationSystem>;
     private let NutritionSystem: ref<DFNutritionSystem>;
     private let EnergySystem: ref<DFEnergySystem>;
-    private let NerveSystem: ref<DFNerveSystem>;
     private let VehicleSleepSystem: ref<DFVehicleSleepSystem>;
+
+    //#if feature:nerve
+    private let NerveSystem: ref<DFNerveSystem>;
+    //#endif
 
     //#if feature:addictions
     private let AlcoholAddictionSystem: ref<DFAlcoholAddictionSystem>;
@@ -219,7 +218,9 @@ public final class DFInteractionSystem extends DFSystem {
     private let BiocorruptionConditionSystem: ref<DFBiocorruptionConditionSystem>;
     //#endif
 
+    //#if feature:relax
     private let RelaxActionSystem: ref<DFRelaxActionSystem>;
+    //#endif
 
     private let QuestsSystem: ref<QuestsSystem>;
     private let BlackboardSystem: ref<BlackboardSystem>;
@@ -245,10 +246,12 @@ public final class DFInteractionSystem extends DFSystem {
     private let skippingTimeFromHubMenu: Bool = false;
     private let lastEnergyBeforeSleeping: Float = 0.0;
 
+    //#if feature:nerve
     // Smoke prompt debounce timer (Compatibility with Idle Anywhere)
     public let smokePromptDebounceDelayID: DelayID;
     private let smokePromptDebounceDelayInterval: Float = 6.0;
     public let isWithinSmokePromptDebounceWindow: Bool = false;
+    //#endif
 
     // Quest Journal Entry Updates
     private let journalEntryUpdate_Sleep_sq026: DFJournalEntryUpdate;
@@ -298,10 +301,13 @@ public final class DFInteractionSystem extends DFSystem {
     private const let locKey_Interaction_DLC6DrinkTea: CName = n"DarkFutureInteraction_dlc6_apart_cct_dtn_DrinkTea";
     private const let locKey_Interaction_DLC6HitBall: CName = n"DarkFutureInteraction_dlc6_hey_gle_HitBall";
     private const let locKey_Interaction_DLC6BurnIncense: CName = n"DarkFutureInteraction_dlc6_apart_wbr_jpn_BurnIncense";
-    private const let locKey_Interaction_Smoke: CName = n"DarkFutureInteraction_dlc6_apart_wbr_jpn_Smoke";
-    private const let locKey_Interaction_TakeDrag: CName = n"DarkFutureInteraction_dlc6_apart_wbr_jpn_TakeDrag";
     private const let locKey_Interaction_ThrowBall: CName = n"DarkFutureInteraction_q302_06_basketball_Throw";
     private const let locKey_Interaction_SureThrowBall: CName = n"DarkFutureInteraction_q302_06_basketball_SureThrow";
+
+    //#if feature:nerve
+    private const let locKey_Interaction_Smoke: CName = n"DarkFutureInteraction_dlc6_apart_wbr_jpn_Smoke";
+    private const let locKey_Interaction_TakeDrag: CName = n"DarkFutureInteraction_dlc6_apart_wbr_jpn_TakeDrag";
+    //#endif
 
     //#if feature:humanity_loss
     public const let locKey_Interaction_MistyTarotFirst: CName = n"DarkFutureInteraction_MistyTarot_First";
@@ -423,12 +429,14 @@ public final class DFInteractionSystem extends DFSystem {
         this.GameStateService = DFGameStateService.GetInstance(gameInstance);
         this.PlayerStateService = DFPlayerStateService.GetInstance(gameInstance);
         this.NotificationService = DFNotificationService.GetInstance(gameInstance);
-        this.AnimationService = DFAnimationService.GetInstance(gameInstance);
         this.HydrationSystem = DFHydrationSystem.GetInstance(gameInstance);
         this.NutritionSystem = DFNutritionSystem.GetInstance(gameInstance);
         this.EnergySystem = DFEnergySystem.GetInstance(gameInstance);
-        this.NerveSystem = DFNerveSystem.GetInstance(gameInstance);
         this.VehicleSleepSystem = DFVehicleSleepSystem.GetInstance(gameInstance);
+
+        //#if feature:nerve
+        this.NerveSystem = DFNerveSystem.GetInstance(gameInstance);
+        //#endif
 
         //#if feature:addictions
         this.AlcoholAddictionSystem = DFAlcoholAddictionSystem.GetInstance(gameInstance);
@@ -444,7 +452,10 @@ public final class DFInteractionSystem extends DFSystem {
         this.BiocorruptionConditionSystem = DFBiocorruptionConditionSystem.GetInstance(gameInstance);
         //#endif
 
+        //#if feature:relax
         this.RelaxActionSystem = DFRelaxActionSystem.GetInstance(gameInstance);
+        //#endif
+
         this.BlackboardSystem = GameInstance.GetBlackboardSystem(gameInstance);
         this.QuestsSystem = GameInstance.GetQuestsSystem(gameInstance);
     }
@@ -457,6 +468,11 @@ public final class DFInteractionSystem extends DFSystem {
     public final func UnregisterAllDelayCallbacks() -> Void {
         //DFProfile();
         this.UnregisterClearLastAttemptedChoiceForFXCheckCallback();
+
+        //#if feature:nerve
+        this.UnregisterSmokePromptDebounceCallback();
+        this.isWithinSmokePromptDebounceWindow = false;
+        //#endif
     }
 
     private final func RegisterListeners() -> Void {
@@ -670,6 +686,7 @@ public final class DFInteractionSystem extends DFSystem {
     }
     //#endif
 
+    //#if feature:addictions
     private final func IsDumDumBlackLaceChoice(choiceCaption: String, choiceIconName: CName) -> Bool {
         if Equals(choiceCaption, GetLocalizedTextByKey(this.locKey_Interaction_Q003TakeInhaler)) {
             return true;
@@ -677,6 +694,7 @@ public final class DFInteractionSystem extends DFSystem {
 
         return false;
     }
+    //#endif
 
     //
     //  Sleeping and Waiting
@@ -1048,33 +1066,58 @@ public final class DFInteractionSystem extends DFSystem {
         this.HandleIsHumanityLossRestoreChoice(choiceCaptionParts, choiceCaption, choiceIconName);
         //#endif
 
+        //#if feature:relax
         // If this originated from Relax Action Mode, stop here.
         if this.RelaxActionSystem.GetInRelaxActionMode() { return; }
+        //#endif
 
         if this.IsSleepChoice(choiceCaption, choiceIconName) {
             this.SleepChoiceSelected();
+            return;
+        }
 
-        } else if this.IsDrinkTeaInCorpoPlazaChoice(choiceCaption) {
+        if this.IsDrinkTeaInCorpoPlazaChoice(choiceCaption) || this.IsDrinkTeaWithMrHandsChoice(choiceCaption) {
             this.DrankTeaFromChoice();
+            return;
+        }
 
-        } else if this.IsDrinkTeaWithMrHandsChoice(choiceCaption) {
-            this.DrankTeaFromChoice();
-
-        } else if this.IsDrinkCoffeeInDialogChoice(choiceCaption) {
+        if this.IsDrinkCoffeeInDialogChoice(choiceCaption) {
             this.DrankCoffeeFromChoice();
+            return;
+        }
 
-        } else if StrContains(choiceCaption, GetLocalizedTextByKey(this.locKey_Interaction_Smoke)) || StrContains(choiceCaption, GetLocalizedTextByKey(this.locKey_Interaction_TakeDrag)) {
+        //#if feature:nerve
+        if this.TryHandleNerveChoice(choiceCaption, choiceIconName) {
+            return;
+        }
+        //#endif
+
+        if this.IsNutritionRestorationChoice(choiceCaption, choiceIconName) {
+            this.PlayerStateService.HandleManagedConsumable(TweakDBInterface.GetItemRecord(t"Items.GoodQualityFood9"), true); // Gojilla
+            return;
+        }
+
+        //#if feature:addictions
+        if this.IsDumDumBlackLaceChoice(choiceCaption, choiceIconName) {
+            // Specifically apply as many Narcotic stacks as the player can currently handle.
+            let itemRecord: ref<Item_Record> = TweakDBInterface.GetItemRecord(t"Items.BlackLaceV0");
+            let overridePipeline: DFManagedEffectPipelineResult = this.PlayerStateService.ManagedConsumablePipeline(itemRecord, true);
+            this.PlayerStateService.HandleManagedConsumable(itemRecord, true, true, overridePipeline);
+        }
+        //#endif
+    }
+
+    //#if feature:nerve
+    private final func TryHandleNerveChoice(choiceCaption: String, choiceIconName: CName) -> Bool {
+        //DFProfile();
+        if StrContains(choiceCaption, GetLocalizedTextByKey(this.locKey_Interaction_Smoke)) || StrContains(choiceCaption, GetLocalizedTextByKey(this.locKey_Interaction_TakeDrag)) {
             this.SmokedFromChoice();
 
         } else if this.IsNerveRegenInteractionChoice(choiceCaption, choiceIconName) {
             this.NerveSystem.SetNerveRegenTarget(100.0);
 
         } else if this.IsNerveRestorationChoice(choiceCaption, choiceIconName) {
-            let queuedChange: DFQueuedNeedValueChange;
-            queuedChange.value = 100.0;
-            queuedChange.forceMomentaryUIDisplay = true;
-            queuedChange.isSoftCapRestrictedChange = true;
-            this.NerveSystem.QueueContextuallyDelayedNeedValueChange(queuedChange);
+            this.QueueNerveRecovery();
 
         } else if this.IsSmallNerveRestorationChoice(choiceCaption, choiceIconName) {
             // We want the Nerve bar to provide immediate feedback, so directly change Nerve now instead of a queued change
@@ -1090,16 +1133,13 @@ public final class DFInteractionSystem extends DFSystem {
 
             this.NerveSystem.ChangeNeedValue(20.0, changeNeedValueProps);
 
-        } else if this.IsNutritionRestorationChoice(choiceCaption, choiceIconName) {
-            this.PlayerStateService.HandleManagedConsumable(TweakDBInterface.GetItemRecord(t"Items.GoodQualityFood9"), true); // Gojilla
-
-        } else if this.IsDumDumBlackLaceChoice(choiceCaption, choiceIconName) {
-            // Specifically apply as many Narcotic stacks as the player can currently handle.
-            let itemRecord: ref<Item_Record> = TweakDBInterface.GetItemRecord(t"Items.BlackLaceV0");
-            let overridePipeline: DFManagedEffectPipelineResult = this.PlayerStateService.ManagedConsumablePipeline(itemRecord, true);
-            this.PlayerStateService.HandleManagedConsumable(itemRecord, true, true, overridePipeline);
+        } else {
+            return false;
         }
+
+        return true;
     }
+    //#endif
 
     public final func DrankCoffeeFromChoice() -> Void {
         //DFProfile();
@@ -1124,6 +1164,7 @@ public final class DFInteractionSystem extends DFSystem {
         }
     }
 
+    //#if feature:nerve
     public final func SmokedFromChoice() -> Void {
         //DFProfile();
         if this.GameStateService.IsValidGameState(this, true) {
@@ -1145,6 +1186,7 @@ public final class DFInteractionSystem extends DFSystem {
             */
         }
     }
+    //#endif
 
     private final func SleepChoiceSelected() -> Void {
         //DFProfile();
@@ -1212,15 +1254,6 @@ public final class DFInteractionSystem extends DFSystem {
     }
 
     //
-    //  FX
-    //
-    public final func QueueVomitFromInteractionChoice() -> Void {
-        //DFProfile();
-        this.QuestsSystem.SetFact(n"df_fact_crash_override_notification", 1);
-        this.AnimationService.TryToQueueCrashAnimation(DFCrashAnimMode.ForceVomit);
-    }
-
-    //
     // Misc
     //
     public final func OnQuestObjectiveUpdate(hash: Uint32) -> Void {
@@ -1257,7 +1290,7 @@ public final class DFInteractionSystem extends DFSystem {
             this.PlayerStateService.ClearAllManagedEffects();
 
             //#if feature:nerve
-            this.QueueNerveRecoveryFromQuest();
+            this.QueueNerveRecovery();
             //#endif
         }
 
@@ -1383,12 +1416,12 @@ public final class DFInteractionSystem extends DFSystem {
         this.EnergySystem.QueueContextuallyDelayedNeedValueChange(queuedEnergyChange);
 
         //#if feature:nerve
-        this.QueueNerveRecoveryFromQuest();
+        this.QueueNerveRecovery();
         //#endif
     }
 
     //#if feature:nerve
-    private final func QueueNerveRecoveryFromQuest() -> Void {
+    private final func QueueNerveRecovery() -> Void {
         //DFProfile();
         let queuedNerveChange: DFQueuedNeedValueChange;
         queuedNerveChange.value = 100.0;
@@ -1430,6 +1463,7 @@ public final class DFInteractionSystem extends DFSystem {
     */
     }
 
+    //#if feature:nerve
     //
     // Smoke Choice Debounce Callback
     //
@@ -1443,6 +1477,7 @@ public final class DFInteractionSystem extends DFSystem {
         //DFProfile();
         return this.isWithinSmokePromptDebounceWindow;
     }
+    //#endif
 
     //
     //  Registration
@@ -1452,10 +1487,12 @@ public final class DFInteractionSystem extends DFSystem {
         RegisterDFDelayCallback(this.DelaySystem, DFInteractionSystemClearLastAttemptedChoiceForFXCheckCallback.Create(), this.clearLastAttemptedChoiceForFXCheckDelayID, this.clearLastAttemptedChoiceForFXCheckDelayInterval);
     }
 
+    //#if feature:nerve
     private final func RegisterSmokePromptDebounceCallback() -> Void {
         //DFProfile();
         RegisterDFDelayCallback(this.DelaySystem, DFInteractionSystemSmokeChoiceDebounceCallback.Create(), this.smokePromptDebounceDelayID, this.smokePromptDebounceDelayInterval);
     }
+    //#endif
 
     //
     //  Deregistration
@@ -1466,10 +1503,12 @@ public final class DFInteractionSystem extends DFSystem {
         UnregisterDFDelayCallback(this.DelaySystem, this.clearLastAttemptedChoiceForFXCheckDelayID);
     }
 
+    //#if feature:nerve
     private final func UnregisterSmokePromptDebounceCallback() -> Void {
         //DFProfile();
         UnregisterDFDelayCallback(this.DelaySystem, this.smokePromptDebounceDelayID);
     }
+    //#endif
 
     //
     //  Immersive Timeskip Detection

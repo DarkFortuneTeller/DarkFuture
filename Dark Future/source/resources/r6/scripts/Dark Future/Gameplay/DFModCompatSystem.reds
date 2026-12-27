@@ -17,16 +17,25 @@ import DarkFuture.Main.{
 }
 import DarkFuture.Needs.{
     DFHydrationSystem,
-    DFNutritionSystem,
-    DFGetHasNausea
+    DFNutritionSystem
 }
+import DarkFuture.Utils.DFRunGuard
+
+//#if feature:nerve
 import DarkFuture.Services.{
     DFPlayerStateService,
     DFGameStateService,
     DFManagedEffectPipelineResult
 }
-import DarkFuture.Gameplay.DFInteractionSystem
-import DarkFuture.Utils.DFRunGuard
+//#endif
+
+//#if feature:crash
+import DarkFuture.Needs.DFGetHasNausea
+import DarkFuture.Services.{
+    DFAnimationService,
+    DFCrashAnimMode
+}
+//#endif
 
 @if(ModuleExists("ConsumableAnimations.Settings"))
 import ConsumableAnimations.Settings.{
@@ -42,26 +51,29 @@ class DFModCompatSystemEventListener extends DFSystemEventListener {
 
 public final class DFModCompatSystem extends DFSystem {
     private let QuestsSystem: ref<QuestsSystem>;
-    private let TransactionSystem: ref<TransactionSystem>;
     private let MainSystem: ref<DFMainSystem>;
     private let HydrationSystem: ref<DFHydrationSystem>;
     private let NutritionSystem: ref<DFNutritionSystem>;
+
+    //#if feature:nerve
+    private let TransactionSystem: ref<TransactionSystem>;
     private let InteractionSystem: ref<DFInteractionSystem>;
     private let PlayerStateService: ref<DFPlayerStateService>;
     private let GameStateService: ref<DFGameStateService>;
+    private let IASmokeFactListener: Uint32;
+    private let IASmokeFactLastValue: Int32 = 0;
+    //#endif
 
     // Idle Anywhere
     private let IAEatFactListener: Uint32;
     private let IADrinkFactListener: Uint32;
     private let IAAlcoholFactListener: Uint32;
-    private let IASmokeFactListener: Uint32;
     private let IFVEatDrinkFactListener: Uint32;
     private let IBTDrinkFactListener: Uint32;
 
     private let IAEatFactLastValue: Int32 = 0;
     private let IADrinkFactLastValue: Int32 = 0;
     private let IAAlcoholFactLastValue: Int32 = 0;
-    private let IASmokeFactLastValue: Int32 = 0;
     private let IATriggerFactLastValue: Int32 = 0;
     private let IFVEatDrinkFactLastValue: Int32 = 0;
     private let IBTDrinkFactLastValue: Int32 = 0;
@@ -115,13 +127,16 @@ public final class DFModCompatSystem extends DFSystem {
         //DFProfile();
         let gameInstance: GameInstance = GetGameInstance();
         this.QuestsSystem = GameInstance.GetQuestsSystem(gameInstance);
-        this.TransactionSystem = GameInstance.GetTransactionSystem(gameInstance);
         this.MainSystem = DFMainSystem.GetInstance(gameInstance);
         this.HydrationSystem = DFHydrationSystem.GetInstance(gameInstance);
         this.NutritionSystem = DFNutritionSystem.GetInstance(gameInstance);
+
+        //#if feature:nerve
+        this.TransactionSystem = GameInstance.GetTransactionSystem(gameInstance);
         this.InteractionSystem = DFInteractionSystem.GetInstance(gameInstance);
         this.PlayerStateService = DFPlayerStateService.GetInstance(gameInstance);
         this.GameStateService = DFGameStateService.GetInstance(gameInstance);
+        //#endif
     }
 
     private func GetBlackboards(attachedPlayer: ref<PlayerPuppet>) -> Void {}
@@ -131,7 +146,11 @@ public final class DFModCompatSystem extends DFSystem {
         this.IAEatFactLastValue = this.QuestsSystem.GetFact(n"dec_dark_food");
         this.IADrinkFactLastValue = this.QuestsSystem.GetFact(n"dec_dark_drink");
         this.IAAlcoholFactLastValue = this.QuestsSystem.GetFact(n"dec_dark_alco");
+
+        //#if feature:nerve
         this.IASmokeFactLastValue = this.QuestsSystem.GetFact(n"dec_dark_smoke");
+        //#endif
+
         this.IATriggerFactLastValue = this.QuestsSystem.GetFact(n"deceptious_idle");
         this.IFVEatDrinkFactLastValue = this.QuestsSystem.GetFact(n"dec_dark_foodvendor");
         this.IBTDrinkFactLastValue = this.QuestsSystem.GetFact(n"dec_dark_bartender");
@@ -143,7 +162,10 @@ public final class DFModCompatSystem extends DFSystem {
         this.IAEatFactListener = this.QuestsSystem.RegisterListener(n"dec_dark_food", this, n"OnIAEatFactChanged");
         this.IADrinkFactListener = this.QuestsSystem.RegisterListener(n"dec_dark_drink", this, n"OnIADrinkFactChanged");
         this.IAAlcoholFactListener = this.QuestsSystem.RegisterListener(n"dec_dark_alco", this, n"OnIAAlcoholFactChanged");
+
+        //#if feature:nerve
         this.IASmokeFactListener = this.QuestsSystem.RegisterListener(n"dec_dark_smoke", this, n"OnIASmokeFactChanged");
+        //#endif
 
         // Immersive Food Vendors
         this.IFVEatDrinkFactListener = this.QuestsSystem.RegisterListener(n"dec_dark_foodvendor", this, n"OnIFVEatDrinkFactChanged");
@@ -173,8 +195,10 @@ public final class DFModCompatSystem extends DFSystem {
         this.QuestsSystem.UnregisterListener(n"dec_dark_alco", this.IAAlcoholFactListener);
         this.IAAlcoholFactListener = 0u;
 
+        //#if feature:nerve
         this.QuestsSystem.UnregisterListener(n"dec_dark_smoke", this.IASmokeFactListener);
         this.IASmokeFactListener = 0u;
+        //#endif
 
         this.QuestsSystem.UnregisterListener(n"dec_dark_foodvendor", this.IFVEatDrinkFactListener);
         this.IFVEatDrinkFactListener = 0u;
@@ -191,27 +215,35 @@ public final class DFModCompatSystem extends DFSystem {
     public func OnSettingChangedSpecific(changedSettings: array<String>) -> Void {}
 
     // System-Specific Methods
+    private final func HandleFoodFromChoice(foodTDBID: TweakDBID) -> Void {
+        //DFProfile();
+
+        //#if feature:crash
+        if DFGetHasNausea() {
+            this.QuestsSystem.SetFact(n"df_fact_crash_override_notification", 1);
+            DFAnimationService.Get().TryToQueueCrashAnimation(DFCrashAnimMode.ForceVomit);
+            return;
+        }
+        //#endif
+
+        if Equals(foodTDBID, t"") { return; }
+
+        let foodRecord: wref<Item_Record> = TweakDBInterface.GetItemRecord(foodTDBID);
+        if !IsDefined(foodRecord) { return; }
+
+        this.MainSystem.DispatchItemConsumedEvent(foodRecord, true, true);
+        if foodRecord.TagsContains(n"DarkFutureAppliesBonusEffect") {
+            StatusEffectHelper.ApplyStatusEffect(this.player, t"DarkFutureStatusEffect.WellFed");
+        }
+    }
+
     private final func OnIAEatFactChanged(value: Int32) -> Void {
         //DFProfile();
         if DFRunGuard(this) { return; }
 
         DFLog(this, "OnIAEatFactChanged: value = " + ToString(value));
         if Equals(this.IAEatFactLastValue, -1) && value >= 0 { // -1 == Ready, >= 0 == Food Consumed
-            if DFGetHasNausea() {
-                this.InteractionSystem.QueueVomitFromInteractionChoice();
-            } else {
-                let foodTDBID: TweakDBID = GetFoodRecordFromIdleAnywhereFactValue(value);
-                if NotEquals(foodTDBID, t"") {
-                    let foodRecord: wref<Item_Record> = TweakDBInterface.GetItemRecord(foodTDBID);
-                    if IsDefined(foodRecord) {
-                        this.MainSystem.DispatchItemConsumedEvent(foodRecord, true, true);
-
-                        if foodRecord.TagsContains(n"DarkFutureAppliesBonusEffect") {
-                            StatusEffectHelper.ApplyStatusEffect(this.player, t"DarkFutureStatusEffect.WellFed");
-                        }
-                    }
-                }
-            }
+            this.HandleFoodFromChoice(GetFoodRecordFromIdleAnywhereFactValue(value));
         }
 
         this.IAEatFactLastValue = value;
@@ -262,6 +294,7 @@ public final class DFModCompatSystem extends DFSystem {
         this.IAAlcoholFactLastValue = value;
     }
 
+    //#if feature:nerve
     private final func OnIASmokeFactChanged(value: Int32) -> Void {
         //DFProfile();
         if DFRunGuard(this) { return; }
@@ -298,6 +331,7 @@ public final class DFModCompatSystem extends DFSystem {
 
         this.IASmokeFactLastValue = value;
     }
+    //#endif
 
     private final func OnIFVEatDrinkFactChanged(value: Int32) -> Void {
         //DFProfile();
@@ -320,21 +354,10 @@ public final class DFModCompatSystem extends DFSystem {
             let isSoda: Bool = value == 8;
 
             if NotEquals(consumableTDBID, t"") {
-                let consumableRecord: wref<Item_Record>;
                 if isFood {
-                    if DFGetHasNausea() {
-                        this.InteractionSystem.QueueVomitFromInteractionChoice();
-                    } else {
-                        consumableRecord = TweakDBInterface.GetItemRecord(consumableTDBID);
-                        if IsDefined(consumableRecord) {
-                            this.MainSystem.DispatchItemConsumedEvent(consumableRecord, true, true);
-                            if consumableRecord.TagsContains(n"DarkFutureAppliesBonusEffect") {
-                                StatusEffectHelper.ApplyStatusEffect(this.player, t"DarkFutureStatusEffect.WellFed");
-                            }
-                        }
-                    }
+                    this.HandleFoodFromChoice(consumableTDBID);
                 } else if isSoda {
-                    consumableRecord = TweakDBInterface.GetItemRecord(consumableTDBID);
+                    let consumableRecord: wref<Item_Record> = TweakDBInterface.GetItemRecord(consumableTDBID);
                     if IsDefined(consumableRecord) {
                         this.MainSystem.DispatchItemConsumedEvent(consumableRecord, true, true);
                     }
