@@ -1851,14 +1851,14 @@ public final func SetCaptionParts(const argList: script_ref<[ref<InteractionChoi
     let HumanityLossConditionSystem: ref<DFHumanityLossConditionSystem> = DFHumanityLossConditionSystem.GetInstance(gameInstance);
     let InteractionSystem: ref<DFInteractionSystem> = DFInteractionSystem.GetInstance(gameInstance);
 
-    let currType: gamedataChoiceCaptionPartType;
     let i: Int32 = 0;
     while i < ArraySize(Deref(argList)) {
         let shouldAddHumanityLossRestoreIconWidget: Bool = false;
-        currType = Deref(argList)[i].GetType();
+        let captionPart: ref<InteractionChoiceCaptionPart> = Deref(argList)[i];
+        let currType: gamedataChoiceCaptionPartType = captionPart.GetType();
 
         if Equals(currType, gamedataChoiceCaptionPartType.Icon) {
-            let icon: wref<ChoiceCaptionIconPart_Record> = (Deref(argList)[i] as InteractionChoiceCaptionIconPart).iconRecord;
+            let icon: wref<ChoiceCaptionIconPart_Record> = (captionPart as InteractionChoiceCaptionIconPart).iconRecord;
 
             let journalManager: ref<JournalManager> = GameInstance.GetJournalManager(GetGameInstance());
             let romanceLeaveObjectiveBeforeSleep: ref<JournalQuestObjectiveBase> = journalManager.GetEntryByString("quests/minor_quest/mq055_romance_apartment/06_date/leave_end", "gameJournalQuestObjective") as JournalQuestObjectiveBase;
@@ -1908,7 +1908,7 @@ public final func SetCaptionParts(const argList: script_ref<[ref<InteractionChoi
             }
 
         } else if Equals(currType, gamedataChoiceCaptionPartType.Blueline) {
-            let bluelinePart: ref<InteractionChoiceCaptionBluelinePart> = Deref(argList)[i] as InteractionChoiceCaptionBluelinePart;
+            let bluelinePart: ref<InteractionChoiceCaptionBluelinePart> = captionPart as InteractionChoiceCaptionBluelinePart;
             if IsDefined(bluelinePart) {
                 for blp in bluelinePart.blueline.parts {
                     let asPayment: ref<PaymentBluelinePart> = blp as PaymentBluelinePart;

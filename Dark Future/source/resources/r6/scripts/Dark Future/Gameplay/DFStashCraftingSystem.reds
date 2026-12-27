@@ -71,10 +71,12 @@ public class OpenCraft extends ActionBool {
 
     public final static func IsDefaultConditionMet(device: ref<ScriptableDeviceComponentPS>, const context: script_ref<GetActionsContext>) -> Bool {
         //DFProfile();
-        if OpenStash.IsAvailable(device) && OpenStash.IsClearanceValid(Deref(context).clearance) {
-            return true;
-        };
-        return false;
+        if !OpenStash.IsAvailable(device) {
+            return false;
+        }
+
+        let clearance: ref<Clearance> = Deref(context).clearance;
+        return OpenStash.IsClearanceValid(clearance);
     }
 
     public final static func IsAvailable(device: ref<ScriptableDeviceComponentPS>) -> Bool {

@@ -561,7 +561,7 @@ public final class DFPlayerStateService extends DFSystem {
     private let playerInDanger: Bool = false;
     private let lastLocomotionState: Int32 = 0;
 
-    private const let addictionTreatmentEffectDurationInGameHours: Int32 = 12;
+    private let addictionTreatmentEffectDurationInGameHours: Int32 = 12;
     public let playerStateEffectsDurationUpdateDelayID: DelayID;
     private let playerStateEffectsDurationUpdateIntervalInGameTimeSeconds: Float = 300.0;
 

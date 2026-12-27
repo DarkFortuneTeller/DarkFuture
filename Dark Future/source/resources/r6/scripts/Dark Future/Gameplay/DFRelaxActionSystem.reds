@@ -99,7 +99,7 @@ protected cb func OnDetach() -> Bool {
 // InputContextTransitionEvents - Add the Relax Action prompt
 //
 @addMethod(InputContextTransitionEvents)
-private final func DarkFutureEvaluateRelaxActionInputHint(show: Bool, stateContext: ref<StateContext>, scriptInterface: ref<StateGameScriptInterface>, source: CName) -> Void {
+private final const func DarkFutureEvaluateRelaxActionInputHint(show: Bool, stateContext: ref<StateContext>, scriptInterface: ref<StateGameScriptInterface>, source: CName) -> Void {
     //DFProfile();
     let settings: ref<DFSettings> = DFSettings.Get();
     if show && settings.relaxActionHotkeyEnabled && settings.relaxActionShowInputHint {
@@ -267,17 +267,11 @@ public final func SetCaptionParts(const argList: script_ref<[ref<InteractionChoi
     //DFProfile();
     wrappedMethod(argList);
 
-    let currType: gamedataChoiceCaptionPartType;
-    let i: Int32 = 0;
-
-    while i < ArraySize(Deref(argList)) {
-        currType = Deref(argList)[i].GetType();
-        if Equals(currType, gamedataChoiceCaptionPartType.Icon) {
-            let record: wref<ChoiceCaptionIconPart_Record> = (Deref(argList)[i] as InteractionChoiceCaptionIconPart).iconRecord;
+    for captionPart in Deref(argList) {
+        if Equals(captionPart.GetType(), gamedataChoiceCaptionPartType.Icon) {
+            let record: wref<ChoiceCaptionIconPart_Record> = (captionPart as InteractionChoiceCaptionIconPart).iconRecord;
             this.DarkFutureRelaxActionItemUseChoiceItemType = this.GetRelaxActionItemUseChoiceTypeFromEnumName(record.EnumName());
         }
-
-        i += 1;
     }
 }
 

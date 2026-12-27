@@ -65,7 +65,7 @@ public func DFLog(class: ref<DFSystem>, message: String, opt level: DFLogLevel) 
     }
 }
 
-public func DFLogNoSystem(enabled: Bool, class: ref<IScriptable>, message: String, opt level: DFLogLevel) -> Void {
+public func DFLogNoSystem(enabled: Bool, const class: ref<IScriptable>, message: String, opt level: DFLogLevel) -> Void {
     if enabled {
         let entries: array<StackTraceEntry> = GetStackTrace(1, true);
         let entry: StackTraceEntry = entries[0];

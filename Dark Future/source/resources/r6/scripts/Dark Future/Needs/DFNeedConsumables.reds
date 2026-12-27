@@ -42,20 +42,21 @@ public final static func CanUse(const itemData: script_ref<InventoryItemData>, p
     } else if Equals(Deref(itemData).EquipmentArea, gamedataEquipmentArea.Consumable) {
         bb = GameInstance.GetBlackboardSystem(GetGameInstance()).GetLocalInstanced(playerPuppet.GetEntityID(), GetAllBlackboardDefs().PlayerStateMachine);
         // TODO - Cannot use with Addiquit?
+        let consumable: ref<gameItemData> = Deref(itemData).GameItemData;
         let inOverdose: Bool = DFPlayerStateService.Get().GetInOverdose();
-        if inOverdose && (Deref(itemData).GameItemData.HasTag(n"DarkFutureManagedConsumableAlcohol") ||
-                          Deref(itemData).GameItemData.HasTag(n"DarkFutureManagedConsumableNicotine") ||
-                          Deref(itemData).GameItemData.HasTag(n"DarkFutureManagedConsumableNarcotic")) {
+        if inOverdose && (consumable.HasTag(n"DarkFutureManagedConsumableAlcohol") ||
+                          consumable.HasTag(n"DarkFutureManagedConsumableNicotine") ||
+                          consumable.HasTag(n"DarkFutureManagedConsumableNarcotic")) {
 
             DFNotificationService.Get().backpackController.DarkFutureCustomBackpackNotificationOverride = DFBackpackNotificationType.CannotUseOverdose;
             canUse = false;
 
         } else if bb.GetInt(GetAllBlackboardDefs().PlayerStateMachine.Combat) == 1 {
             // Allow the use of inhalers, injectors, and any items with Combat Use Allowed tag while in combat.
-            let itemType: gamedataItemType = Deref(itemData).GameItemData.GetItemType();
+            let itemType: gamedataItemType = consumable.GetItemType();
             if Equals(itemType, gamedataItemType.Con_Inhaler) || Equals(itemType, gamedataItemType.Con_Injector) {
                 canUse = true;
-            } else if Deref(itemData).GameItemData.HasTag(n"DarkFutureConsumableCombatUseAllowed") {
+            } else if consumable.HasTag(n"DarkFutureConsumableCombatUseAllowed") {
                 canUse = true;
             } else {
                 canUse = false;
@@ -65,7 +66,7 @@ public final static func CanUse(const itemData: script_ref<InventoryItemData>, p
             // Disallow the use of food and drinks outside of combat based on Nerve.
             // Dark Future 3.0 - Simplification, only block eating when Nauseous, to avoid needing to support vomiting due to world interactions
             // when drinking.
-            let isFood: Bool = Deref(itemData).GameItemData.HasTag(n"Food");
+            let isFood: Bool = consumable.HasTag(n"Food");
             if isFood && DFNerveSystem.Get().GetHasNausea() {
                 DFNotificationService.Get().backpackController.DarkFutureCustomBackpackNotificationOverride = DFBackpackNotificationType.CannotUseNausea;
                 canUse = false;
