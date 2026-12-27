@@ -226,7 +226,7 @@ public class DFBiocorruptionConditionSystem extends DFConditionSystemBase {
 
     public let requiredBuildupForEuphoriaPerBiocorruptionLevel: array<Uint32>;
     private let euphoriaPerBiocorruptionLevel: array<Float>;
-    public let crashStacksAfterEuphoriaPerBiocorruptionLevel: array<Uint32>;
+    private let crashStacksAfterEuphoriaPerBiocorruptionLevel: array<Uint32>;
     public let durationUntilRestlessPerBiocorruptionLevelInGameTimeSeconds: array<Float>;
 
     private let FactListenerShowBiocorruptionTutorial: Uint32;
@@ -768,6 +768,54 @@ public class DFBiocorruptionConditionSystem extends DFConditionSystemBase {
         if DFRunGuard(this) { return; }
 
         this.RefreshEuphoria();
+    }
+
+    public final func GetInitialTimeSkipState() -> DFBiocorruptionDatum {
+        //DFProfile();
+        let state: DFBiocorruptionDatum;
+        state.newCrashDuration = this.GetRemainingCrashStackDurationInGameTimeSeconds();
+        state.newCrashStackCount = this.GetLastKnownCrashStackCount();
+        state.highestCrashStackCount = state.newCrashStackCount;
+        state.newTimeUntilRestless = this.GetRemainingTimeUntilRestlessInGameTimeSeconds();
+        return state;
+    }
+
+    public final func CalculateTimeSkipState(
+        state: DFBiocorruptionDatum,
+        level: Uint32,
+        isSleeping: Bool,
+        remainingEuphoria: Float,
+        crashedOnThisIter: Bool
+    ) -> DFBiocorruptionDatum {
+        //DFProfile();
+        if crashedOnThisIter {
+            state.newCrashDuration = HoursToGameTimeSeconds(0.5);
+            state.newCrashStackCount += this.crashStacksAfterEuphoriaPerBiocorruptionLevel[Cast<Int32>(level)];
+            if state.newCrashStackCount > this.GetMaxCrashStackCount() {
+                state.newCrashStackCount = this.GetMaxCrashStackCount();
+            }
+            state.crashOccuredDuringTimeskip = true;
+
+            // Track the highest Crash stack count so that we can play the most severe animation even if the player waits for all of them to expire.
+            if state.newCrashStackCount > state.highestCrashStackCount {
+                state.highestCrashStackCount = state.newCrashStackCount;
+            }
+
+        } else if remainingEuphoria == 0.0 && state.newCrashStackCount > 0u && !(isSleeping && state.crashOccuredDuringTimeskip) {
+            // Sleep can clear pre-existing stacks until the player crashes during this time skip.
+            state.newCrashDuration = ClampF(state.newCrashDuration - 300.0, 0.0, HoursToGameTimeSeconds(0.5));
+            if state.newCrashDuration <= 0.0 {
+                DFLog(this, "Would remove Crash stack this iter.");
+                state.newCrashStackCount -= 1u;
+                state.newCrashDuration = HoursToGameTimeSeconds(0.5);
+            }
+        }
+
+        if state.newTimeUntilRestless > 0.0 {
+            state.newTimeUntilRestless = ClampF(state.newTimeUntilRestless - 300.0, 0.0, HoursToGameTimeSeconds(48));
+        }
+        state.isRestless = state.newTimeUntilRestless == 0.0 && level > 0u;
+        return state;
     }
 
     public final func GetCalculatedBiocorruptionLevelInProvidedState(alcoholStage: Int32, nicotineStage: Int32, narcoticStage: Int32, alcoholAmountAsPercentage: Float, nicotineAmountAsPercentage: Float, narcoticAmountAsPercentage: Float) -> Uint32 {

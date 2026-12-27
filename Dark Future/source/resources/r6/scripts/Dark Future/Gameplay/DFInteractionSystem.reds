@@ -71,9 +71,12 @@ import DarkFuture.Conditions.{
     DFHumanityLossConditionSystem,
     DFHumanityLossRestorationActivityType,
     DFHumanityLossRestorationType,
-    DFHumanityLossCostType,
-    DFBiocorruptionConditionSystem
+    DFHumanityLossCostType
 }
+
+//#if feature:biocorruption
+import DarkFuture.Conditions.DFBiocorruptionConditionSystem
+//#endif
 
 //  Edgerunner's Mansion Compatibility - Detect shower interactions.
 //
@@ -121,15 +124,6 @@ public struct DFHumanityLossTimeSkipIterationStateDatum {
     public let level: Uint32;
     public let newTimeUntilNextCyberpsychosisAllowed: Float;
     public let newEndotrisineDuration: Float;
-}
-
-public struct DFBiocorruptionTimeSkipIterationStateDatum {
-    public let newCrashDuration: Float;
-    public let newCrashStackCount: Uint32;
-    public let highestCrashStackCount: Uint32;
-    public let newTimeUntilRestless: Float;
-    public let isRestless: Bool;
-    public let crashOccuredDuringTimeskip: Bool;
 }
 
 public struct DFJournalEntryUpdate {
@@ -214,7 +208,11 @@ public final class DFInteractionSystem extends DFSystem {
     //#endif
 
     private let HumanityLossConditionSystem: ref<DFHumanityLossConditionSystem>;
+
+    //#if feature:biocorruption
     private let BiocorruptionConditionSystem: ref<DFBiocorruptionConditionSystem>;
+    //#endif
+
     private let RelaxActionSystem: ref<DFRelaxActionSystem>;
 
     private let QuestsSystem: ref<QuestsSystem>;
@@ -418,7 +416,11 @@ public final class DFInteractionSystem extends DFSystem {
         //#endif
 
         this.HumanityLossConditionSystem = DFHumanityLossConditionSystem.GetInstance(gameInstance);
+
+        //#if feature:biocorruption
         this.BiocorruptionConditionSystem = DFBiocorruptionConditionSystem.GetInstance(gameInstance);
+        //#endif
+
         this.RelaxActionSystem = DFRelaxActionSystem.GetInstance(gameInstance);
         this.BlackboardSystem = GameInstance.GetBlackboardSystem(gameInstance);
         this.QuestsSystem = GameInstance.GetQuestsSystem(gameInstance);
@@ -711,14 +713,11 @@ public final class DFInteractionSystem extends DFSystem {
 
         // Biocorruption Variables
         let calculatedBiocorruptionData: array<DFBiocorruptionDatum>;
+        let biocorruptionData: DFBiocorruptionDatum;
 
-        let biocorruptionDataAccumulator: DFBiocorruptionTimeSkipIterationStateDatum;
-        biocorruptionDataAccumulator.newCrashDuration = this.BiocorruptionConditionSystem.GetRemainingCrashStackDurationInGameTimeSeconds();
-        biocorruptionDataAccumulator.newCrashStackCount = this.BiocorruptionConditionSystem.GetLastKnownCrashStackCount();
-        biocorruptionDataAccumulator.highestCrashStackCount = biocorruptionDataAccumulator.newCrashStackCount;
-        biocorruptionDataAccumulator.newTimeUntilRestless = this.BiocorruptionConditionSystem.GetRemainingTimeUntilRestlessInGameTimeSeconds();
-        biocorruptionDataAccumulator.isRestless = false;
-        biocorruptionDataAccumulator.crashOccuredDuringTimeskip = false;
+        //#if feature:biocorruption
+        biocorruptionData = this.BiocorruptionConditionSystem.GetInitialTimeSkipState();
+        //#endif
 
         let i: Int32 = 0;
         while i < 24 { // Iterate over each hour
@@ -752,14 +751,6 @@ public final class DFInteractionSystem extends DFSystem {
             humanityLossData.newTimeUntilNextCyberpsychosisAllowed = humanityLossDataAccumulator.newTimeUntilNextCyberpsychosisAllowed;
             humanityLossData.newEndotrisineDuration = humanityLossDataAccumulator.newEndotrisineDuration;
 
-            let biocorruptionData: DFBiocorruptionDatum;
-            biocorruptionData.newCrashDuration = biocorruptionDataAccumulator.newCrashDuration;
-            biocorruptionData.newCrashStackCount = biocorruptionDataAccumulator.newCrashStackCount;
-            biocorruptionData.highestCrashStackCount = biocorruptionDataAccumulator.highestCrashStackCount;
-            biocorruptionData.newTimeUntilRestless = biocorruptionDataAccumulator.newTimeUntilRestless;
-            biocorruptionData.isRestless = biocorruptionDataAccumulator.isRestless;
-            biocorruptionData.crashOccuredDuringTimeskip = biocorruptionDataAccumulator.crashOccuredDuringTimeskip;
-
             let showNerveLock: Bool = false;
             let showEnergyLock: Bool = false;
 
@@ -772,34 +763,6 @@ public final class DFInteractionSystem extends DFSystem {
                 alcoholState = this.AlcoholAddictionSystem.CalculateAddictionWithdrawalStateFromTimeSkip(alcoholState, currentHour, hasEuphoria);
                 narcoticState = this.NarcoticAddictionSystem.CalculateAddictionWithdrawalStateFromTimeSkip(narcoticState, currentHour, hasEuphoria);
                 //#endif
-
-                //
-                // Biocorruption
-                //
-                let crashedOnThisIter: Bool = false;
-
-                //#if feature:biocorruption
-                // Calculate the Biocorruption Level. Because the Addiction states are the source of truth for the level, we don't store it in an accumulator.
-                let biocorruptionLevelAtIter: Uint32 = this.BiocorruptionConditionSystem.GetCalculatedBiocorruptionLevelInProvidedState(alcoholState.addictionStage, nicotineState.addictionStage, narcoticState.addictionStage, alcoholState.addictionAmountAsPercentage, nicotineState.addictionAmountAsPercentage, narcoticState.addictionAmountAsPercentage);
-                DFLog(this, "biocorruptionLevelAtIter: " + ToString(biocorruptionLevelAtIter));
-                //#else
-                //let biocorruptionLevelAtIter: Uint32 = 0u;
-                //#endif
-
-                // Allow the Crash duration to reduce if the player is NOT sleeping, NOT euphoric, and
-                if (!isSleeping || (isSleeping && !biocorruptionDataAccumulator.crashOccuredDuringTimeskip)) && calculatedEuphoriaAtHour == 0.0 && biocorruptionDataAccumulator.newCrashStackCount > 0u {
-                    biocorruptionDataAccumulator.newCrashDuration = ClampF(biocorruptionDataAccumulator.newCrashDuration - 300.0, 0.0, HoursToGameTimeSeconds(0.5));
-                    if biocorruptionDataAccumulator.newCrashDuration <= 0.0 {
-                        DFLog(this, "Would remove Crash stack this iter.");
-
-                        if biocorruptionDataAccumulator.newCrashStackCount > 0u {
-                            biocorruptionDataAccumulator.newCrashStackCount -= 1u;
-                            biocorruptionDataAccumulator.newCrashDuration = HoursToGameTimeSeconds(0.5);
-                        } else {
-                            biocorruptionDataAccumulator.newCrashDuration = 0.0;
-                        }
-                    }
-                }
 
                 //
                 // Nutrition and Hydration
@@ -819,30 +782,16 @@ public final class DFInteractionSystem extends DFSystem {
                 let nutritionStageAtHour: Int32 = this.NutritionSystem.GetNeedStageAtValue(calculatedNutritionAtHour);
                 let energyStageAtHour: Int32 = this.EnergySystem.GetNeedStageAtValue(calculatedEnergyAtHour);
 
+                let crashedOnThisIter: Bool = false;
                 let nerveChangeTemp: Float;
                 if calculatedEuphoriaAtHour > 0.0 {
                     // Euphoria depletes at a constant rate before Nerve.
                     nerveChangeTemp = this.NerveSystem.GetNerveChangeFromTimeInProvidedState(calculatedNerveAtHour, calculatedEuphoriaAtHour, hydrationStageAtHour, nutritionStageAtHour, energyStageAtHour);
                     calculatedEuphoriaAtHour += nerveChangeTemp;
                     if calculatedEuphoriaAtHour <= 0.0 {
+                        // Allow any Addictions to progress their Withdrawals in the next iteration.
                         calculatedEuphoriaAtHour = 0.0;
                         crashedOnThisIter = true;
-
-                        // Crash.
-                        biocorruptionDataAccumulator.newCrashDuration = HoursToGameTimeSeconds(0.5);
-                        biocorruptionDataAccumulator.newCrashStackCount += this.BiocorruptionConditionSystem.crashStacksAfterEuphoriaPerBiocorruptionLevel[Cast<Int32>(biocorruptionLevelAtIter)];
-                        if biocorruptionDataAccumulator.newCrashStackCount > this.BiocorruptionConditionSystem.GetMaxCrashStackCount() {
-                            biocorruptionDataAccumulator.newCrashStackCount = this.BiocorruptionConditionSystem.GetMaxCrashStackCount();
-                        }
-
-                        biocorruptionDataAccumulator.crashOccuredDuringTimeskip = true;
-
-                        // Track the highest Crash stack count so that we can play the most severe animation even if the player waits for all of them to expire.
-                        if biocorruptionDataAccumulator.newCrashStackCount > biocorruptionDataAccumulator.highestCrashStackCount {
-                            biocorruptionDataAccumulator.highestCrashStackCount = biocorruptionDataAccumulator.newCrashStackCount;
-                        }
-
-                        // Allow any Addictions to progress their Withdrawals in the next iteration.
 
                         DFLog(this, "CRASHED on this iter!");
                     }
@@ -877,21 +826,26 @@ public final class DFInteractionSystem extends DFSystem {
                     }
                 }
 
-                //
-                // Biocorruption
-                //
+                //#if feature:biocorruption
+                // Addiction stages and progress determine the Biocorruption level for this iteration.
+                let biocorruptionLevelAtIter: Uint32 = this.BiocorruptionConditionSystem.GetCalculatedBiocorruptionLevelInProvidedState(
+                    alcoholState.addictionStage,
+                    nicotineState.addictionStage,
+                    narcoticState.addictionStage,
+                    alcoholState.addictionAmountAsPercentage,
+                    nicotineState.addictionAmountAsPercentage,
+                    narcoticState.addictionAmountAsPercentage
+                );
+                DFLog(this, "biocorruptionLevelAtIter: " + ToString(biocorruptionLevelAtIter));
 
-                // Does the player have a Restless duration?
-                if biocorruptionDataAccumulator.newTimeUntilRestless > 0.0 {
-                    biocorruptionDataAccumulator.newTimeUntilRestless = ClampF(biocorruptionDataAccumulator.newTimeUntilRestless - 300.0, 0.0, HoursToGameTimeSeconds(48));
-                }
-
-                // Are they Restless?
-                if biocorruptionDataAccumulator.newTimeUntilRestless == 0.0 && biocorruptionLevelAtIter > 0u {
-                    biocorruptionDataAccumulator.isRestless = true;
-                } else {
-                    biocorruptionDataAccumulator.isRestless = false;
-                }
+                biocorruptionData = this.BiocorruptionConditionSystem.CalculateTimeSkipState(
+                    biocorruptionData,
+                    biocorruptionLevelAtIter,
+                    isSleeping,
+                    calculatedEuphoriaAtHour,
+                    crashedOnThisIter
+                );
+                //#endif
 
                 //
                 // Energy
@@ -900,7 +854,7 @@ public final class DFInteractionSystem extends DFSystem {
                                                                            calculatedEnergyAtHour,
                                                                            timeSkipType,
                                                                            calculatedEuphoriaAtHour > 0.0,
-                                                                           biocorruptionDataAccumulator.isRestless,
+                                                                           biocorruptionData.isRestless,
                                                                            calculatedDelayedEnergyAtHour);
 
                 DFLog(this, "energyChangeTemp.change: " + ToString(energyChangeTemp.change) + ", energyChangeTemp.delayedLoss: " + ToString(energyChangeTemp.delayedLoss));
@@ -994,10 +948,10 @@ public final class DFInteractionSystem extends DFSystem {
                 }
 
                 // Basic Needs (final calculation)
-                calculatedHydrationMaxAtHour = this.HydrationSystem.GetCalculatedBasicNeedMaxInProvidedState(Cast<Int32>(biocorruptionDataAccumulator.newCrashStackCount), 0, calculatedEuphoriaAtHour > 0.0);
+                calculatedHydrationMaxAtHour = this.HydrationSystem.GetCalculatedBasicNeedMaxInProvidedState(Cast<Int32>(biocorruptionData.newCrashStackCount), 0, calculatedEuphoriaAtHour > 0.0);
                 calculatedHydrationAtHour = ClampF(calculatedHydrationAtHour, 0.0, calculatedHydrationMaxAtHour);
 
-                calculatedNutritionMaxAtHour = this.NutritionSystem.GetCalculatedBasicNeedMaxInProvidedState(Cast<Int32>(biocorruptionDataAccumulator.newCrashStackCount), 0, calculatedEuphoriaAtHour > 0.0);
+                calculatedNutritionMaxAtHour = this.NutritionSystem.GetCalculatedBasicNeedMaxInProvidedState(Cast<Int32>(biocorruptionData.newCrashStackCount), 0, calculatedEuphoriaAtHour > 0.0);
                 calculatedNutritionAtHour = ClampF(calculatedNutritionAtHour, 0.0, calculatedNutritionMaxAtHour);
 
                 //#if feature:nerve
@@ -1043,14 +997,6 @@ public final class DFInteractionSystem extends DFSystem {
             humanityLossData.newEndotrisineDuration = humanityLossDataAccumulator.newEndotrisineDuration;
 
             ArrayPush(calculatedHumanityLossData, humanityLossData);
-
-            biocorruptionData.newCrashDuration = biocorruptionDataAccumulator.newCrashDuration;
-            biocorruptionData.newCrashStackCount = biocorruptionDataAccumulator.newCrashStackCount;
-            biocorruptionData.highestCrashStackCount = biocorruptionDataAccumulator.highestCrashStackCount; // Consumed by Energy System
-            biocorruptionData.newTimeUntilRestless = biocorruptionDataAccumulator.newTimeUntilRestless;
-            biocorruptionData.isRestless = biocorruptionDataAccumulator.isRestless;
-            biocorruptionData.crashOccuredDuringTimeskip = biocorruptionDataAccumulator.crashOccuredDuringTimeskip;
-
             ArrayPush(calculatedBiocorruptionData, biocorruptionData);
 
             DFLog(this, "--------------------------------------------------------");
@@ -1421,7 +1367,10 @@ public final class DFInteractionSystem extends DFSystem {
 
                     } else if this.JournalEntryUpdateEquals(journalEntryUpdate, this.journalEntryUpdate_Biocorruption_sq031) {
                         // A Cool Metal Fire (complete)
+
+                        //#if feature:biocorruption
                         this.BiocorruptionConditionSystem.ApplyCrash(10u, true);
+                        //#endif
 
                         //#if feature:addictions
                         this.AlcoholAddictionSystem.TryToAdvanceAddiction(this.AlcoholAddictionSystem.GetAddictionAmountOnUse(), 12, DFManagedEffectType.Alcohol, true);
