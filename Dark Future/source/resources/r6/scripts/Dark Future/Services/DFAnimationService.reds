@@ -46,9 +46,12 @@ import DarkFuture.Conditions.{
 }
 import DarkFuture.Gameplay.{
     DFInteractionSystem,
-    DFImpairedDrivingSystem,
-    DFRelaxActionSystem
+    DFImpairedDrivingSystem
 }
+
+//#if feature:relax
+import DarkFuture.Gameplay.DFRelaxActionSystem
+//#endif
 
 //#if feature:basic_needs
 import DarkFuture.Needs.{
@@ -829,7 +832,10 @@ public final class DFAnimationService extends DFSystem {
     private let NarcoticAddictionSystem: ref<DFNarcoticAddictionSystem>;
     private let ImpairedDrivingSystem: ref<DFImpairedDrivingSystem>;
     private let BiocorruptionCondition: ref<DFBiocorruptionConditionSystem>;
+
+    //#if feature:relax
     private let RelaxActionSystem: ref<DFRelaxActionSystem>;
+    //#endif
 
     private let currentlyPlayingAnimType: DFAnimType;
     private let queuedAnims: array<DFAnimDatum>;
@@ -928,7 +934,10 @@ public final class DFAnimationService extends DFSystem {
         this.NarcoticAddictionSystem = DFNarcoticAddictionSystem.GetInstance(gameInstance);
         this.ImpairedDrivingSystem = DFImpairedDrivingSystem.GetInstance(gameInstance);
         this.BiocorruptionCondition = DFBiocorruptionConditionSystem.GetInstance(gameInstance);
+
+        //#if feature:relax
         this.RelaxActionSystem = DFRelaxActionSystem.GetInstance(gameInstance);
+        //#endif
     }
     private func GetBlackboards(attachedPlayer: ref<PlayerPuppet>) -> Void {}
 
@@ -1040,13 +1049,42 @@ public final class DFAnimationService extends DFSystem {
     }
 
     //
+    //  Relax Action
+    //
+    private final func IsInRelaxActionMode() -> Bool {
+        //DFProfile();
+
+        //#if feature:relax
+        return this.RelaxActionSystem.GetInRelaxActionMode();
+        //#else
+        //return false;
+        //#endif
+    }
+
+    private final func ForceStopRelaxActionMode() -> Void {
+        //DFProfile();
+
+        //#if feature:relax
+        this.RelaxActionSystem.ForceStopRelaxActionMode();
+        //#endif
+    }
+
+    private final func NotifyRelaxActionPlaybackFinished() -> Void {
+        //DFProfile();
+
+        //#if feature:relax
+        this.RelaxActionSystem.OnConsumeAnimFinished();
+        //#endif
+    }
+
+    //
     //  Consumable Animations
     //
     public func OnItemConsumed(itemRecord: wref<Item_Record>, noAnimation: Bool) -> Void {
         //DFProfile();
         DFLog(this, "OnItemConsumed");
 
-        if this.RelaxActionSystem.GetInRelaxActionMode() {
+        if this.IsInRelaxActionMode() {
             DFLog(this, "    RETURNING: In Relax Action Mode");
             return;
         }
@@ -2117,7 +2155,7 @@ public final class DFAnimationService extends DFSystem {
 
             // Signal to the Relax Action system that playback is finished. This will
             // trigger other actions.
-            this.RelaxActionSystem.OnConsumeAnimFinished();
+            this.NotifyRelaxActionPlaybackFinished();
         }
     }
 
@@ -2727,7 +2765,7 @@ public final class DFAnimationService extends DFSystem {
         let bboard: ref<IBlackboard> = GameInstance.GetBlackboardSystem(gameInstance).Get(bbDefs.UIInteractions);
         let dialogChoiceHubs: DialogChoiceHubs = FromVariant<DialogChoiceHubs>(bboard.GetVariant(bbDefs.UIInteractions.DialogChoiceHubs));
         let noDialogueChoiceHubsShown: Bool = ArraySize(dialogChoiceHubs.choiceHubs) == 0;
-        let inRelaxActionMode: Bool = this.RelaxActionSystem.GetInRelaxActionMode();
+        let inRelaxActionMode: Bool = this.IsInRelaxActionMode();
 
         // Since this is always the result of a time skip, ignore ground state checks. (Player can't skip time in mid-air, and
         // this was causing spurious failures when exiting a bed.)
@@ -2749,7 +2787,7 @@ public final class DFAnimationService extends DFSystem {
         let uiBBoard: ref<IBlackboard> = GameInstance.GetBlackboardSystem(GetGameInstance()).Get(bbDefs.UIInteractions);
         let dialogChoiceHubs: DialogChoiceHubs = FromVariant<DialogChoiceHubs>(uiBBoard.GetVariant(bbDefs.UIInteractions.DialogChoiceHubs));
         let noDialogueChoiceHubsShown: Bool = ArraySize(dialogChoiceHubs.choiceHubs) == 0;
-        let inRelaxActionMode: Bool = this.RelaxActionSystem.GetInRelaxActionMode();
+        let inRelaxActionMode: Bool = this.IsInRelaxActionMode();
 
         let variantData: Variant = psmBBoard.GetVariant(GetAllBlackboardDefs().PlayerStateMachine.SecurityZoneData);
         let securityData: SecurityAreaData;
@@ -2787,7 +2825,7 @@ public final class DFAnimationService extends DFSystem {
         let bboard: ref<IBlackboard> = GameInstance.GetBlackboardSystem(gameInstance).Get(bbDefs.UIInteractions);
         let dialogChoiceHubs: DialogChoiceHubs = FromVariant<DialogChoiceHubs>(bboard.GetVariant(bbDefs.UIInteractions.DialogChoiceHubs));
         let noDialogueChoiceHubsShown: Bool = ArraySize(dialogChoiceHubs.choiceHubs) == 0;
-        let inRelaxActionMode: Bool = this.RelaxActionSystem.GetInRelaxActionMode();
+        let inRelaxActionMode: Bool = this.IsInRelaxActionMode();
         let isOverdosing: Bool = this.PlayerStateService.GetInOverdose();
 
         if this.IsPlayerInAllowedStateForAnyAnimation() && (noDialogueChoiceHubsShown || inRelaxActionMode) && !isOverdosing {
@@ -3066,14 +3104,14 @@ public final class DFAnimationService extends DFSystem {
             // Don't play Withdrawal animation with Blackout.
             shouldUnqueueWithdrawalAnim = true;
             shouldClearOverdoseNotification = true;
-            this.RelaxActionSystem.ForceStopRelaxActionMode();
+            this.ForceStopRelaxActionMode();
 
         } else if Equals(anim.type, DFAnimType.Crash) {
             this.queuedCrashAnim = anim;
             shouldProcessQueue = true;
             // Don't play Withdrawal animation with Crash.
             shouldUnqueueWithdrawalAnim = true;
-            this.RelaxActionSystem.ForceStopRelaxActionMode();
+            this.ForceStopRelaxActionMode();
 
         } else if Equals(anim.type, DFAnimType.Withdrawal) {
             // Don't play Withdrawal animation if Blackout or Crash are already queued.
@@ -3082,7 +3120,7 @@ public final class DFAnimationService extends DFSystem {
                 this.queuedWithdrawalAnim = anim;
                 shouldProcessQueue = true;
                 slow = true; // Use the slow update here to debounce against Blackout and Crash.
-                this.RelaxActionSystem.ForceStopRelaxActionMode();
+                this.ForceStopRelaxActionMode();
             }
 
         } else {
