@@ -119,7 +119,6 @@ public struct DFManagedEffectStackCountDef {
 public struct DFManagedEffectPipelineResult {
     public let type: DFManagedEffectType;
     public let managedEffectStateIndex: Int32;
-    public let addictionSystem: ref<DFAddictionSystemBase>;
     public let managedEffectItemDef: DFManagedEffectItemDefinition;
     public let toleranceStacksToApply: Int32;
     public let activeStacksToApply: Int32;
@@ -587,7 +586,6 @@ public final class DFPlayerStateService extends DFSystem {
     private let NerveSystem: ref<DFNerveSystem>;
     private let GameStateService: ref<DFGameStateService>;
     private let NotificationService: ref<DFNotificationService>;
-    private let AnimationService: ref<DFAnimationService>;
     private let NicotineAddictionSystem: ref<DFNicotineAddictionSystem>;
     private let AlcoholAddictionSystem: ref<DFAlcoholAddictionSystem>;
     private let NarcoticAddictionSystem: ref<DFNarcoticAddictionSystem>;
@@ -1076,7 +1074,6 @@ public final class DFPlayerStateService extends DFSystem {
         this.Settings = DFSettings.GetInstance(gameInstance);
         this.GameStateService = DFGameStateService.GetInstance(gameInstance);
         this.NotificationService = DFNotificationService.GetInstance(gameInstance);
-        this.AnimationService = DFAnimationService.GetInstance(gameInstance);
         this.NicotineAddictionSystem = DFNicotineAddictionSystem.GetInstance(gameInstance);
         this.AlcoholAddictionSystem = DFAlcoholAddictionSystem.GetInstance(gameInstance);
         this.NarcoticAddictionSystem = DFNarcoticAddictionSystem.GetInstance(gameInstance);
@@ -1851,7 +1848,6 @@ public final class DFPlayerStateService extends DFSystem {
         let maxStacksAllowed: Int32;
         let toleranceStacksAtThisStage: Int32;
         let addictionSystem: ref<DFAddictionSystemBase> = this.GetAddictionSystemFromManagedEffectType(managedEffect.type);
-        pipelineResult.addictionSystem = addictionSystem;
 
         if IsDefined(addictionSystem) && IsSystemEnabledAndRunning(addictionSystem) {
             let addictionStage: Int32 = addictionSystem.GetAddictionStage();
@@ -1986,7 +1982,7 @@ public final class DFPlayerStateService extends DFSystem {
         }
 
         if pipelineResult.triggerExcessStackEffect && !suppressExcessStackEffect {
-            this.TriggerExcessStackEffect(pipelineResult.managedEffectItemDef.excessStackDef, pipelineResult.addictionSystem);
+            this.TriggerExcessStackEffect(type, pipelineResult.managedEffectItemDef.excessStackDef);
         }
 
         this.PrintManagedEffectsState();
@@ -2062,7 +2058,7 @@ public final class DFPlayerStateService extends DFSystem {
         this.UpdateManagedEffectVFX(true);
     }
 
-    private final func TriggerExcessStackEffect(excessStackDef: DFManagedEffectExcessStackDef, addictionSystem: ref<DFAddictionSystemBase>) -> Void {
+    private final func TriggerExcessStackEffect(type: DFManagedEffectType, excessStackDef: DFManagedEffectExcessStackDef) -> Void {
         //DFProfile();
         if Equals(excessStackDef.excessStackItemActionType, DFManagedEffectExcessStackItemActionType.None) {
             let notificationEvent: ref<UIInGameNotificationEvent> = new UIInGameNotificationEvent();
@@ -2071,24 +2067,27 @@ public final class DFPlayerStateService extends DFSystem {
             notificationEvent.m_overrideCurrentNotification = true;
 
             GameInstance.GetUISystem(GetGameInstance()).QueueEvent(notificationEvent);
-
-        } else if IsDefined(addictionSystem) && IsSystemEnabledAndRunning(addictionSystem) {
-            if Equals(excessStackDef.excessStackItemActionType, DFManagedEffectExcessStackItemActionType.Alcohol) {
-                this.TriggerAlcoholExcessStackEffect();
-
-            } else if Equals(excessStackDef.excessStackItemActionType, DFManagedEffectExcessStackItemActionType.Narcotic) {
-                this.TriggerNarcoticExcessStackEffect();
-            }
-
-        } else {
             return;
         }
+
+        //#if feature:addictions
+        let addictionSystem: ref<DFAddictionSystemBase> = this.GetAddictionSystemFromManagedEffectType(type);
+        if !IsDefined(addictionSystem) || !IsSystemEnabledAndRunning(addictionSystem) { return; }
+
+        if Equals(excessStackDef.excessStackItemActionType, DFManagedEffectExcessStackItemActionType.Alcohol) {
+            this.TriggerAlcoholExcessStackEffect();
+
+        } else if Equals(excessStackDef.excessStackItemActionType, DFManagedEffectExcessStackItemActionType.Narcotic) {
+            this.TriggerNarcoticExcessStackEffect();
+        }
+        //#endif
     }
 
+    //#if feature:addictions
     private final func TriggerAlcoholExcessStackEffect() -> Void {
         //DFProfile();
         // Hydration and Nutrition loss, vomiting.
-        this.AnimationService.TryToQueueCrashAnimation(DFCrashAnimMode.ForceVomit);
+        DFAnimationService.Get().TryToQueueCrashAnimation(DFCrashAnimMode.ForceVomit);
 
         let changeNeedValueProps: DFChangeNeedValueProps;
 
@@ -2117,6 +2116,7 @@ public final class DFPlayerStateService extends DFSystem {
 
         this.NerveSystem.SetOverdoseBehavior(true, this.GetManagedEffectTotalStacksByType(DFManagedEffectType.Narcotic));
     }
+    //#endif
 
     private final func ReconcileManagedStatusEffects() -> Void {
         //DFProfile();
