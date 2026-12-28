@@ -87,7 +87,7 @@ protected cb func OnStatusEffectApplied(evt: ref<ApplyStatusEffectEvent>) -> Boo
         }
     }
 
-    return wrappedMethod(evt);
+    wrappedMethod(evt);
 }
 
 @wrapMethod(PlayerPuppet)
@@ -124,14 +124,14 @@ protected cb func OnStatusEffectRemoved(evt: ref<RemoveStatusEffect>) -> Bool {
         }
     }
 
-    return wrappedMethod(evt);
+    wrappedMethod(evt);
 }
 
 // TODOLOCK
 @wrapMethod(PlayerPuppet)
 protected cb func OnUpperBodyStateChange(newState: Int32) -> Bool {
     //DFProfile();
-    let result: Bool = wrappedMethod(newState);
+    wrappedMethod(newState);
     let nerveSystem: ref<DFNerveSystem> = DFNerveSystem.Get();
 
     if IsSystemEnabledAndRunning(nerveSystem) {
@@ -140,18 +140,14 @@ protected cb func OnUpperBodyStateChange(newState: Int32) -> Bool {
             nerveSystem.OnUpperBodyStateChange();
         }
     }
-
-    return result;
 }
 
 @wrapMethod(NPCPuppet)
 protected cb func OnDeath(evt: ref<gameDeathEvent>) -> Bool {
     //DFProfile();
-    let val: Bool = wrappedMethod(evt);
+    wrappedMethod(evt);
 
     DFNerveSystem.Get().CheckFuryNerveOnKill(evt);
-
-    return val;
 }
 
 public class NerveRegenCallback extends DFDelayCallback {

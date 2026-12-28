@@ -89,12 +89,10 @@ public let m_DarkFutureRelaxActionInputListener: ref<DarkFutureRelaxActionInputL
 @wrapMethod(PlayerPuppet)
 protected cb func OnDetach() -> Bool {
     //DFProfile();
-    let r: Bool = wrappedMethod();
+    wrappedMethod();
 
     this.UnregisterInputListener(this.m_DarkFutureRelaxActionInputListener);
     this.m_DarkFutureRelaxActionInputListener = null;
-
-    return r;
 }
 
 // InputContextTransitionEvents - Add the Relax Action prompt
@@ -156,11 +154,9 @@ public class DarkFutureRelaxActionInputListener {
 @wrapMethod(InteractionsHubGameController)
 protected cb func OnInitialize() -> Bool {
     //DFProfile();
-    let r: Bool = wrappedMethod();
+    wrappedMethod();
 
     DFRelaxActionSystem.Get().interactionsHubGameController = this;
-
-    return r;
 }
 
 // InteractionsHubGameController - Add a method for displaying HUD Tooltips.

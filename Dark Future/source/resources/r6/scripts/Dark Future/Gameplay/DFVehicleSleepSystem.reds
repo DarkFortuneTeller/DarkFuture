@@ -65,12 +65,10 @@ public let m_DarkFutureVehicleSleepInputListener: ref<DarkFutureVehicleSleepInpu
 @wrapMethod(PlayerPuppet)
 protected cb func OnDetach() -> Bool {
     //DFProfile();
-    let r: Bool = wrappedMethod();
+    wrappedMethod();
 
     this.UnregisterInputListener(this.m_DarkFutureVehicleSleepInputListener);
     this.m_DarkFutureVehicleSleepInputListener = null;
-
-    return r;
 }
 
 public class DarkFutureVehicleSleepInputListener {
@@ -85,14 +83,12 @@ public class DarkFutureVehicleSleepInputListener {
 @wrapMethod(VehicleObject)
 protected cb func OnMountingEvent(evt: ref<MountingEvent>) -> Bool {
     //DFProfile();
-    let r: Bool = wrappedMethod(evt);
+    wrappedMethod(evt);
 
     let mountChild: ref<GameObject> = GameInstance.FindEntityByID(this.GetGame(), evt.request.lowLevelMountingInfo.childId) as GameObject;
     if IsDefined(mountChild) && mountChild.IsPlayer() {
         this.HandleDarkFutureVehicleMountedSleepSystem();
     }
-
-    return r;
 }
 
 @addMethod(VehicleObject)
@@ -105,21 +101,19 @@ public final func HandleDarkFutureVehicleMountedSleepSystem() -> Void {
 @wrapMethod(VehicleObject)
 protected cb func OnUnmountingEvent(evt: ref<UnmountingEvent>) -> Bool {
     //DFProfile();
-    let r: Bool = wrappedMethod(evt);
+    wrappedMethod(evt);
 
     let mountChild: ref<GameObject> = GameInstance.FindEntityByID(this.GetGame(), evt.request.lowLevelMountingInfo.childId) as GameObject;
     if IsDefined(mountChild) && mountChild.IsPlayer() {
         let DFVSS: ref<DFVehicleSleepSystem> = DFVehicleSleepSystem.Get();
         DFVSS.UnregisterVehicleSleepActionListener();
     }
-
-    return r;
 }
 
 @wrapMethod(VehicleComponent)
 protected cb func OnVehicleFinishedMountingEvent(evt: ref<VehicleFinishedMountingEvent>) -> Bool {
     //DFProfile();
-    let r: Bool = wrappedMethod(evt);
+    wrappedMethod(evt);
 
     let mountChild: wref<GameObject> = evt.character;
     if IsDefined(mountChild) && mountChild.IsPlayer() {
@@ -128,8 +122,6 @@ protected cb func OnVehicleFinishedMountingEvent(evt: ref<VehicleFinishedMountin
             DFVSS.TryToShowTutorial();
         }
     }
-
-    return r;
 }
 
 @addMethod(InputContextTransitionEvents)

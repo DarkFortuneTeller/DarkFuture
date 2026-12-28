@@ -147,7 +147,7 @@ public enum DFAddictionProxyEffectType {
 @wrapMethod(RadialWheelController)
 protected cb func OnLateInit(evt: ref<LateInit>) -> Bool {
     //DFProfile();
-    let val: Bool = wrappedMethod(evt);
+    wrappedMethod(evt);
 
     // Now that we know that the Radial Wheel is done initializing, it's now safe to act on systems
     // that might apply status effects.
@@ -157,19 +157,15 @@ protected cb func OnLateInit(evt: ref<LateInit>) -> Bool {
     let widgetSlot: ref<inkWidget> = inkWidgetRef.Get(this.statusEffects.slotAnchorRef);
     DFHUDSystem.Get().SetRadialWheelStatusEffectListWidget(widgetSlot);
     //#ENDIF FEATURE:HUD_NEEDS
-
-    return val;
 }
 
 @wrapMethod(DeathMenuGameController)
 protected cb func OnInitialize() -> Bool {
     //DFProfile();
-    let val: Bool = wrappedMethod();
+    wrappedMethod();
 
     let DFMainSystem: ref<DFMainSystem> = DFMainSystem.Get();
     DFMainSystem.DispatchPlayerDeathEvent();
-
-    return val;
 }
 
 public class MainSystemPlayerDeathEvent extends CallbackSystemEvent {

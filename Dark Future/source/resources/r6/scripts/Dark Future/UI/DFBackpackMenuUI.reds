@@ -40,7 +40,7 @@ protected cb func OnInitialize() -> Bool {
 @wrapMethod(BackpackMainGameController)
 protected cb func OnItemDisplayHoverOver(evt: ref<ItemDisplayHoverOverEvent>) -> Bool {
     //DFProfile();
-    let val: Bool = wrappedMethod(evt);
+    wrappedMethod(evt);
 
     if this.Settings.mainSystemEnabled {
         let sortingDropdown: ref<DropdownListController> = inkWidgetRef.GetController(this.m_sortingDropdown) as DropdownListController;
@@ -48,8 +48,6 @@ protected cb func OnItemDisplayHoverOver(evt: ref<ItemDisplayHoverOverEvent>) ->
             this.needsBars.PreviewConsumable(evt.uiInventoryItem.GetItemData());
         }
     }
-
-    return val;
 }
 
 //  BackpackMainGameController - Show or hide the UI when selecting filters.
@@ -57,15 +55,13 @@ protected cb func OnItemDisplayHoverOver(evt: ref<ItemDisplayHoverOverEvent>) ->
 @wrapMethod(BackpackMainGameController)
 protected cb func OnItemFilterClick(evt: ref<inkPointerEvent>) -> Bool {
     //DFProfile();
-    let val: Bool = wrappedMethod(evt);
+    wrappedMethod(evt);
 
     if !this.GameStateService.IsValidGameState(this, true) {
         this.needsBars.SetVisible(false, true);
     } else if evt.IsAction(n"click") {
         this.UpdateNeedsBarFilter();
     }
-
-    return val;
 }
 
 //  BackpackMainGameController - Show or hide the UI when the filter buttons spawn.
@@ -74,15 +70,13 @@ protected cb func OnItemFilterClick(evt: ref<inkPointerEvent>) -> Bool {
 @wrapMethod(BackpackMainGameController)
 protected cb func OnFilterButtonSpawned(widget: ref<inkWidget>, callbackData: ref<BackpackFilterButtonSpawnedCallbackData>) -> Bool {
     //DFProfile();
-    let val: Bool = wrappedMethod(widget, callbackData);
+    wrappedMethod(widget, callbackData);
 
     if this.GameStateService.IsValidGameState(this, true) {
         this.UpdateNeedsBarFilter();
     } else {
         this.needsBars.SetVisible(false, true);
     }
-
-    return val;
 }
 
 //  BackpackMainGameController - Update the UI when leaving the hover state of an item.
@@ -91,7 +85,7 @@ protected cb func OnFilterButtonSpawned(widget: ref<inkWidget>, callbackData: re
 protected cb func OnItemDisplayHoverOut(evt: ref<ItemDisplayHoverOutEvent>) -> Bool {
     //DFProfile();
     this.needsBars.ShowCurrentValues();
-    return wrappedMethod(evt);
+    wrappedMethod(evt);
 }
 
 //

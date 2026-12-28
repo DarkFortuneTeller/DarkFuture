@@ -131,13 +131,11 @@ private final func IsAnyConditionSystemEnabled() -> Bool {
 @wrapMethod(MenuHubLogicController)
 protected cb func OnInitialize() -> Bool {
     //DFProfile();
-    let r: Bool = wrappedMethod();
+    wrappedMethod();
 
     if this.IsAnyConditionSystemEnabled() {
         this.AddConditionsMenuItem();
     }
-
-    return r;
 }
 
 @if(ModuleExists("StealthRunner"))

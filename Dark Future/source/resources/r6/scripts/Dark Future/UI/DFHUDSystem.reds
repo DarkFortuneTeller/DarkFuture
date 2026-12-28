@@ -90,15 +90,13 @@ public final static func CreateInputHint(context: GameInstance, isVisible: Bool)
 @wrapMethod(HudPhoneGameController) // extends SongbirdAudioCallGameController
 protected cb func OnInitialize() -> Bool {
     //DFProfile();
-    let val: Bool = wrappedMethod();
+    wrappedMethod();
 
     if Equals(this.m_RootWidget.GetName(), n"songbird_audiocall") {       // Songbird Audio Call
         DFHUDSystem.Get().SetSongbirdAudiocallWidget(this.m_RootWidget);
     } else if Equals(this.m_RootWidget.GetName(), n"Root") {              // Songbird Holo Call
         DFHUDSystem.Get().SetSongbirdHolocallWidget(this.m_RootWidget);
     }
-
-    return val;
 }
 
 // Move Race UI Widget
@@ -117,7 +115,7 @@ private final func StartCountdown() -> Void {
 @wrapMethod(NewHudPhoneGameController)
 protected cb func OnPhoneCall(value: Variant) -> Bool {
     //DFProfile();
-    let val: Bool = wrappedMethod(value);
+    wrappedMethod(value);
 
     let HUDSystem: ref<DFHUDSystem> = DFHUDSystem.Get();
     let phoneWidget: wref<inkCompoundWidget> = this.GetRootCompoundWidget();
@@ -125,14 +123,12 @@ protected cb func OnPhoneCall(value: Variant) -> Bool {
     if IsDefined(phoneWidget) {
         HUDSystem.UpdateNewHudPhoneWidgetPosition(phoneWidget);
     }
-
-    return val;
 }
 
 @wrapMethod(NewHudPhoneGameController)
 protected cb func OnHoloAudioCallSpawned(widget: ref<inkWidget>, userData: ref<IScriptable>) -> Bool {
     //DFProfile();
-    let val: Bool = wrappedMethod(widget, userData);
+    wrappedMethod(widget, userData);
 
     let HUDSystem: ref<DFHUDSystem> = DFHUDSystem.Get();
     let phoneWidget: wref<inkCompoundWidget> = this.GetRootCompoundWidget();
@@ -140,8 +136,6 @@ protected cb func OnHoloAudioCallSpawned(widget: ref<inkWidget>, userData: ref<I
     if IsDefined(phoneWidget) {
         HUDSystem.UpdateNewHudPhoneWidgetPosition(phoneWidget);
     }
-
-    return val;
 }
 
 //#IF FEATURE:HUD_CONDITIONS_INDICATOR
@@ -166,13 +160,11 @@ protected cb func OnUninitialize() -> Bool {
 @wrapMethod(healthbarWidgetGameController)
 protected cb func OnUpdateHealthBarVisibility() -> Bool {
     //DFProfile();
-    let r: Bool = wrappedMethod();
+    wrappedMethod();
 
     if IsDefined(this.DarkFutureHUDSystem) {
         this.DarkFutureHUDSystem.RefreshHUDConditionsUIVisibilityFromHealthBar(this.m_moduleShown);
     }
-
-    return r;
 }
 
 @addField(StaminabarWidgetGameController)
@@ -254,7 +246,7 @@ private final func UpdateInputHints() -> Void {
 @wrapMethod(RadialWheelController)
 protected cb func OnInitialize() -> Bool {
     //DFProfile();
-    let r: Bool = wrappedMethod();
+    wrappedMethod();
 
     let playerControlledObject: ref<GameObject>;
     if this.initialized {
@@ -263,8 +255,6 @@ protected cb func OnInitialize() -> Bool {
     playerControlledObject = this.GetPlayerControlledObject();
     playerControlledObject.RegisterInputListener(this, n"DFNextActiveEffectType");
     playerControlledObject.RegisterInputListener(this, n"DFPrevActiveEffectType");
-
-    return r;
 }
 
 @wrapMethod(RadialWheelController)
@@ -283,7 +273,7 @@ protected cb func OnAction(action: ListenerAction, consumer: ListenerActionConsu
         DFHUDSystem.Get().CycleRadialMenuActiveEffectType(true);
         return false;
     } else {
-        return wrappedMethod(action, consumer);
+        wrappedMethod(action, consumer);
     }
 }
 
@@ -291,7 +281,7 @@ protected cb func OnAction(action: ListenerAction, consumer: ListenerActionConsu
 protected cb func OnOpenWheelRequest(evt: ref<QuickSlotButtonHoldStartEvent>) -> Bool {
     //DFProfile();
     DFHUDSystem.Get().SetRadialMenuActiveEffectType(DFRadialMenuActiveEffectType.StatusEffects, true);
-    return wrappedMethod(evt);
+    wrappedMethod(evt);
 }
 
 @addMethod(inkCooldownGameController)
@@ -318,7 +308,7 @@ private final func DFCreateActiveEffectTab(carousel: ref<inkHorizontalPanel>, wi
 @wrapMethod(inkCooldownGameController)
 protected cb func OnInitialize() -> Bool {
     //DFProfile();
-    let r: Bool = wrappedMethod();
+    wrappedMethod();
 
     let HUDSystem: ref<DFHUDSystem> = DFHUDSystem.Get();
 
@@ -390,8 +380,6 @@ protected cb func OnInitialize() -> Bool {
     rightLine.Reparent(carousel);
 
     HUDSystem.SetCooldownContentTabs(contentTabArray);
-
-    return r;
 }
 
 @addField(inkCooldownGameController)

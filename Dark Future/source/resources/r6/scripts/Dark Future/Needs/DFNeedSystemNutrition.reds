@@ -51,7 +51,7 @@ protected cb func OnStatusEffectApplied(evt: ref<ApplyStatusEffectEvent>) -> Boo
         StatusEffectHelper.ApplyStatusEffect(this, t"DarkFutureStatusEffect.WellFed");
     }
 
-    return wrappedMethod(evt);
+    wrappedMethod(evt);
 }
 
 public final class DFNutritionSystemVFXStopCallback extends DFNotificationCallback {

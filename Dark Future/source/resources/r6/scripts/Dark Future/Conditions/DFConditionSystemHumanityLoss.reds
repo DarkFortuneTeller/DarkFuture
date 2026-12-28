@@ -158,7 +158,7 @@ protected cb func OnStatusEffectApplied(evt: ref<ApplyStatusEffectEvent>) -> Boo
         }
     }
 
-    return wrappedMethod(evt);
+    wrappedMethod(evt);
 }
 
 @wrapMethod(PlayerPuppet)
@@ -200,7 +200,7 @@ protected cb func OnStatusEffectRemoved(evt: ref<RemoveStatusEffect>) -> Bool {
         }
     }
 
-    return wrappedMethod(evt);
+    wrappedMethod(evt);
 }
 
 public class HumanityLossDurationUpdateDelayCallback extends DFDelayCallback {
@@ -2125,14 +2125,12 @@ public class DFHumanityLossConditionSystem extends DFConditionSystemBase {
 @wrapMethod(VehicleObject)
 protected cb func OnMountingEvent(evt: ref<MountingEvent>) -> Bool {
     //DFProfile();
-    let r: Bool = wrappedMethod(evt);
+    wrappedMethod(evt);
 
     let mountChild: ref<GameObject> = GameInstance.FindEntityByID(this.GetGame(), evt.request.lowLevelMountingInfo.childId) as GameObject;
     if IsDefined(mountChild) && mountChild.IsPlayer() && VehicleComponent.IsDriverSlot(evt.request.lowLevelMountingInfo.slotId.id) {
         DFHumanityLossConditionSystem.Get().TryToRegisterForVehicleSpeedChange(this);
     }
-
-    return r;
 }
 
 // VehicleObject - Unregister for vehicle speed changes on unmount.
@@ -2140,14 +2138,12 @@ protected cb func OnMountingEvent(evt: ref<MountingEvent>) -> Bool {
 @wrapMethod(VehicleObject)
 protected cb func OnUnmountingEvent(evt: ref<UnmountingEvent>) -> Bool {
     //DFProfile();
-    let r: Bool = wrappedMethod(evt);
+    wrappedMethod(evt);
 
     let mountChild: ref<GameObject> = GameInstance.FindEntityByID(this.GetGame(), evt.request.lowLevelMountingInfo.childId) as GameObject;
     if IsDefined(mountChild) && mountChild.IsPlayer() {
         DFHumanityLossConditionSystem.Get().UnregisterForVehicleSpeedChange(this);
     }
-
-    return r;
 }
 
 // PreventionSystem - Increase the crime value of illegal neutralizations performed while Fury is active.

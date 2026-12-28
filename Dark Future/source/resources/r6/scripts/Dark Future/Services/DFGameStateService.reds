@@ -45,7 +45,7 @@ protected cb func OnStatusEffectApplied(evt: ref<ApplyStatusEffectEvent>) -> Boo
         }
     }
 
-    return wrappedMethod(evt);
+    wrappedMethod(evt);
 }
 
 @wrapMethod(PlayerPuppet)
@@ -66,7 +66,7 @@ protected cb func OnStatusEffectRemoved(evt: ref<RemoveStatusEffect>) -> Bool {
         }
     }
 
-    return wrappedMethod(evt);
+    wrappedMethod(evt);
 }
 
 public class DFGameStateServiceFuryChangedEvent extends CallbackSystemEvent {

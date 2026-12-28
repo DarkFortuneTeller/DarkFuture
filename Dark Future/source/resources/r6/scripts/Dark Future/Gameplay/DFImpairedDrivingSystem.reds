@@ -45,27 +45,23 @@ import DarkFuture.UI.DFHUDBarType
 @wrapMethod(VehicleObject)
 protected cb func OnMountingEvent(evt: ref<MountingEvent>) -> Bool {
     //DFProfile();
-    let r: Bool = wrappedMethod(evt);
+    wrappedMethod(evt);
 
     let mountChild: ref<GameObject> = GameInstance.FindEntityByID(this.GetGame(), evt.request.lowLevelMountingInfo.childId) as GameObject;
     if IsDefined(mountChild) && mountChild.IsPlayer() {
         DFImpairedDrivingSystem.Get().HandlePlayerMountedVehicle(this);
     }
-
-    return r;
 }
 
 @wrapMethod(VehicleObject)
 protected cb func OnUnmountingEvent(evt: ref<UnmountingEvent>) -> Bool {
     //DFProfile();
-    let r: Bool = wrappedMethod(evt);
+    wrappedMethod(evt);
 
     let mountChild: ref<GameObject> = GameInstance.FindEntityByID(this.GetGame(), evt.request.lowLevelMountingInfo.childId) as GameObject;
     if IsDefined(mountChild) && mountChild.IsPlayer() {
         DFImpairedDrivingSystem.Get().HandlePlayerUnmountedVehicle();
     }
-
-    return r;
 }
 
 @wrapMethod(AutoDriveSystem)

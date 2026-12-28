@@ -141,21 +141,17 @@ public let DarkFutureCustomBackpackNotificationOverride: DFBackpackNotificationT
 @wrapMethod(BackpackMainGameController)
 protected cb func OnInitialize() -> Bool {
     //DFProfile();
-    let r: Bool = wrappedMethod();
+    wrappedMethod();
 
     DFNotificationService.Get().backpackController = this;
-
-    return r;
 }
 
 @wrapMethod(BackpackMainGameController)
 protected cb func OnUninitialize() -> Bool {
     //DFProfile();
-    let r: Bool = wrappedMethod();
+    wrappedMethod();
 
     DFNotificationService.Get().backpackController = null;
-
-    return r;
 }
 
 // TODO - Same for Revised Backpack
@@ -205,7 +201,7 @@ protected cb func OnUINotification(evt: ref<UIMenuNotificationEvent>) -> Bool {
         userData.title = GetLocalizedTextByKey(n"DarkFutureOverdoseNoUseNotification");
 
     } else {
-        return wrappedMethod(evt);
+        wrappedMethod(evt);
     }
 
     if useCustomNotification {

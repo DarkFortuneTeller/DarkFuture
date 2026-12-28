@@ -90,14 +90,12 @@ protected cb func OnTakeControl(ri: EntityResolveComponentsInterface) -> Bool {
     // The shower device entity in the Edgerunner's Mansion is
     // a device of type Arcade Machine with a showerWorkspot component.
 
-    let r: Bool = wrappedMethod(ri);
+    wrappedMethod(ri);
 
     let showerWorkspot: wref<IComponent> = this.FindComponentByName(n"showerWorkspot");
     if IsDefined(showerWorkspot) {
         DFNerveSystem.Get().SetNerveRegenTarget(100.0);
     }
-
-    return r;
 }
 //#ENDIF FEATURE:NERVE
 
@@ -106,11 +104,9 @@ protected cb func OnTakeControl(ri: EntityResolveComponentsInterface) -> Bool {
 @wrapMethod(InvisibleSceneStash)
 protected cb func OnQuestDressPlayer(evt: ref<DressPlayer>) -> Bool {
     //DFProfile();
-    let r: Bool = wrappedMethod(evt);
+    wrappedMethod(evt);
 
     DFInteractionSystem.Get().CheckHotscene();
-
-    return r;
 }
 
 //  QuestTrackerGameController - Detect quest objective updates.
@@ -122,7 +118,7 @@ protected cb func OnStateChanges(hash: Uint32, className: CName, notifyOption: J
         DFInteractionSystem.Get().OnQuestObjectiveUpdate(hash);
     }
 
-    return wrappedMethod(hash, className, notifyOption, changeType);
+    wrappedMethod(hash, className, notifyOption, changeType);
 }
 
 public struct DFJournalEntryUpdate {
@@ -180,7 +176,7 @@ protected cb func OnStatusEffectApplied(evt: ref<ApplyStatusEffectEvent>) -> Boo
         }
     }
 
-    return wrappedMethod(evt);
+    wrappedMethod(evt);
 }
 
 class DFInteractionSystemEventListener extends DFSystemEventListener {

@@ -50,7 +50,7 @@ protected cb func OnStatusEffectApplied(evt: ref<ApplyStatusEffectEvent>) -> Boo
         StatusEffectHelper.ApplyStatusEffect(this, t"DarkFutureStatusEffect.Sated");
     }
 
-    return wrappedMethod(evt);
+    wrappedMethod(evt);
 }
 
 class DFHydrationSystemEventListener extends DFNeedSystemEventListener {

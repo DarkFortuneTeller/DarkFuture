@@ -271,10 +271,8 @@ public final class DFCyberwareService extends DFSystem {
 @wrapMethod(RipperDocGameController)
 protected cb func OnBeforeLeaveScenario(userData: ref<IScriptable>) -> Bool {
     //DFProfile();
-    let value: Bool = wrappedMethod(userData);
+    wrappedMethod(userData);
 
     let CyberwareSystem: ref<DFCyberwareService> = DFCyberwareService.Get();
     CyberwareSystem.UpdateEquippedCyberwareAndBonuses();
-
-    return value;
 }

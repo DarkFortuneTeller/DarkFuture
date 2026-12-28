@@ -112,7 +112,7 @@ protected cb func OnTimeSkipButtonPressed(e: ref<inkPointerEvent>) -> Bool {
         DFInteractionSystem.GetInstance(GetGameInstance()).SetSkippingTimeFromHubMenu(true);
     }
 
-    return wrappedMethod(e);
+    wrappedMethod(e);
 }
 
 
@@ -143,7 +143,7 @@ protected cb func OnInitialize() -> Bool {
         this.calculatedFutureValues = this.InteractionSystem.GetCalculatedValuesForFutureHours(this.timeSkipType, GameTime.Hours(timeSystem.GetGameTime()));
     }
 
-    let value: Bool = wrappedMethod();
+    wrappedMethod();
     let root: ref<inkCompoundWidget> = this.GetRootCompoundWidget();
 
     this.CreateNeedsBarCluster(root.GetWidget(n"container") as inkCanvas);
@@ -151,8 +151,6 @@ protected cb func OnInitialize() -> Bool {
     this.SetOriginalValuesInUI();
     this.UpdateAllBarsAppearance();
     this.UpdateUI();
-
-    return value;
 }
 
 // TimeskipGameController - Disable the Confirm button if TimeSkip is not allowed.
@@ -166,15 +164,15 @@ protected cb func OnGlobalInput(e: ref<inkPointerEvent>) -> Bool {
     if e.IsAction(n"click") || e.IsAction(n"one_click_confirm") {
         if this.Settings.mainSystemEnabled {
             if this.timeskipAllowed {
-                return wrappedMethod(e);
+                wrappedMethod(e);
             } else {
                 // Time skip is not allowed.
             }
         } else {
-            return wrappedMethod(e);
+            wrappedMethod(e);
         }
     } else {
-        return wrappedMethod(e);
+        wrappedMethod(e);
     }
 }
 
@@ -245,7 +243,7 @@ protected cb func OnCloseAfterFinishing(proxy: ref<inkAnimProxy>) -> Bool {
 
         this.MainSystem.DispatchTimeSkipFinishedEvent(tsd);
     }
-    return wrappedMethod(proxy);
+    wrappedMethod(proxy);
 }
 
 // TimeskipGameController - Dispatch Time Skip Cancelled event.
@@ -257,7 +255,7 @@ protected cb func OnCloseAfterCanceling(proxy: ref<inkAnimProxy>) -> Bool {
         this.GameStateService.RegisterDelayedSleepCinematicExit();
         this.MainSystem.DispatchTimeSkipCancelledEvent();
     }
-    return wrappedMethod(proxy);
+    wrappedMethod(proxy);
 }
 
 // TimeskipGameController - Menu was closed, clear values.
@@ -270,7 +268,7 @@ protected cb func OnUninitialize() -> Bool {
         this.InteractionSystem.SetSkippingTimeFromHubMenu(false);
     }
 
-    return wrappedMethod();
+    wrappedMethod();
 }
 
 // TimeskipGameController - Update UI based on selected time to wait.

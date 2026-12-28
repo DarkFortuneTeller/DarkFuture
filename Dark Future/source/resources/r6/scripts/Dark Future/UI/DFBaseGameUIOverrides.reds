@@ -662,7 +662,7 @@ public final func Update(timeLeft: Float, stackCount: Uint32) -> Void {
 @wrapMethod(SingleplayerMenuGameController)
 protected cb func OnInitialize() -> Bool {
     //DFProfile();
-    let r: Bool = wrappedMethod();
+    wrappedMethod();
 
     let srh: wref<inkISystemRequestsHandler> = this.GetSystemRequestsHandler();
 
@@ -679,8 +679,6 @@ protected cb func OnInitialize() -> Bool {
             srh.RequestSystemNotificationGeneric(n"DarkFutureWarningInvalidLanguageSettingTitle", n"DarkFutureWarningInvalidLanguageSetting");
         }
     }
-
-    return r;
 }
 
 // ===================================================
@@ -782,7 +780,7 @@ private final func DarkFutureGetMessageTextFromMagicString(magicString: String) 
 @wrapMethod(WarningMessageGameController)
 protected cb func OnHidden(anim: ref<inkAnimProxy>) -> Bool {
     //DFProfile();
-    let r: Bool = wrappedMethod(anim);
+    wrappedMethod(anim);
 
     // Revert the TwinTone icon back to default, if it was changed before.
     if this.DarkFuture_ShouldResetIcon {
@@ -798,8 +796,6 @@ protected cb func OnHidden(anim: ref<inkAnimProxy>) -> Bool {
             }
         }
     }
-
-    return r;
 }
 
 // ===================================================
@@ -965,7 +961,7 @@ protected cb func OnPlayerAttach(playerPuppet: ref<GameObject>) -> Bool {
     // Store a reference to the Item Notification Queue on Dark Future's Notification Service.
     DFNotificationService.Get().SetItemsNotificationQueue(this);
 
-    return wrappedMethod(playerPuppet);
+    wrappedMethod(playerPuppet);
 }
 
 // ItemsNotificationQueue - Method for pushing Dark Future Progress Notifications for Conditions.
@@ -1008,7 +1004,7 @@ protected cb func OnInitialize() -> Bool {
         // Wait for ProgressionNotification to tell us what to play.
         return false;
     } else {
-        return wrappedMethod();
+        wrappedMethod();
     }
 }
 

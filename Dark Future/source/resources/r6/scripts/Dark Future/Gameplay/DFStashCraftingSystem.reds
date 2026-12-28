@@ -116,7 +116,7 @@ protected func GotoIdleState() -> Void {
 protected cb func OnInitialize() -> Bool {
     //DFProfile();
     DFStashCraftingSystem.Get().SetInGameMenuGameController(this);
-    return wrappedMethod();
+    wrappedMethod();
 }
 
 //  gameuiInGameMenuGameController - Disable the Crafting Menu Hotkey.
@@ -130,7 +130,7 @@ protected cb func OnAction(action: ListenerAction, consumer: ListenerActionConsu
         }
     }
 
-    return wrappedMethod(action, consumer);
+    wrappedMethod(action, consumer);
 }
 
 //  HubMenuUtility - Block access to the Crafting Menu unless DFStashCraftingSystem
@@ -153,13 +153,11 @@ public final static func IsCraftingAvailable(player: wref<PlayerPuppet>) -> Bool
 @wrapMethod(gameuiInventoryGameController)
 protected cb func OnSetUserData(userData: ref<IScriptable>) -> Bool {
     //DFProfile();
-    let val: Bool = wrappedMethod(userData);
+    wrappedMethod(userData);
 
     if !HubMenuUtility.IsCraftingAvailable(this.m_player) {
         inkWidgetRef.Get(this.m_btnCrafting).SetAffectsLayoutWhenHidden(false);
     }
-
-    return val;
 }
 
 //  MenuItemController - Hide the Hub Menu Crafting button if it is in

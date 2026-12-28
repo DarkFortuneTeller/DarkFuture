@@ -242,14 +242,12 @@ public final func DFSetRestrictionOverride(override: Bool) -> Void {
 @wrapMethod(VehicleObject)
 protected cb func OnUnmountingEvent(evt: ref<UnmountingEvent>) -> Bool {
     //DFProfile();
-    let r: Bool = wrappedMethod(evt);
+    wrappedMethod(evt);
 
     let mountChild: ref<GameObject> = GameInstance.FindEntityByID(this.GetGame(), evt.request.lowLevelMountingInfo.childId) as GameObject;
     if IsSystemEnabledAndRunning(DFAnimationService.Get()) && IsDefined(mountChild) && mountChild.IsPlayer() {
         DFBlackoutSystem.Get().CheckIfPlayerShouldBlackOut();
     }
-
-    return r;
 }
 //#ENDIF FEATURE:BLACKOUT
 

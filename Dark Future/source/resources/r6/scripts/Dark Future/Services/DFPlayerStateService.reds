@@ -469,7 +469,7 @@ protected cb func OnStatusEffectApplied(evt: ref<ApplyStatusEffectEvent>) -> Boo
     }
     //#ENDIF FEATURE:ADDICTIONS
 
-    return wrappedMethod(evt);
+    wrappedMethod(evt);
 }
 
 @wrapMethod(PlayerPuppet)
@@ -484,7 +484,7 @@ protected cb func OnStatusEffectRemoved(evt: ref<RemoveStatusEffect>) -> Bool {
         playerStateService.UpdateStaminaCosts();
     }
 
-    return wrappedMethod(evt);
+    wrappedMethod(evt);
 }
 
 //
@@ -497,7 +497,7 @@ private let DF_SprintBlocked: Bool = false;
 protected cb func OnStatPoolMinValueReached(value: Float) -> Bool {
     //DFProfile();
     // Interrupt the player's sprinting when Stamina runs out when Hydration is stage 2 or higher, or when impacted by the Smoking status effect.
-    let r: Bool = wrappedMethod(value);
+    wrappedMethod(value);
 
     if StatusEffectSystem.ObjectHasStatusEffectWithTag(this.m_player, n"DarkFutureShouldInterruptSprintOnEmptyStamina") {
         this.DarkFutureSendPSMBoolParameter(n"InterruptSprint", true, gamestateMachineParameterAspect.Temporary);
@@ -507,8 +507,6 @@ protected cb func OnStatPoolMinValueReached(value: Float) -> Bool {
         this.DF_SprintBlocked = true;
         StatusEffectHelper.ApplyStatusEffect(this.m_player, t"DarkFutureStatusEffect.BlockSprint");
     }
-
-    return r;
 }
 
 @wrapMethod(StaminaListener)
@@ -546,7 +544,7 @@ protected cb func OnStatusEffectRemoved(evt: ref<RemoveStatusEffect>) -> Bool {
         }
     }
 
-    return wrappedMethod(evt);
+    wrappedMethod(evt);
 }
 
 class DFPlayerStateServiceEventListeners extends DFSystemEventListener {
@@ -3062,11 +3060,9 @@ public final class DFPlayerStateService extends DFSystem {
 @wrapMethod(PlayerPuppet)
 protected cb func OnCombatStateChanged(newState: Int32) -> Bool {
     //DFProfile();
-    let result: Bool = wrappedMethod(newState);
+    wrappedMethod(newState);
 
     DFPlayerStateService.Get().ReportDangerStateChanged();
-
-    return result;
 }
 
 //  HUDProgressBarController - Being traced after an undetected Quickhack also counts as being in danger.
