@@ -238,30 +238,6 @@ public class DFSettings extends ScriptableSystem {
         TweakDBManager.SetFlat(t"DarkFutureStatusEffect.CaffeinatedEffect_UIData.intValues", [Cast<Int32>(this.energyCaffeineTier1)]);
         TweakDBManager.SetFlat(t"DarkFutureStatusEffect.Caffeinated1Stack_UIData.intValues", [Cast<Int32>(this.energyCaffeineTier1)]);
         TweakDBManager.SetFlat(t"DarkFutureStatusEffect.Caffeinated2Stack_UIData.intValues", [2, Cast<Int32>(this.energyCaffeineTier1)]);
-        TweakDBManager.SetFlat(t"DarkFutureStatusEffect.Drunk_UIData.intValues", [5, Cast<Int32>(this.energyAlcoholTier1)]);
-
-        // Leave the Nerve slots at zero in basic-needs-only alcohol descriptions.
-        let nerveAlcoholTier1: Int32;
-        let nerveAlcoholTier2: Int32;
-        let nerveAlcoholTier3: Int32;
-        //#endif
-
-        //#if feature:nerve
-        nerveAlcoholTier1 = Cast<Int32>(this.nerveAlcoholTier1Rev4);
-        nerveAlcoholTier2 = Cast<Int32>(this.nerveAlcoholTier2Rev4);
-        nerveAlcoholTier3 = Cast<Int32>(this.nerveAlcoholTier3Rev4);
-        //#endif
-
-        //#if feature:consumable_items
-        let energyPerStack: Int32 = Cast<Int32>(-this.energyAlcoholTier1);
-        TweakDBManager.SetFlat(t"DarkFutureStatusEffect.AlcoholItemSingleStackEffect_Tier1_UIData.intValues", [nerveAlcoholTier1, energyPerStack, 5]);
-        TweakDBManager.SetFlat(t"DarkFutureStatusEffect.AlcoholItemSingleStackEffect_Tier2_UIData.intValues", [nerveAlcoholTier2, energyPerStack, 5]);
-        TweakDBManager.SetFlat(t"DarkFutureStatusEffect.AlcoholItemSingleStackEffect_Tier3_UIData.intValues", [nerveAlcoholTier3, energyPerStack, 5]);
-        TweakDBManager.SetFlat(t"DarkFutureStatusEffect.AlcoholItemMultiStackEffect_WineCocktail_Tier2_UIData.intValues", [2, nerveAlcoholTier2, energyPerStack, 5]);
-        TweakDBManager.SetFlat(t"DarkFutureStatusEffect.AlcoholItemMultiStackEffect_WineCocktail_Tier3_UIData.intValues", [2, nerveAlcoholTier3, energyPerStack, 5]);
-        TweakDBManager.SetFlat(t"DarkFutureStatusEffect.AlcoholItemMultiStackEffect_Liquor_Tier1_UIData.intValues", [3, nerveAlcoholTier1, energyPerStack, 5]);
-        TweakDBManager.SetFlat(t"DarkFutureStatusEffect.AlcoholItemMultiStackEffect_Liquor_Tier2_UIData.intValues", [3, nerveAlcoholTier2, energyPerStack, 5]);
-        TweakDBManager.SetFlat(t"DarkFutureStatusEffect.AlcoholItemMultiStackEffect_Liquor_Tier3_UIData.intValues", [3, nerveAlcoholTier3, energyPerStack, 5]);
 
         TweakDBManager.UpdateRecord(t"DarkFutureStatusEffect.ConsumableHydrationTier1_UIData");
         TweakDBManager.UpdateRecord(t"DarkFutureStatusEffect.ConsumableHydrationTier2_UIData");
@@ -273,15 +249,8 @@ public class DFSettings extends ScriptableSystem {
         TweakDBManager.UpdateRecord(t"DarkFutureStatusEffect.CaffeinatedEffect_UIData");
         TweakDBManager.UpdateRecord(t"DarkFutureStatusEffect.Caffeinated1Stack_UIData");
         TweakDBManager.UpdateRecord(t"DarkFutureStatusEffect.Caffeinated2Stack_UIData");
-        TweakDBManager.UpdateRecord(t"DarkFutureStatusEffect.Drunk_UIData");
-        TweakDBManager.UpdateRecord(t"DarkFutureStatusEffect.AlcoholItemSingleStackEffect_Tier1_UIData");
-        TweakDBManager.UpdateRecord(t"DarkFutureStatusEffect.AlcoholItemSingleStackEffect_Tier2_UIData");
-        TweakDBManager.UpdateRecord(t"DarkFutureStatusEffect.AlcoholItemSingleStackEffect_Tier3_UIData");
-        TweakDBManager.UpdateRecord(t"DarkFutureStatusEffect.AlcoholItemMultiStackEffect_WineCocktail_Tier2_UIData");
-        TweakDBManager.UpdateRecord(t"DarkFutureStatusEffect.AlcoholItemMultiStackEffect_WineCocktail_Tier3_UIData");
-        TweakDBManager.UpdateRecord(t"DarkFutureStatusEffect.AlcoholItemMultiStackEffect_Liquor_Tier1_UIData");
-        TweakDBManager.UpdateRecord(t"DarkFutureStatusEffect.AlcoholItemMultiStackEffect_Liquor_Tier2_UIData");
-        TweakDBManager.UpdateRecord(t"DarkFutureStatusEffect.AlcoholItemMultiStackEffect_Liquor_Tier3_UIData");
+
+        DFApplyOverdriveDescriptions(this);
 
         // Consumable Weight
         //
@@ -383,15 +352,35 @@ public class DFSettings extends ScriptableSystem {
         //#endif
 
         //#if feature:addictions
-        TweakDBManager.SetFlat(t"DarkFutureStatusEffect.Narcotic_UIData.intValues", [Cast<Int32>(this.energyNarcoticTier1), 3, 3]);
-        TweakDBManager.SetFlat(t"DarkFutureStatusEffect.MrWhitey_OnEquip_UIData.intValues", [1, 4, Cast<Int32>(this.nerveNarcoticsRev2), Cast<Int32>(this.energyNarcoticTier1), 3, 3]);
+        TweakDBManager.SetFlat(t"DarkFutureStatusEffect.Drunk_UIData.intValues", [5, Cast<Int32>(this.energyAlcoholTier1)]);
+        let nerveAlcoholTier1: Int32 = Cast<Int32>(this.nerveAlcoholTier1Rev4);
+        let nerveAlcoholTier2: Int32 = Cast<Int32>(this.nerveAlcoholTier2Rev4);
+        let nerveAlcoholTier3: Int32 = Cast<Int32>(this.nerveAlcoholTier3Rev4);
+        let energyPerStack: Int32 = Cast<Int32>(-this.energyAlcoholTier1);
+        TweakDBManager.SetFlat(t"DarkFutureStatusEffect.AlcoholItemSingleStackEffect_Tier1_UIData.intValues", [nerveAlcoholTier1, energyPerStack, 5]);
+        TweakDBManager.SetFlat(t"DarkFutureStatusEffect.AlcoholItemSingleStackEffect_Tier2_UIData.intValues", [nerveAlcoholTier2, energyPerStack, 5]);
+        TweakDBManager.SetFlat(t"DarkFutureStatusEffect.AlcoholItemSingleStackEffect_Tier3_UIData.intValues", [nerveAlcoholTier3, energyPerStack, 5]);
+        TweakDBManager.SetFlat(t"DarkFutureStatusEffect.AlcoholItemMultiStackEffect_WineCocktail_Tier2_UIData.intValues", [2, nerveAlcoholTier2, energyPerStack, 5]);
+        TweakDBManager.SetFlat(t"DarkFutureStatusEffect.AlcoholItemMultiStackEffect_WineCocktail_Tier3_UIData.intValues", [2, nerveAlcoholTier3, energyPerStack, 5]);
+        TweakDBManager.SetFlat(t"DarkFutureStatusEffect.AlcoholItemMultiStackEffect_Liquor_Tier1_UIData.intValues", [3, nerveAlcoholTier1, energyPerStack, 5]);
+        TweakDBManager.SetFlat(t"DarkFutureStatusEffect.AlcoholItemMultiStackEffect_Liquor_Tier2_UIData.intValues", [3, nerveAlcoholTier2, energyPerStack, 5]);
+        TweakDBManager.SetFlat(t"DarkFutureStatusEffect.AlcoholItemMultiStackEffect_Liquor_Tier3_UIData.intValues", [3, nerveAlcoholTier3, energyPerStack, 5]);
+
+        TweakDBManager.UpdateRecord(t"DarkFutureStatusEffect.Drunk_UIData");
+        TweakDBManager.UpdateRecord(t"DarkFutureStatusEffect.AlcoholItemSingleStackEffect_Tier1_UIData");
+        TweakDBManager.UpdateRecord(t"DarkFutureStatusEffect.AlcoholItemSingleStackEffect_Tier2_UIData");
+        TweakDBManager.UpdateRecord(t"DarkFutureStatusEffect.AlcoholItemSingleStackEffect_Tier3_UIData");
+        TweakDBManager.UpdateRecord(t"DarkFutureStatusEffect.AlcoholItemMultiStackEffect_WineCocktail_Tier2_UIData");
+        TweakDBManager.UpdateRecord(t"DarkFutureStatusEffect.AlcoholItemMultiStackEffect_WineCocktail_Tier3_UIData");
+        TweakDBManager.UpdateRecord(t"DarkFutureStatusEffect.AlcoholItemMultiStackEffect_Liquor_Tier1_UIData");
+        TweakDBManager.UpdateRecord(t"DarkFutureStatusEffect.AlcoholItemMultiStackEffect_Liquor_Tier2_UIData");
+        TweakDBManager.UpdateRecord(t"DarkFutureStatusEffect.AlcoholItemMultiStackEffect_Liquor_Tier3_UIData");
+
         TweakDBManager.SetFlat(t"DarkFutureStatusEffect.NarcoticPill_OnEquip_UIData.intValues", [2, 4, Cast<Int32>(this.nerveNarcoticsRev2), Cast<Int32>(this.energyNarcoticTier1), 3, 3]);
         TweakDBManager.SetFlat(t"DarkFutureStatusEffect.Glitter_OnEquip_UIData.intValues", [3, 6, Cast<Int32>(this.nerveNarcoticsRev2), Cast<Int32>(this.energyNarcoticTier1), 3, 3]);
         TweakDBManager.SetFlat(t"DarkFutureStatusEffect.BlackLaceV0_OnEquip_UIData.intValues", [4, 6, Cast<Int32>(this.nerveNarcoticsRev2), Cast<Int32>(this.energyNarcoticTier1), 3, 3]);
         TweakDBManager.SetFlat(t"DarkFutureStatusEffect.BlackLaceV1_OnEquip_UIData.intValues", [5, 7, Cast<Int32>(this.nerveNarcoticsRev2), Cast<Int32>(this.energyNarcoticTier1), 3, 3]);
 
-        TweakDBManager.UpdateRecord(t"DarkFutureStatusEffect.Narcotic_UIData");
-        TweakDBManager.UpdateRecord(t"DarkFutureStatusEffect.MrWhitey_OnEquip_UIData");
         TweakDBManager.UpdateRecord(t"DarkFutureStatusEffect.NarcoticPill_OnEquip_UIData");
         TweakDBManager.UpdateRecord(t"DarkFutureStatusEffect.Glitter_OnEquip_UIData");
         TweakDBManager.UpdateRecord(t"DarkFutureStatusEffect.BlackLaceV0_OnEquip_UIData");

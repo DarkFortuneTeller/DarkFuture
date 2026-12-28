@@ -3,6 +3,8 @@
 # Common Records
 #
 #
+
+# #if feature:nerve
 DarkFutureStatusEffect.BiocorruptionAddictiveSubstance_OnEquip_UIData:
   $type: gamedataGameplayLogicPackageUIData_Record
   localizedDescription: l"DarkFutureAddictiveSubstanceUIDescription"
@@ -10,6 +12,7 @@ DarkFutureStatusEffect.BiocorruptionAddictiveSubstance_OnEquip_UIData:
   intValues: []
   nameValues: []
   stats: []
+# #endif
 
 DarkFutureStatusEffect.SingleStack_StatModifier:
   $type: gamedataConstantStatModifier_Record
@@ -27,6 +30,7 @@ DarkFutureStatusEffect.SingleStack:
   statModifiers:
     - DarkFutureStatusEffect.SingleStack_StatModifier
 
+# #if feature:nerve
 #
 #
 # Cigarettes
@@ -360,6 +364,140 @@ DarkFutureStatusEffect.NicotineTolerance_OnEquip:
   items: []
   statPools: []
   stats: []
+# #else
+#ConsumableAnimationsStatusEffectTypes.Smoking:
+#  $type: gamedataStatusEffectType_Record
+#  enumComment: ''
+#  enumName: Smoking
+
+#ConsumableAnimationsPrice.Cigarettes:
+#  $type: gamedataConstantStatModifier_Record
+#  value: 1.0
+#  modifierType: Multiplier
+#  statType: BaseStats.Price
+
+#ConsumableBaseName.Cigarette:
+#  $type: gamedataConsumableBaseName_Record
+#  enumName: Cigarette
+
+#UIIcon.ConsumableAnimationsCigaretteDebuffIcon:
+#  $type: gamedataUIIcon_Record
+#  atlasPartName: loot_face
+#  atlasResourcePath: base\gameplay\gui\common\icons\mappin_icons.inkatlas
+
+#ConsumableAnimationsItem.CigaretteDuration_StatModifier:
+#  $type: gamedataConstantStatModifier_Record
+#  value: 300
+#  modifierType: Additive
+#  statType: BaseStats.MaxDuration
+
+#ConsumableAnimationsItem.CigaretteDuration:
+#  $type: gamedataStatModifierGroup_Record
+#  drawBasedOnStatType: False
+#  optimiseCombinedModifiers: False
+#  saveBasedOnStatType: False
+#  statModsLimit: -1
+#  relatedModifierGroups: []
+#  statModifiers:
+#    - ConsumableAnimationsItem.CigaretteDuration_StatModifier
+
+#ConsumableAnimationsStatusEffect.CigarettePackageStatStamina:
+#  $type: gamedataConstantStatModifier_Record
+#  value: 0.80
+#  modifierType: Multiplier
+#  statType: BaseStats.Stamina
+
+#ConsumableAnimationsStatusEffect.CigarettePackage:
+#  $type: gamedataGameplayLogicPackage_Record
+#  stackable: False
+#  animationWrapperOverrides: []
+#  effectors: []
+#  items: []
+#  statPools: []
+#  stats:
+#    - ConsumableAnimationsStatusEffect.CigarettePackageStatStamina
+
+#ConsumableAnimationsStatusEffect.CigaretteStatusEffectUIData:
+#  $type: gamedataStatusEffectUIData_Record
+#  description: l"ConsumableAnimCigaretteStatusEffectDesc"
+#  displayName: l"ConsumableAnimCigaretteStatusEffectDisplayName"
+#  fluffText: ''
+#  iconPath: ConsumableAnimationsCigaretteDebuffIcon
+#  priority: 0
+#  floatValues: []
+#  intValues:
+#    - -20
+#  nameValues: []
+#  stats: []
+
+#ConsumableAnimationsStatusEffect.Smoking:
+#  $type: gamedataStatusEffect_Record
+#  duration: ConsumableAnimationsItem.CigaretteDuration
+#  dynamicDuration: False
+#  isAffectedByTimeDilationNPC: True
+#  isAffectedByTimeDilationPlayer: True
+#  maxStacks: ConsumableAnimationsStatusEffect.SingleStack
+#  reapplyPackagesOnMaxStacks: False
+#  removeAllStacksWhenDurationEnds: False
+#  removeOnStoryTier: False
+#  replicated: False
+#  savable: True
+#  statusEffectType: ConsumableAnimationsStatusEffectTypes.Smoking
+#  stopActiveSfxOnDeactivate: True
+#  uiData: ConsumableAnimationsStatusEffect.CigaretteStatusEffectUIData
+#  debugTags: []
+#  gameplayTags:
+#    - Debuff
+#  immunityStats: []
+#  packages:
+#    - ConsumableAnimationsStatusEffect.CigarettePackage
+#  SFX: []
+#  VFX: []
+
+#ConsumableAnimationsItems.CigaretteItemActionEffectCommon:
+#  $type: gamedataObjectActionEffect_Record
+#  statusEffect: ConsumableAnimationsStatusEffect.Smoking
+
+#ConsumableAnimationsItems.CigaretteItemActionCommon:
+#  $type: gamedataItemAction_Record
+#  isDefaultLootChoice: False
+#  removeAfterUse: True
+#  actionName: Consume
+#  hackCategory: HackCategory.NotAHack
+#  objectActionType: ObjectActionType.Item
+#  priority: 0
+#  activationTime: []
+#  completionEffects:
+#    - ConsumableAnimationsItems.CigaretteItemActionEffectCommon
+#  costs: []
+#  durationTime: []
+#  instigatorActivePrereqs: []
+#  instigatorPrereqs: []
+#  rewards: []
+#  startEffects: []
+#  targetActivePrereqs: []
+#  targetPrereqs: []
+
+#ConsumableAnimationsStatusEffect.ConsumableCigarettePenalty_UIData:
+#  $type: gamedataGameplayLogicPackageUIData_Record
+#  localizedDescription: l"ConsumableAnimCigaretteStatusEffectDesc"
+#  localizedName: ''
+#  floatValues: []
+#  intValues:
+#    - -20
+#  nameValues: []
+#  stats: []
+
+#ConsumableAnimationsStatusEffect.ConsumableCigarettePenalty_OnEquip:
+#  $type: gamedataGameplayLogicPackage_Record
+#  stackable: False
+#  UIData: ConsumableAnimationsStatusEffect.ConsumableCigarettePenalty_UIData
+#  animationWrapperOverrides: []
+#  effectors: []
+#  items: []
+#  statPools: []
+#  stats: []
+# #endif
 
 Items.GenericJunkItem23:
   $type: gamedataConsumableItem_Record
@@ -411,7 +549,11 @@ Items.GenericJunkItem23:
   cameraForward: {x: 0, y: 0, z: 0}
   cameraUp: {x: 0, y: 0, z: 0}
   connections: []
+  # #if feature:nerve
   displayName: l"DarkFutureCigarette01DisplayName"
+  # #else
+  #  displayName: l"ConsumableAnimCigarette01DisplayName"
+  # #endif
   equipAreas: []
   equipPrereqs: []
   gameplayRestrictions:
@@ -419,11 +561,16 @@ Items.GenericJunkItem23:
   hairSkinnedMeshComponents: []
   localizedDescription: l"Gameplay-Misc-Junk-LocalizedDescription-GenericJunkItem23"
   OnAttach: []
+  # #if feature:nerve
   OnEquip:
     - DarkFutureStatusEffect.ConsumableCigaretteEffect_OnEquip
     - DarkFutureStatusEffect.ConsumableCigaretteMultiplierEffect_OnEquip
     - DarkFutureStatusEffect.ConsumableCigaretteDebuffEffect_OnEquip
     - DarkFutureStatusEffect.NicotineTolerance_OnEquip
+  # #else
+  #  OnEquip:
+  #    - ConsumableAnimationsStatusEffect.ConsumableCigarettePenalty_OnEquip
+  # #endif
   OnLooted: []
   parts: []
   placementSlots:
@@ -439,6 +586,7 @@ Items.GenericJunkItem23:
     - DarkFuturePrice.Cigarettes
   slotPartList: []
   slotPartListPreset: []
+  # #if feature:nerve
   tags:
     - Preload
     - Consumable
@@ -465,6 +613,25 @@ Items.GenericJunkItem23:
   statModifiers:
     - Items.LongLasting_inline0
     - DarkFutureWeight.SmallDrug
+  # #else
+  #  tags:
+  #    - Preload
+  #    - Consumable
+  #    - Drug
+  #    - HasModel
+  #    - DarkFutureAnimatedConsumable
+  #    - DarkFutureAnimSmoking
+  #  variants: []
+  #  visualTags: []
+  #  effectors: []
+  #  objectActions:
+  #    - ConsumableAnimationsItems.CigaretteItemActionCommon
+  #    - ItemAction.Drop
+  #  statModifierGroups:
+  #    - ConsumableAnimationsItem.CigaretteDuration
+  #  statModifiers:
+  #    - Items.LongLasting_inline0
+  # #endif
   statPools: []
   weakspots: []
 
@@ -518,7 +685,11 @@ Items.GenericJunkItem24:
   cameraForward: {x: 0, y: 0, z: 0}
   cameraUp: {x: 0, y: 0, z: 0}
   connections: []
+  # #if feature:nerve
   displayName: l"DarkFutureCigarette02DisplayName"
+  # #else
+  #  displayName: l"ConsumableAnimCigarette02DisplayName"
+  # #endif
   equipAreas: []
   equipPrereqs: []
   gameplayRestrictions:
@@ -526,11 +697,16 @@ Items.GenericJunkItem24:
   hairSkinnedMeshComponents: []
   localizedDescription: l"Gameplay-Misc-Junk-LocalizedDescription-GenericJunkItem24"
   OnAttach: []
+  # #if feature:nerve
   OnEquip:
     - DarkFutureStatusEffect.ConsumableCigaretteEffect_OnEquip
     - DarkFutureStatusEffect.ConsumableCigaretteMultiplierEffect_OnEquip
     - DarkFutureStatusEffect.ConsumableCigaretteDebuffEffect_OnEquip
     - DarkFutureStatusEffect.NicotineTolerance_OnEquip
+  # #else
+  #  OnEquip:
+  #    - ConsumableAnimationsStatusEffect.ConsumableCigarettePenalty_OnEquip
+  # #endif
   OnLooted: []
   parts: []
   placementSlots:
@@ -546,6 +722,7 @@ Items.GenericJunkItem24:
     - DarkFuturePrice.Cigarettes
   slotPartList: []
   slotPartListPreset: []
+  # #if feature:nerve
   tags:
     - Preload
     - Consumable
@@ -572,9 +749,29 @@ Items.GenericJunkItem24:
   statModifiers:
     - Items.LongLasting_inline0
     - DarkFutureWeight.SmallDrug
+  # #else
+  #  tags:
+  #    - Preload
+  #    - Consumable
+  #    - Drug
+  #    - HasModel
+  #    - DarkFutureAnimatedConsumable
+  #    - DarkFutureAnimSmoking
+  #  variants: []
+  #  visualTags: []
+  #  effectors: []
+  #  objectActions:
+  #    - ConsumableAnimationsItems.CigaretteItemActionCommon
+  #    - ItemAction.Drop
+  #  statModifierGroups:
+  #    - ConsumableAnimationsItem.CigaretteDuration
+  #  statModifiers:
+  #    - Items.LongLasting_inline0
+  # #endif
   statPools: []
   weakspots: []
 
+# #if feature:nerve
 DarkFutureItem.CigarettePackC:
   $type: gamedataConsumableItem_Record
   consumableBaseName: ConsumableBaseName.Cigarette
@@ -682,10 +879,13 @@ DarkFutureItem.CigarettePackC:
     - DarkFutureWeight.SmallDrug
   statPools: []
   weakspots: []
+# #endif
 
 #
 # Vendors
 #
+
+# #if feature:nerve
 DarkFutureVendors.CigaretteQuantity:
   $type: gamedataRandomStatModifier_Record
   max: 16
@@ -727,6 +927,34 @@ Vendors.bls_ina_se1_junkshop_01.itemStock: &CigaretteItemStock
   - !append-once DarkFutureVendors.GenericJunkItem23
   - !append-once DarkFutureVendors.GenericJunkItem24
   - !append-once DarkFutureVendors.CigarettePackC
+# #else
+#ConsumableAnimationsVendors.CigaretteQuantity:
+#  $type: gamedataRandomStatModifier_Record
+#  max: 16
+#  min: 8
+#  useControlledRandom: False
+#  modifierType: Additive
+#  statType: BaseStats.Quantity
+
+#ConsumableAnimationsVendors.GenericJunkItem23:
+#  $type: gamedataVendorItem_Record
+#  item: Items.GenericJunkItem23
+#  generationPrereqs: []
+#  quantity:
+#    - ConsumableAnimationsVendors.CigaretteQuantity
+
+#ConsumableAnimationsVendors.GenericJunkItem24:
+#  $type: gamedataVendorItem_Record
+#  item: Items.GenericJunkItem24
+#  generationPrereqs: []
+#  quantity:
+#    - ConsumableAnimationsVendors.CigaretteQuantity
+
+## Junk Shops
+#Vendors.bls_ina_se1_junkshop_01.itemStock: &CigaretteItemStock
+#  - !append-once ConsumableAnimationsVendors.GenericJunkItem23
+#  - !append-once ConsumableAnimationsVendors.GenericJunkItem24
+# #endif
 
 Vendors.bls_ina_se1_junkshop_02.itemStock: *CigaretteItemStock
 Vendors.bls_ina_se5_junkshop_01.itemStock: *CigaretteItemStock
@@ -761,4 +989,7 @@ Vendors.wat_nid_foodshop_02.itemStock: *CigaretteItemStock            # Totentan
 Vendors.wbr_hil_foodshop_01.itemStock: *CigaretteItemStock            # Yagami Market
 Vendors.wbr_hil_foodshop_02.itemStock: *CigaretteItemStock            # Tyger Claws Casino
 Vendors.q105_dollhouse_bar_barkeeper.itemStock: *CigaretteItemStock   # Clouds
+
+# #if feature:nerve
 Vendors.std_arr_foodshop_01.itemStock: *CigaretteItemStock            # Red Dirt
+# #endif

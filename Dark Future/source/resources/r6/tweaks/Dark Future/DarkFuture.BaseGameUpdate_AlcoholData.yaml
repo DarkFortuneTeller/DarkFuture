@@ -19,18 +19,6 @@ DarkFutureStatusEffect.SingleStack:
   statModifiers:
     - DarkFutureStatusEffect.SingleStack_StatModifier
 
-DarkFutureWeight.SmallDrink:
-  $type: gamedataConstantStatModifier_Record
-  value: 0
-  modifierType: Additive
-  statType: BaseStats.Weight
-
-DarkFutureWeight.LargeDrink:
-  $type: gamedataConstantStatModifier_Record
-  value: 0
-  modifierType: Additive
-  statType: BaseStats.Weight
-
 DarkFutureStatusEffect.DrinkNoEffectAction:
   $type: gamedataItemAction_Record
   isDefaultLootChoice: False
@@ -739,8 +727,6 @@ Items.LowQualityAlcohol1: &CommonAlcohol
   objectActions:
     - DarkFutureStatusEffect.DrinkNoEffectAction
     - ItemAction.Drop
-  statModifiers:
-    - !append-once DarkFutureWeight.SmallDrink
   tags:
     - !append-once DarkFutureConsumableAddictive
     - !append-once DarkFutureConsumableAddictiveAlcohol
@@ -765,8 +751,6 @@ Items.LowQualityAlcohol7: &UncommonAlcohol
   objectActions:
     - DarkFutureStatusEffect.DrinkNoEffectAction
     - ItemAction.Drop
-  statModifiers:
-    - !append-once DarkFutureWeight.SmallDrink
   tags:
     - !append-once DarkFutureConsumableAddictive
     - !append-once DarkFutureConsumableAddictiveAlcohol
@@ -790,8 +774,6 @@ Items.GoodQualityAlcohol1: &RareAlcohol
   objectActions:
     - DarkFutureStatusEffect.DrinkNoEffectAction
     - ItemAction.Drop
-  statModifiers:
-    - !append-once DarkFutureWeight.LargeDrink
   tags:
     - !append-once DarkFutureConsumableAddictive
     - !append-once DarkFutureConsumableAddictiveAlcohol
@@ -814,8 +796,6 @@ Items.TopQualityAlcohol1: &EpicAlcohol
   objectActions:
     - DarkFutureStatusEffect.DrinkNoEffectAction
     - ItemAction.Drop
-  statModifiers:
-    - !append-once DarkFutureWeight.LargeDrink
   tags:
     - !append-once DarkFutureConsumableAddictive
     - !append-once DarkFutureConsumableAddictiveAlcohol
@@ -838,8 +818,6 @@ Items.TopQualityAlcohol8: &LegendaryAlcohol
   objectActions:
     - DarkFutureItems.LegendaryAlcoholConsumeAction
     - ItemAction.Drop
-  statModifiers:
-    - !append-once DarkFutureWeight.SmallDrink
   tags:
     - !append-once DarkFutureConsumableAddictive
     - !append-once DarkFutureConsumableAddictiveAlcohol

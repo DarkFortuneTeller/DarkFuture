@@ -1670,6 +1670,52 @@ Items.NetrunnerFood1: *LegendaryEnergyDrinks
 
 #
 #
+# Alcohol Weights
+#
+#
+Items.LowQualityAlcohol1: &SmallAlcoholWeight
+  statModifiers:
+    - !append-once DarkFutureWeight.SmallDrink
+Items.LowQualityAlcohol2: *SmallAlcoholWeight
+Items.LowQualityAlcohol3: *SmallAlcoholWeight
+Items.LowQualityAlcohol4: *SmallAlcoholWeight
+Items.LowQualityAlcohol5: *SmallAlcoholWeight
+Items.LowQualityAlcohol6: *SmallAlcoholWeight
+Items.LowQualityAlcohol8: *SmallAlcoholWeight
+Items.LowQualityAlcohol9: *SmallAlcoholWeight
+Items.NomadsAlcohol2: *SmallAlcoholWeight
+Items.LowQualityAlcohol7: *SmallAlcoholWeight
+Items.MediumQualityAlcohol2: *SmallAlcoholWeight
+Items.MediumQualityAlcohol3: *SmallAlcoholWeight
+Items.MediumQualityAlcohol4: *SmallAlcoholWeight
+Items.MediumQualityAlcohol5: *SmallAlcoholWeight
+Items.MediumQualityAlcohol6: *SmallAlcoholWeight
+Items.MediumQualityAlcohol7: *SmallAlcoholWeight
+Items.NomadsAlcohol1: *SmallAlcoholWeight
+Items.TopQualityAlcohol8: *SmallAlcoholWeight
+Items.TopQualityAlcohol9: *SmallAlcoholWeight
+Items.TopQualityAlcohol10: *SmallAlcoholWeight
+Items.KerryAlcohol1: *SmallAlcoholWeight
+
+Items.GoodQualityAlcohol1: &LargeAlcoholWeight
+  statModifiers:
+    - !append-once DarkFutureWeight.LargeDrink
+Items.MediumQualityAlcohol1: *LargeAlcoholWeight
+Items.GoodQualityAlcohol2: *LargeAlcoholWeight
+Items.GoodQualityAlcohol3: *LargeAlcoholWeight
+Items.GoodQualityAlcohol4: *LargeAlcoholWeight
+Items.GoodQualityAlcohol5: *LargeAlcoholWeight
+Items.GoodQualityAlcohol6: *LargeAlcoholWeight
+Items.TopQualityAlcohol1: *LargeAlcoholWeight
+Items.TopQualityAlcohol2: *LargeAlcoholWeight
+Items.TopQualityAlcohol3: *LargeAlcoholWeight
+Items.TopQualityAlcohol4: *LargeAlcoholWeight
+Items.TopQualityAlcohol5: *LargeAlcoholWeight
+Items.TopQualityAlcohol6: *LargeAlcoholWeight
+Items.TopQualityAlcohol7: *LargeAlcoholWeight
+
+#
+#
 # Common Food
 #
 #

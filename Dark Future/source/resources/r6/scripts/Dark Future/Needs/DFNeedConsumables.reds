@@ -243,6 +243,22 @@ public func DFHasBiocorruptionFeature() -> Bool {
     //#endif
 }
 
+public func DFApplyOverdriveDescriptions(settings: ref<DFSettings>) -> Void {
+    //DFProfile();
+    let energyPerStack: Int32 = Cast<Int32>(settings.energyNarcoticTier1);
+
+    //#if feature:addictions
+    TweakDBManager.SetFlat(t"DarkFutureStatusEffect.Narcotic_UIData.intValues", [energyPerStack, 3, 3]);
+    TweakDBManager.SetFlat(t"DarkFutureStatusEffect.MrWhitey_OnEquip_UIData.intValues", [1, 4, Cast<Int32>(settings.nerveNarcoticsRev2), energyPerStack, 3, 3]);
+    //#else
+    //TweakDBManager.SetFlat(t"DarkFutureStatusEffect.Narcotic_UIData.intValues", [energyPerStack]);
+    //TweakDBManager.SetFlat(t"DarkFutureStatusEffect.MrWhitey_OnEquip_UIData.intValues", [1, 4, energyPerStack]);
+    //#endif
+
+    TweakDBManager.UpdateRecord(t"DarkFutureStatusEffect.Narcotic_UIData");
+    TweakDBManager.UpdateRecord(t"DarkFutureStatusEffect.MrWhitey_OnEquip_UIData");
+}
+
 public func DFApplyFoodAndDrinkDescriptionsWithoutBiocorruption() -> Void {
     //DFProfile();
     let emptyIntArray: array<Int32>;
@@ -252,7 +268,7 @@ public func DFApplyFoodAndDrinkDescriptionsWithoutBiocorruption() -> Void {
     TweakDBManager.SetFlat(t"BaseStatusEffect.WellFed_inline4.description", GetLocalizedTextByKey(n"DarkFutureEffectDescriptionWellFedNoBiocorruption"));
     TweakDBManager.SetFlat(t"BaseStatusEffect.WellFed_inline4.intValues", emptyIntArray);
 
-    TweakDBManager.SetFlat(t"DarkFutureStatusEffect.Hydrated_UIData.localizedDescription", n"DarkFutureConsumableUIDescriptionHydratedNoBiocorruption");
+    TweakDBManager.SetFlat(t"DarkFutureStatusEffect.Hydrated_UIData.localizedDescription", GetLocalizedTextByKey(n"DarkFutureConsumableUIDescriptionHydratedNoBiocorruption"));
     TweakDBManager.SetFlat(t"DarkFutureStatusEffect.Hydrated_UIData.intValues", [5]);
     TweakDBManager.SetFlat(t"BaseStatusEffect.Sated_inline2.description", GetLocalizedTextByKey(n"DarkFutureEffectDescriptionSatedNoBiocorruption"));
     TweakDBManager.SetFlat(t"BaseStatusEffect.Sated_inline2.intValues", [5]);
@@ -360,9 +376,10 @@ private func GetFoodRecordFromIdleAnywhereFactValue(value: Int32) -> TweakDBID {
             return t"Items.LowQualityFood4";
         case 5:
             return t"Items.LowQualityFood5";
-        //case 6: (Mr. Whitey)
+
+        //case 6: // Mr. Whitey
         //    return t"Items.LowQualityFood6";
-        //    break;
+
         case 7:
             return t"Items.LowQualityFood7";
         case 8:
@@ -429,19 +446,20 @@ private func GetFoodRecordFromIdleAnywhereFactValue(value: Int32) -> TweakDBID {
             return t"Items.MediumQualityFood9";
         case 39:
             return t"Items.MediumQualityFood10";
-        //case 40: (Mr. Whitey)
+
+        //case 40: // Mr. Whitey
         //    return t"Items.MediumQualityFood11";
-        //    break;
+
         case 41:
             return t"Items.MediumQualityFood12";
         case 42:
             return t"Items.MediumQualityFood13";
-        //case 43: (Mr. Whitey)
+
+        //case 43: // Mr. Whitey
         //    return t"Items.MediumQualityFood14";
-        //    break;
-        //case 44: (Mr. Whitey)
+        //case 44: // Mr. Whitey
         //    return t"Items.MediumQualityFood15";
-        //    break;
+
         case 45:
             return t"Items.MediumQualityFood16";
         case 46:
@@ -591,6 +609,7 @@ private func GetDrinkRecordFromIdleAnywhereFactValue(value: Int32) -> TweakDBID 
     }
 }
 
+//#if feature:addictions
 private func GetAlcoholRecordFromIdleAnywhereFactValue(value: Int32) -> TweakDBID {
     //DFProfile();
     switch value {
@@ -676,3 +695,4 @@ private func GetAlcoholRecordFromIdleAnywhereFactValue(value: Int32) -> TweakDBI
             return t"";
     }
 }
+//#endif

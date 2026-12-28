@@ -1,3 +1,4 @@
+# #if feature:addictions
 # Common Records
 #
 DarkFutureStatusEffect.SingleStack_StatModifier:
@@ -141,6 +142,7 @@ DarkFutureStatusEffect.Overdose:
   packages: []
   SFX: []
   VFX: []
+# #endif
 
 # Narcotic Effect
 #
@@ -149,6 +151,7 @@ DarkFutureStatusEffectTypes.Narcotic:
   enumComment: ''
   enumName: Narcotic
 
+# #if feature:addictions
 DarkFutureStatusEffect.NarcoticDuration_StatModifier:
   $type: gamedataConstantStatModifier_Record
   value: 600
@@ -164,10 +167,15 @@ DarkFutureStatusEffect.NarcoticDuration:
   relatedModifierGroups: []
   statModifiers:
     - DarkFutureStatusEffect.NarcoticDuration_StatModifier
+# #endif
 
 DarkFutureStatusEffect.Narcotic_MaxStacksStatMod:
   $type: gamedataConstantStatModifier_Record
+  # #if feature:addictions
   value: 6
+  # #else
+  #  value: 5
+  # #endif
   modifierType: Additive
   statType: BaseStats.MaxStacks
 
@@ -181,6 +189,7 @@ DarkFutureStatusEffect.Narcotic_MaxStacks:
   statModifiers:
     - DarkFutureStatusEffect.Narcotic_MaxStacksStatMod
 
+# #if feature:addictions
 DarkFutureStatusEffect.Narcotic_UIData:
   $type: gamedataStatusEffectUIData_Record
   description: l"DarkFutureNarcoticStatusEffectDesc"
@@ -505,6 +514,28 @@ DarkFutureStatusEffect.NarcoticTolerance_OnEquip_UIData:
 #  intValues: []
 #  nameValues: []
 #  stats: []
+# #else
+## Core uses Overdrive for Mr. Whitey alone. No addiction, overdose, or combat bonuses.
+#DarkFutureStatusEffect.Narcotic_UIData:
+#  $base: DarkFutureStatusEffect.CaffeinatedEffect_UIData
+#  description: l"DarkFutureNarcoticStatusEffectDesc_Core"
+#  displayName: l"DarkFutureNarcoticStatusEffectDisplayName"
+#  iconPath: Cyberpsychosis
+
+#DarkFutureStatusEffect.Narcotic:
+#  $base: DarkFutureStatusEffect.CaffeinatedEffect
+#  maxStacks: DarkFutureStatusEffect.Narcotic_MaxStacks
+#  statusEffectType: DarkFutureStatusEffectTypes.Narcotic
+#  uiData: DarkFutureStatusEffect.Narcotic_UIData
+
+#DarkFutureStatusEffect.MrWhitey_OnEquip_UIData:
+#  $type: gamedataGameplayLogicPackageUIData_Record
+#  localizedName: l"DarkFutureNarcoticStatusEffectDisplayName"
+#  localizedDescription: l"DarkFutureNewNarcoticUIDescription_Core"
+#  intValues: [1, 4, 10]
+#  nameValues: []
+#  stats: []
+# #endif
 
 # On Equip
 #
@@ -518,6 +549,7 @@ DarkFutureStatusEffect.MrWhitey_OnEquip:
   statPools: []
   stats: []
 
+# #if feature:addictions
 DarkFutureStatusEffect.BlackLaceV0_OnEquip:
   $type: gamedataGameplayLogicPackage_Record
   stackable: False
@@ -613,9 +645,11 @@ DarkFutureStatusEffect.NarcoticTolerance_OnEquip:
 # Uncommon Drugs
 #
 #
+# #endif
 
 # Mr. Whitey
 Items.LowQualityFood6: &UncommonDrugsMrWhitey
+  # #if feature:addictions
   consumableBaseName: DarkFutureConsumableBaseName.Narcotic
   quality: Quality.Uncommon
   itemType: ItemType.Con_LongLasting
@@ -657,10 +691,27 @@ Items.LowQualityFood6: &UncommonDrugsMrWhitey
     - !append-once DarkFutureConsumableOverrideTierWithAddictionHeader
     - !append-once DarkFutureItemTooltipShowBars
     - !append-once DarkFutureItemTooltipShowBarsNarcotics
+  # #else
+  #  objectActions:
+  #    - DarkFutureStatusEffect.EatNoEffectAction
+  #    - ItemAction.Drop
+  #  OnEquip:
+  #    - DarkFutureStatusEffect.ConsumableNutritionTier1_OnEquip
+  #    - DarkFutureStatusEffect.MrWhitey_OnEquip
+  #  tags:
+  #    - !append-once DarkFutureConsumableNutrition
+  #    - !append-once DarkFutureConsumableNutritionTier1
+  #    - !append-once DarkFutureManagedConsumable
+  #    - !append-once DarkFutureManagedConsumableNarcotic
+  #    - !append-once DarkFutureManagedConsumableNarcoticMrWhitey
+  #    - !append-once DarkFutureItemTooltipShowBars
+  #    - !append-once DarkFutureItemTooltipShowBarsNarcotics
+  # #endif
 Items.MediumQualityFood11: *UncommonDrugsMrWhitey
 Items.MediumQualityFood14: *UncommonDrugsMrWhitey
 Items.MediumQualityFood15: *UncommonDrugsMrWhitey
 
+# #if feature:addictions
 # Mr. Whitey Mint - Needs revised description
 Items.MediumQualityFood11.localizedDescription: l"DarkFutureMrWhiteyMintRevisedDesc"
 
@@ -1096,3 +1147,4 @@ Vendors.wbr_nok_medic_01.itemStock: *StandardMedicVendorsNarcotics
 
 # TODO - Add to enemy loot
 # TODO - Add to Trauma Kits
+# #endif

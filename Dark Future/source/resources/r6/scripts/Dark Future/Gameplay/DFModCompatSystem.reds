@@ -65,15 +65,19 @@ public final class DFModCompatSystem extends DFSystem {
     //#endif
 
     // Idle Anywhere
+
+    //#if feature:addictions
+    private let IAAlcoholFactListener: Uint32;
+    private let IAAlcoholFactLastValue: Int32 = 0;
+    //#endif
+
     private let IAEatFactListener: Uint32;
     private let IADrinkFactListener: Uint32;
-    private let IAAlcoholFactListener: Uint32;
     private let IFVEatDrinkFactListener: Uint32;
     private let IBTDrinkFactListener: Uint32;
 
     private let IAEatFactLastValue: Int32 = 0;
     private let IADrinkFactLastValue: Int32 = 0;
-    private let IAAlcoholFactLastValue: Int32 = 0;
     private let IATriggerFactLastValue: Int32 = 0;
     private let IFVEatDrinkFactLastValue: Int32 = 0;
     private let IBTDrinkFactLastValue: Int32 = 0;
@@ -145,7 +149,10 @@ public final class DFModCompatSystem extends DFSystem {
         //DFProfile();
         this.IAEatFactLastValue = this.QuestsSystem.GetFact(n"dec_dark_food");
         this.IADrinkFactLastValue = this.QuestsSystem.GetFact(n"dec_dark_drink");
+
+        //#if feature:addictions
         this.IAAlcoholFactLastValue = this.QuestsSystem.GetFact(n"dec_dark_alco");
+        //#endif
 
         //#if feature:nerve
         this.IASmokeFactLastValue = this.QuestsSystem.GetFact(n"dec_dark_smoke");
@@ -161,7 +168,10 @@ public final class DFModCompatSystem extends DFSystem {
         // Idle Anywhere
         this.IAEatFactListener = this.QuestsSystem.RegisterListener(n"dec_dark_food", this, n"OnIAEatFactChanged");
         this.IADrinkFactListener = this.QuestsSystem.RegisterListener(n"dec_dark_drink", this, n"OnIADrinkFactChanged");
+
+        //#if feature:addictions
         this.IAAlcoholFactListener = this.QuestsSystem.RegisterListener(n"dec_dark_alco", this, n"OnIAAlcoholFactChanged");
+        //#endif
 
         //#if feature:nerve
         this.IASmokeFactListener = this.QuestsSystem.RegisterListener(n"dec_dark_smoke", this, n"OnIASmokeFactChanged");
@@ -192,8 +202,10 @@ public final class DFModCompatSystem extends DFSystem {
         this.QuestsSystem.UnregisterListener(n"dec_dark_drink", this.IADrinkFactListener);
         this.IADrinkFactListener = 0u;
 
+        //#if feature:addictions
         this.QuestsSystem.UnregisterListener(n"dec_dark_alco", this.IAAlcoholFactListener);
         this.IAAlcoholFactListener = 0u;
+        //#endif
 
         //#if feature:nerve
         this.QuestsSystem.UnregisterListener(n"dec_dark_smoke", this.IASmokeFactListener);
@@ -271,6 +283,7 @@ public final class DFModCompatSystem extends DFSystem {
         this.IADrinkFactLastValue = value;
     }
 
+    //#if feature:addictions
     private final func OnIAAlcoholFactChanged(value: Int32) -> Void {
         //DFProfile();
         if DFRunGuard(this) { return; }
@@ -293,6 +306,7 @@ public final class DFModCompatSystem extends DFSystem {
 
         this.IAAlcoholFactLastValue = value;
     }
+    //#endif
 
     //#if feature:nerve
     private final func OnIASmokeFactChanged(value: Int32) -> Void {
