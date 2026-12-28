@@ -518,22 +518,7 @@ public final class DFNotificationService extends DFSystem {
             }
 
             //#IF FEATURE:CONDITIONS_BASE
-            // Progression
-            if NotEquals(notification.progression.titleKey, n"") {
-                if Equals(notification.progression.type, DFEnum_gamedataProficiencyType(n"DarkFutureInjury")) {
-                    if notification.progression.currentLevel > nps.progressionsToShow.injury.currentLevel || (notification.progression.currentLevel == nps.progressionsToShow.injury.currentLevel && notification.progression.value > nps.progressionsToShow.injury.value) {
-                        nps.progressionsToShow.injury = notification.progression;
-                    }
-                } else if Equals(notification.progression.type, DFEnum_gamedataProficiencyType(n"DarkFutureHumanityLoss")) {
-                    if notification.progression.currentLevel > nps.progressionsToShow.humanityLoss.currentLevel || (notification.progression.currentLevel == nps.progressionsToShow.humanityLoss.currentLevel && notification.progression.value > nps.progressionsToShow.humanityLoss.value) {
-                        nps.progressionsToShow.humanityLoss = notification.progression;
-                    }
-                } else if Equals(notification.progression.type, DFEnum_gamedataProficiencyType(n"DarkFutureBiocorruption")) {
-                    if notification.progression.currentLevel > nps.progressionsToShow.biocorruption.currentLevel || (notification.progression.currentLevel == nps.progressionsToShow.biocorruption.currentLevel && notification.progression.value > nps.progressionsToShow.biocorruption.value) {
-                        nps.progressionsToShow.biocorruption = notification.progression;
-                    }
-                }
-            }
+            this.SelectProgressionNotification(notification.progression, nps.progressionsToShow);
             //#ENDIF FEATURE:CONDITIONS_BASE
 
             // Message
@@ -564,17 +549,7 @@ public final class DFNotificationService extends DFSystem {
         }
 
         //#IF FEATURE:CONDITIONS_BASE
-        // Condition special handling - If there are any Progression notifications with the same Condition type as a queued Message, clear them.
-        let emptyNotification: DFProgressionNotification;
-        for message in nps.messagesToShow {
-            if Equals(message.context, DFMessageContext.InjuryCondition) {
-                nps.progressionsToShow.injury = emptyNotification;
-            } else if Equals(message.context, DFMessageContext.HumanityLossCondition) {
-                nps.progressionsToShow.humanityLoss = emptyNotification;
-            } else if Equals(message.context, DFMessageContext.BiocorruptionCondition) {
-                nps.progressionsToShow.biocorruption = emptyNotification;
-            }
-        }
+        this.SuppressProgressionNotificationsForQueuedMessages(nps);
         //#ENDIF FEATURE:CONDITIONS_BASE
 
         this.PlayNotificationPlaybackSet(nps);
@@ -798,6 +773,51 @@ public final class DFNotificationService extends DFSystem {
     //
     //  Conditions - Progression Notifications
     //
+    private final func SelectProgressionNotification(progression: DFProgressionNotification, out pending: DFProgressionNotificationPlaybackSet) -> Void {
+        //DFProfile();
+        if Equals(progression.titleKey, n"") {
+            return;
+        }
+
+        if Equals(progression.type, DFEnum_gamedataProficiencyType(n"DarkFutureInjury")) {
+            if this.ShouldReplaceProgressionNotification(progression, pending.injury) {
+                pending.injury = progression;
+            }
+        } else if Equals(progression.type, DFEnum_gamedataProficiencyType(n"DarkFutureHumanityLoss")) {
+            if this.ShouldReplaceProgressionNotification(progression, pending.humanityLoss) {
+                pending.humanityLoss = progression;
+            }
+        } else if Equals(progression.type, DFEnum_gamedataProficiencyType(n"DarkFutureBiocorruption")) {
+            if this.ShouldReplaceProgressionNotification(progression, pending.biocorruption) {
+                pending.biocorruption = progression;
+            }
+        }
+    }
+
+    private final func ShouldReplaceProgressionNotification(candidate: DFProgressionNotification, current: DFProgressionNotification) -> Bool {
+        //DFProfile();
+        if candidate.currentLevel == current.currentLevel {
+            return candidate.value > current.value;
+        }
+
+        return candidate.currentLevel > current.currentLevel;
+    }
+
+    private final func SuppressProgressionNotificationsForQueuedMessages(out nps: DFNotificationPlaybackSet) -> Void {
+        //DFProfile();
+        // Condition special handling - If there are any Progression notifications with the same Condition type as a queued Message, clear them.
+        let emptyNotification: DFProgressionNotification;
+        for message in nps.messagesToShow {
+            if Equals(message.context, DFMessageContext.InjuryCondition) {
+                nps.progressionsToShow.injury = emptyNotification;
+            } else if Equals(message.context, DFMessageContext.HumanityLossCondition) {
+                nps.progressionsToShow.humanityLoss = emptyNotification;
+            } else if Equals(message.context, DFMessageContext.BiocorruptionCondition) {
+                nps.progressionsToShow.biocorruption = emptyNotification;
+            }
+        }
+    }
+
     public final func PushProgressionNotification(notification: DFProgressionNotification) -> Void {
         //DFProfile();
         if Equals(notification.titleKey, n"") {

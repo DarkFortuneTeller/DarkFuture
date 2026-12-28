@@ -132,343 +132,37 @@ public class DFSettings extends ScriptableSystem {
         DFLogNoSystem(this.debugEnabled, this, "OnSessionStart - Injecting TweakDB updates.");
 
         //#IF FEATURE:AMMO
-        // Ammo Changes
-        //
-        if Equals(this.ammoWeightEnabledV2, DFAmmoWeightSetting.EnabledLimitedAmmo) || Equals(this.ammoWeightEnabledV2, DFAmmoWeightSetting.EnabledUnlimitedAmmo) {
-            // Weight
-            //
-            TweakDBManager.SetFlat(t"DarkFutureWeight.AmmoHandgun.value", this.weightHandgunAmmo);
-            TweakDBManager.SetFlat(t"DarkFutureWeight.AmmoRifle.value", this.weightRifleAmmo);
-            TweakDBManager.SetFlat(t"DarkFutureWeight.AmmoShotgun.value", this.weightShotgunAmmo);
-            TweakDBManager.SetFlat(t"DarkFutureWeight.AmmoSniper.value", this.weightSniperAmmo);
-
-            TweakDBManager.UpdateRecord(t"DarkFutureWeight.AmmoHandgun");
-            TweakDBManager.UpdateRecord(t"DarkFutureWeight.AmmoRifle");
-            TweakDBManager.UpdateRecord(t"DarkFutureWeight.AmmoShotgun");
-            TweakDBManager.UpdateRecord(t"DarkFutureWeight.AmmoSniper");
-        }
-
-        if Equals(this.ammoWeightEnabledV2, DFAmmoWeightSetting.EnabledUnlimitedAmmo) {
-            // Quantity
-            //
-            TweakDBManager.SetFlat(t"DarkFutureItem.AmmoHandgunQuantityOverride.value", 99999001.0); // +999
-            TweakDBManager.SetFlat(t"DarkFutureItem.AmmoRifleQuantityOverride.value", 99999001.0);   // +999
-            TweakDBManager.SetFlat(t"DarkFutureItem.AmmoShotgunQuantityOverride.value", 99999800.0); // +200
-            TweakDBManager.SetFlat(t"DarkFutureItem.AmmoSniperQuantityOverride.value", 99999825.0);  // +175
-
-            TweakDBManager.UpdateRecord(t"DarkFutureItem.AmmoHandgunQuantityOverride");
-            TweakDBManager.UpdateRecord(t"DarkFutureItem.AmmoRifleQuantityOverride");
-            TweakDBManager.UpdateRecord(t"DarkFutureItem.AmmoShotgunQuantityOverride");
-            TweakDBManager.UpdateRecord(t"DarkFutureItem.AmmoSniperQuantityOverride");
-        }
-
-        // Ammo - Handicap Drops
-        //
-        if Equals(this.ammoHandicapDrops, DFAmmoHandicapSetting.Enabled) {
-            TweakDBManager.SetFlat(t"Ammo.HandicapHandgunAmmoPreset.handicapLimit", 120);
-            TweakDBManager.SetFlat(t"Ammo.HandicapHandgunAmmoPreset.handicapMaxQty", 150);
-            TweakDBManager.SetFlat(t"Ammo.HandicapHandgunAmmoPreset.handicapMinQty", 90);
-
-            TweakDBManager.SetFlat(t"Ammo.HandicapRifleAmmoPreset.handicapLimit", 120);
-            TweakDBManager.SetFlat(t"Ammo.HandicapRifleAmmoPreset.handicapMaxQty", 150);
-            TweakDBManager.SetFlat(t"Ammo.HandicapRifleAmmoPreset.handicapMinQty", 90);
-
-            TweakDBManager.SetFlat(t"Ammo.HandicapShotgunAmmoPreset.handicapLimit", 50);
-            TweakDBManager.SetFlat(t"Ammo.HandicapShotgunAmmoPreset.handicapMaxQty", 125);
-            TweakDBManager.SetFlat(t"Ammo.HandicapShotgunAmmoPreset.handicapMinQty", 75);
-
-            TweakDBManager.SetFlat(t"Ammo.HandicapSniperRifleAmmoPreset.handicapLimit", 40);
-            TweakDBManager.SetFlat(t"Ammo.HandicapSniperRifleAmmoPreset.handicapMaxQty", 80);
-            TweakDBManager.SetFlat(t"Ammo.HandicapSniperRifleAmmoPreset.handicapMinQty", 40);
-
-            TweakDBManager.UpdateRecord(t"Ammo.HandicapHandgunAmmoPreset");
-            TweakDBManager.UpdateRecord(t"Ammo.HandicapRifleAmmoPreset");
-            TweakDBManager.UpdateRecord(t"Ammo.HandicapShotgunAmmoPreset");
-            TweakDBManager.UpdateRecord(t"Ammo.HandicapSniperRifleAmmoPreset");
-
-        } else if Equals(this.ammoHandicapDrops, DFAmmoHandicapSetting.Disabled) {
-            TweakDBManager.SetFlat(t"Ammo.HandicapHandgunAmmoPreset.handicapLimit", 0);
-            TweakDBManager.SetFlat(t"Ammo.HandicapHandgunAmmoPreset.handicapMaxQty", 0);
-            TweakDBManager.SetFlat(t"Ammo.HandicapHandgunAmmoPreset.handicapMinQty", 0);
-
-            TweakDBManager.SetFlat(t"Ammo.HandicapRifleAmmoPreset.handicapLimit", 0);
-            TweakDBManager.SetFlat(t"Ammo.HandicapRifleAmmoPreset.handicapMaxQty", 0);
-            TweakDBManager.SetFlat(t"Ammo.HandicapRifleAmmoPreset.handicapMinQty", 0);
-
-            TweakDBManager.SetFlat(t"Ammo.HandicapShotgunAmmoPreset.handicapLimit", 0);
-            TweakDBManager.SetFlat(t"Ammo.HandicapShotgunAmmoPreset.handicapMaxQty", 0);
-            TweakDBManager.SetFlat(t"Ammo.HandicapShotgunAmmoPreset.handicapMinQty", 0);
-
-            TweakDBManager.SetFlat(t"Ammo.HandicapSniperRifleAmmoPreset.handicapLimit", 0);
-            TweakDBManager.SetFlat(t"Ammo.HandicapSniperRifleAmmoPreset.handicapMaxQty", 0);
-            TweakDBManager.SetFlat(t"Ammo.HandicapSniperRifleAmmoPreset.handicapMinQty", 0);
-
-            TweakDBManager.UpdateRecord(t"Ammo.HandicapHandgunAmmoPreset");
-            TweakDBManager.UpdateRecord(t"Ammo.HandicapRifleAmmoPreset");
-            TweakDBManager.UpdateRecord(t"Ammo.HandicapShotgunAmmoPreset");
-            TweakDBManager.UpdateRecord(t"Ammo.HandicapSniperRifleAmmoPreset");
-        }
-
-        // Ammo - Price
-        //
-        if Equals(this.ammoPriceModify, DFEconomicSetting.Modify) {
-            TweakDBManager.SetFlat(t"DarkFuturePrice.AmmoHandgunBuyMult.value", this.priceHandgunAmmo);
-            TweakDBManager.SetFlat(t"DarkFuturePrice.AmmoRifleBuyMult.value", this.priceRifleAmmo);
-            TweakDBManager.SetFlat(t"DarkFuturePrice.AmmoShotgunBuyMult.value", this.priceShotgunAmmo);
-            TweakDBManager.SetFlat(t"DarkFuturePrice.AmmoSniperBuyMult.value", this.priceSniperAmmo);
-            TweakDBManager.SetFlat(t"DarkFuturePrice.AmmoSellMult.value", this.priceAmmoSellMult);
-            TweakDBManager.UpdateRecord(t"DarkFuturePrice.AmmoHandgunBuyMult");
-            TweakDBManager.UpdateRecord(t"DarkFuturePrice.AmmoRifleBuyMult");
-            TweakDBManager.UpdateRecord(t"DarkFuturePrice.AmmoShotgunBuyMult");
-            TweakDBManager.UpdateRecord(t"DarkFuturePrice.AmmoSniperBuyMult");
-            TweakDBManager.UpdateRecord(t"DarkFuturePrice.AmmoSellMult");
-        }
+        this.ApplyAmmoWeightAndQuantitySettings();
+        this.ApplyAmmoDropSettings();
+        this.ApplyAmmoPrices();
         //#ENDIF FEATURE:AMMO
 
         //#IF FEATURE:CONSUMABLE_ITEMS
-        // Consumable Basic Needs
-        //
-        TweakDBManager.SetFlat(t"DarkFutureStatusEffect.ConsumableHydrationTier1_UIData.intValues", [Cast<Int32>(this.hydrationTier1)]);
-        TweakDBManager.SetFlat(t"DarkFutureStatusEffect.ConsumableHydrationTier2_UIData.intValues", [Cast<Int32>(this.hydrationTier2)]);
-        TweakDBManager.SetFlat(t"DarkFutureStatusEffect.ConsumableHydrationTier3_UIData.intValues", [Cast<Int32>(this.hydrationTier3)]);
-        TweakDBManager.SetFlat(t"DarkFutureStatusEffect.ConsumableNutritionTier1_UIData.intValues", [Cast<Int32>(this.nutritionTier1)]);
-        TweakDBManager.SetFlat(t"DarkFutureStatusEffect.ConsumableNutritionTier2_UIData.intValues", [Cast<Int32>(this.nutritionTier2)]);
-        TweakDBManager.SetFlat(t"DarkFutureStatusEffect.ConsumableNutritionTier3_UIData.intValues", [Cast<Int32>(this.nutritionTier3)]);
-        TweakDBManager.SetFlat(t"DarkFutureStatusEffect.ConsumableNutritionTier4_UIData.intValues", [Cast<Int32>(this.nutritionTier4)]);
-        TweakDBManager.SetFlat(t"DarkFutureStatusEffect.CaffeinatedEffect_UIData.intValues", [Cast<Int32>(this.energyCaffeineTier1)]);
-        TweakDBManager.SetFlat(t"DarkFutureStatusEffect.Caffeinated1Stack_UIData.intValues", [Cast<Int32>(this.energyCaffeineTier1)]);
-        TweakDBManager.SetFlat(t"DarkFutureStatusEffect.Caffeinated2Stack_UIData.intValues", [2, Cast<Int32>(this.energyCaffeineTier1)]);
-
-        TweakDBManager.UpdateRecord(t"DarkFutureStatusEffect.ConsumableHydrationTier1_UIData");
-        TweakDBManager.UpdateRecord(t"DarkFutureStatusEffect.ConsumableHydrationTier2_UIData");
-        TweakDBManager.UpdateRecord(t"DarkFutureStatusEffect.ConsumableHydrationTier3_UIData");
-        TweakDBManager.UpdateRecord(t"DarkFutureStatusEffect.ConsumableNutritionTier1_UIData");
-        TweakDBManager.UpdateRecord(t"DarkFutureStatusEffect.ConsumableNutritionTier2_UIData");
-        TweakDBManager.UpdateRecord(t"DarkFutureStatusEffect.ConsumableNutritionTier3_UIData");
-        TweakDBManager.UpdateRecord(t"DarkFutureStatusEffect.ConsumableNutritionTier4_UIData");
-        TweakDBManager.UpdateRecord(t"DarkFutureStatusEffect.CaffeinatedEffect_UIData");
-        TweakDBManager.UpdateRecord(t"DarkFutureStatusEffect.Caffeinated1Stack_UIData");
-        TweakDBManager.UpdateRecord(t"DarkFutureStatusEffect.Caffeinated2Stack_UIData");
-
-        DFApplyOverdriveDescriptions(this);
-
-        // Consumable Weight
-        //
-        if Equals(this.consumableWeightsModify, DFEconomicSetting.Modify) {
-            TweakDBManager.SetFlat(t"DarkFutureWeight.VerySmallFood.value", this.weightFoodVerySmall);
-            TweakDBManager.SetFlat(t"DarkFutureWeight.SmallFood.value", this.weightFoodSmall);
-            TweakDBManager.SetFlat(t"DarkFutureWeight.MediumFood.value", this.weightFoodMedium);
-            TweakDBManager.SetFlat(t"DarkFutureWeight.LargeFood.value", this.weightFoodLarge);
-            TweakDBManager.SetFlat(t"DarkFutureWeight.SmallDrink.value", this.weightDrinkSmall);
-            TweakDBManager.SetFlat(t"DarkFutureWeight.LargeDrink.value", this.weightDrinkLarge);
-            TweakDBManager.SetFlat(t"DarkFutureWeight.SmallDrug.value", this.weightDrugSmall);
-            TweakDBManager.SetFlat(t"DarkFutureWeight.MediumDrug.value", this.weightDrugMedium);
-            TweakDBManager.SetFlat(t"DarkFutureWeight.LargeDrug.value", this.weightDrugLarge);
-            TweakDBManager.SetFlat(t"DarkFutureWeight.FirstAidKitDrug.value", this.weightTraumaKit);
-
-            TweakDBManager.UpdateRecord(t"DarkFutureWeight.VerySmallFood");
-            TweakDBManager.UpdateRecord(t"DarkFutureWeight.SmallFood");
-            TweakDBManager.UpdateRecord(t"DarkFutureWeight.MediumFood");
-            TweakDBManager.UpdateRecord(t"DarkFutureWeight.LargeFood");
-            TweakDBManager.UpdateRecord(t"DarkFutureWeight.SmallDrink");
-            TweakDBManager.UpdateRecord(t"DarkFutureWeight.LargeDrink");
-            TweakDBManager.UpdateRecord(t"DarkFutureWeight.SmallDrug");
-            TweakDBManager.UpdateRecord(t"DarkFutureWeight.MediumDrug");
-            TweakDBManager.UpdateRecord(t"DarkFutureWeight.LargeDrug");
-            TweakDBManager.UpdateRecord(t"DarkFutureWeight.FirstAidKitDrug");
-        }
-
-        // Consumable Prices
-        //
-        if Equals(this.consumablePricesModify, DFEconomicSetting.Modify) {
-            TweakDBManager.SetFlat(t"Price.Food.value", 6.0);
-            TweakDBManager.SetFlat(t"Price.Drink.value", 8.0);
-            TweakDBManager.SetFlat(t"Price.LowQualityAlcohol.value", this.priceAlcoholLowQuality);
-            TweakDBManager.SetFlat(t"Price.MediumQualityAlcohol.value", this.priceAlcoholMediumQuality);
-            TweakDBManager.SetFlat(t"Price.GoodQualityAlcohol.value", this.priceAlcoholGoodQuality);
-            TweakDBManager.SetFlat(t"Price.TopQualityAlcohol.value", this.priceAlcoholTopQuality);
-            TweakDBManager.SetFlat(t"Price.ExquisiteQualityAlcohol.value", this.priceAlcoholExquisiteQuality);
-
-            TweakDBManager.SetFlat(t"DarkFuturePrice.NomadDrinks.value", this.priceDrinkNomad);
-            TweakDBManager.SetFlat(t"DarkFuturePrice.CommonDrinks.value", this.priceDrinkCommon);
-            TweakDBManager.SetFlat(t"DarkFuturePrice.UncommonDrinks.value", this.priceDrinkUncommon);
-            TweakDBManager.SetFlat(t"DarkFuturePrice.RareDrinks.value", this.priceDrinkRare);
-            TweakDBManager.SetFlat(t"DarkFuturePrice.EpicDrinks.value", this.priceDrinkEpic);
-            TweakDBManager.SetFlat(t"DarkFuturePrice.LegendaryDrinks.value", this.priceDrinkLegendary);
-            TweakDBManager.SetFlat(t"DarkFuturePrice.IllegalDrinks.value", this.priceDrinkIllegal);
-            TweakDBManager.SetFlat(t"DarkFuturePrice.NomadFood.value", this.priceFoodNomad);
-            TweakDBManager.SetFlat(t"DarkFuturePrice.CommonFoodSnack.value", this.priceFoodCommonSnackSmall);
-            TweakDBManager.SetFlat(t"DarkFuturePrice.CommonFoodLargeSnack.value", this.priceFoodCommonSnackLarge);
-            TweakDBManager.SetFlat(t"DarkFuturePrice.CommonFoodMeal.value", this.priceFoodCommonMeal);
-            TweakDBManager.SetFlat(t"DarkFuturePrice.UncommonFood.value", this.priceFoodUncommon);
-            TweakDBManager.SetFlat(t"DarkFuturePrice.RareFood.value", this.priceFoodRare);
-            TweakDBManager.SetFlat(t"DarkFuturePrice.EpicFood.value", this.priceFoodEpic);
-            TweakDBManager.SetFlat(t"DarkFuturePrice.LegendaryFoodSnack.value", this.priceFoodIllegalSnack);
-            TweakDBManager.SetFlat(t"DarkFuturePrice.LegendaryFoodMeal.value", this.priceFoodIllegalMeal);
-
-            TweakDBManager.SetFlat(t"DarkFuturePrice.Pharmaceuticals.value", this.pricePharmaceuticals);
-            TweakDBManager.SetFlat(t"DarkFuturePrice.IllegalDrugs.value", this.priceIllegalDrugs);
-
-            TweakDBManager.UpdateRecord(t"Price.Food");
-            TweakDBManager.UpdateRecord(t"Price.Drink");
-            TweakDBManager.UpdateRecord(t"Price.LowQualityAlcohol");
-            TweakDBManager.UpdateRecord(t"Price.MediumQualityAlcohol");
-            TweakDBManager.UpdateRecord(t"Price.GoodQualityAlcohol");
-            TweakDBManager.UpdateRecord(t"Price.TopQualityAlcohol");
-            TweakDBManager.UpdateRecord(t"Price.ExquisiteQualityAlcohol");
-
-            TweakDBManager.UpdateRecord(t"DarkFuturePrice.NomadDrinks");
-            TweakDBManager.UpdateRecord(t"DarkFuturePrice.CommonDrinks");
-            TweakDBManager.UpdateRecord(t"DarkFuturePrice.UncommonDrinks");
-            TweakDBManager.UpdateRecord(t"DarkFuturePrice.RareDrinks");
-            TweakDBManager.UpdateRecord(t"DarkFuturePrice.EpicDrinks");
-            TweakDBManager.UpdateRecord(t"DarkFuturePrice.LegendaryDrinks");
-            TweakDBManager.UpdateRecord(t"DarkFuturePrice.IllegalDrinks");
-            TweakDBManager.UpdateRecord(t"DarkFuturePrice.NomadFood");
-            TweakDBManager.UpdateRecord(t"DarkFuturePrice.CommonFoodSnack");
-            TweakDBManager.UpdateRecord(t"DarkFuturePrice.CommonFoodLargeSnack");
-            TweakDBManager.UpdateRecord(t"DarkFuturePrice.CommonFoodMeal");
-            TweakDBManager.UpdateRecord(t"DarkFuturePrice.UncommonFood");
-            TweakDBManager.UpdateRecord(t"DarkFuturePrice.RareFood");
-            TweakDBManager.UpdateRecord(t"DarkFuturePrice.EpicFood");
-            TweakDBManager.UpdateRecord(t"DarkFuturePrice.LegendaryFoodSnack");
-            TweakDBManager.UpdateRecord(t"DarkFuturePrice.LegendaryFoodMeal");
-            TweakDBManager.UpdateRecord(t"DarkFuturePrice.Pharmaceuticals");
-            TweakDBManager.UpdateRecord(t"DarkFuturePrice.IllegalDrugs");
-        }
+        this.ApplyConsumableDescriptions();
+        this.ApplyConsumableWeights();
+        this.ApplyConsumablePrices();
         //#ENDIF FEATURE:CONSUMABLE_ITEMS
 
         //#IF FEATURE:NERVE
-        TweakDBManager.SetFlat(t"DarkFutureStatusEffect.CigaretteStatusEffect_UIData.intValues", [Cast<Int32>(this.energyNicotineTier1), 50]);
-        TweakDBManager.SetFlat(t"DarkFutureStatusEffect.ConsumableCigaretteEffect_UIData.intValues", [Cast<Int32>(this.nerveCigarettesRev3), Cast<Int32>(this.energyNicotineTier1)]);
-
-        TweakDBManager.UpdateRecord(t"DarkFutureStatusEffect.CigaretteStatusEffect_UIData");
-        TweakDBManager.UpdateRecord(t"DarkFutureStatusEffect.ConsumableCigaretteEffect_UIData");
-
-        if Equals(this.consumablePricesModify, DFEconomicSetting.Modify) {
-            TweakDBManager.SetFlat(t"DarkFuturePrice.Cigarettes.value", this.priceCigarettes);
-            TweakDBManager.UpdateRecord(t"DarkFuturePrice.Cigarettes");
-        }
+        this.ApplyCigaretteSettings();
         //#ENDIF FEATURE:NERVE
 
         //#IF FEATURE:ADDICTIONS
-        TweakDBManager.SetFlat(t"DarkFutureStatusEffect.Drunk_UIData.intValues", [5, Cast<Int32>(this.energyAlcoholTier1)]);
-        let nerveAlcoholTier1: Int32 = Cast<Int32>(this.nerveAlcoholTier1Rev4);
-        let nerveAlcoholTier2: Int32 = Cast<Int32>(this.nerveAlcoholTier2Rev4);
-        let nerveAlcoholTier3: Int32 = Cast<Int32>(this.nerveAlcoholTier3Rev4);
-        let energyPerStack: Int32 = Cast<Int32>(-this.energyAlcoholTier1);
-        TweakDBManager.SetFlat(t"DarkFutureStatusEffect.AlcoholItemSingleStackEffect_Tier1_UIData.intValues", [nerveAlcoholTier1, energyPerStack, 5]);
-        TweakDBManager.SetFlat(t"DarkFutureStatusEffect.AlcoholItemSingleStackEffect_Tier2_UIData.intValues", [nerveAlcoholTier2, energyPerStack, 5]);
-        TweakDBManager.SetFlat(t"DarkFutureStatusEffect.AlcoholItemSingleStackEffect_Tier3_UIData.intValues", [nerveAlcoholTier3, energyPerStack, 5]);
-        TweakDBManager.SetFlat(t"DarkFutureStatusEffect.AlcoholItemMultiStackEffect_WineCocktail_Tier2_UIData.intValues", [2, nerveAlcoholTier2, energyPerStack, 5]);
-        TweakDBManager.SetFlat(t"DarkFutureStatusEffect.AlcoholItemMultiStackEffect_WineCocktail_Tier3_UIData.intValues", [2, nerveAlcoholTier3, energyPerStack, 5]);
-        TweakDBManager.SetFlat(t"DarkFutureStatusEffect.AlcoholItemMultiStackEffect_Liquor_Tier1_UIData.intValues", [3, nerveAlcoholTier1, energyPerStack, 5]);
-        TweakDBManager.SetFlat(t"DarkFutureStatusEffect.AlcoholItemMultiStackEffect_Liquor_Tier2_UIData.intValues", [3, nerveAlcoholTier2, energyPerStack, 5]);
-        TweakDBManager.SetFlat(t"DarkFutureStatusEffect.AlcoholItemMultiStackEffect_Liquor_Tier3_UIData.intValues", [3, nerveAlcoholTier3, energyPerStack, 5]);
-
-        TweakDBManager.UpdateRecord(t"DarkFutureStatusEffect.Drunk_UIData");
-        TweakDBManager.UpdateRecord(t"DarkFutureStatusEffect.AlcoholItemSingleStackEffect_Tier1_UIData");
-        TweakDBManager.UpdateRecord(t"DarkFutureStatusEffect.AlcoholItemSingleStackEffect_Tier2_UIData");
-        TweakDBManager.UpdateRecord(t"DarkFutureStatusEffect.AlcoholItemSingleStackEffect_Tier3_UIData");
-        TweakDBManager.UpdateRecord(t"DarkFutureStatusEffect.AlcoholItemMultiStackEffect_WineCocktail_Tier2_UIData");
-        TweakDBManager.UpdateRecord(t"DarkFutureStatusEffect.AlcoholItemMultiStackEffect_WineCocktail_Tier3_UIData");
-        TweakDBManager.UpdateRecord(t"DarkFutureStatusEffect.AlcoholItemMultiStackEffect_Liquor_Tier1_UIData");
-        TweakDBManager.UpdateRecord(t"DarkFutureStatusEffect.AlcoholItemMultiStackEffect_Liquor_Tier2_UIData");
-        TweakDBManager.UpdateRecord(t"DarkFutureStatusEffect.AlcoholItemMultiStackEffect_Liquor_Tier3_UIData");
-
-        TweakDBManager.SetFlat(t"DarkFutureStatusEffect.NarcoticPill_OnEquip_UIData.intValues", [2, 4, Cast<Int32>(this.nerveNarcoticsRev2), Cast<Int32>(this.energyNarcoticTier1), 3, 3]);
-        TweakDBManager.SetFlat(t"DarkFutureStatusEffect.Glitter_OnEquip_UIData.intValues", [3, 6, Cast<Int32>(this.nerveNarcoticsRev2), Cast<Int32>(this.energyNarcoticTier1), 3, 3]);
-        TweakDBManager.SetFlat(t"DarkFutureStatusEffect.BlackLaceV0_OnEquip_UIData.intValues", [4, 6, Cast<Int32>(this.nerveNarcoticsRev2), Cast<Int32>(this.energyNarcoticTier1), 3, 3]);
-        TweakDBManager.SetFlat(t"DarkFutureStatusEffect.BlackLaceV1_OnEquip_UIData.intValues", [5, 7, Cast<Int32>(this.nerveNarcoticsRev2), Cast<Int32>(this.energyNarcoticTier1), 3, 3]);
-
-        TweakDBManager.UpdateRecord(t"DarkFutureStatusEffect.NarcoticPill_OnEquip_UIData");
-        TweakDBManager.UpdateRecord(t"DarkFutureStatusEffect.Glitter_OnEquip_UIData");
-        TweakDBManager.UpdateRecord(t"DarkFutureStatusEffect.BlackLaceV0_OnEquip_UIData");
-        TweakDBManager.UpdateRecord(t"DarkFutureStatusEffect.BlackLaceV1_OnEquip_UIData");
-
-        if Equals(this.consumablePricesModify, DFEconomicSetting.Modify) {
-            TweakDBManager.SetFlat(t"DarkFuturePrice.MrWhitey.value", this.priceMrWhitey);
-            TweakDBManager.SetFlat(t"DarkFuturePrice.EndotrisineMult.value", this.priceEndotrisine);
-            TweakDBManager.UpdateRecord(t"DarkFuturePrice.MrWhitey");
-            TweakDBManager.UpdateRecord(t"DarkFuturePrice.EndotrisineMult");
-        }
+        this.ApplyAlcoholDescriptions();
+        this.ApplyNarcoticDescriptions();
+        this.ApplyMrWhiteyAndEndotrisinePrices();
         //#ENDIF FEATURE:ADDICTIONS
 
         //#IF FEATURE:INJURY
-        // Trauma Kit
-        //
-        let healthBoosterOnEquip: array<TweakDBID> = FromVariant<array<TweakDBID>>(TweakDBInterface.GetFlat(t"Items.HealthBooster.OnEquip"));
-        let newHealthBoosterOnEquip: array<TweakDBID>;
-        if this.injuryConditionEnabled {
-            // Prepend our effect. Don't allow duplicates.
-            ArrayPush(newHealthBoosterOnEquip, t"DarkFutureItem.InjuryCureDrugOnEquip");
-        }
-
-        for onEquip in healthBoosterOnEquip {
-            if NotEquals(onEquip, t"DarkFutureItem.InjuryCureDrugOnEquip") {
-                ArrayPush(newHealthBoosterOnEquip, onEquip);
-            }
-        }
-        TweakDBManager.SetFlat(t"Items.HealthBooster.OnEquip", newHealthBoosterOnEquip);
-        TweakDBManager.UpdateRecord(t"Items.HealthBooster");
+        this.ApplyTraumaKitSettings();
         //#ENDIF FEATURE:INJURY
 
         //#IF FEATURE:HUMANITY_LOSS
-        // Immunosuppressant
-        //
-        let newImmunosuppressantOnEquip: array<TweakDBID>;
-        if this.humanityLossConditionEnabled {
-            if this.humanityLossCyberpsychosisEnabled {
-                // Humanity Loss Condition and Cyberpsychosis are enabled.
-                ArrayPush(newImmunosuppressantOnEquip, t"DarkFutureItem.ImmunosuppressantDrugOnEquip_CureCyberpsychosis");
-                ArrayPush(newImmunosuppressantOnEquip, t"DarkFutureItem.ImmunosuppressantDrugOnEquip_SuppressHumanityLoss");
-                ArrayPush(newImmunosuppressantOnEquip, t"DarkFutureItem.ImmunosuppressantDrugOnEquip_NegateHealthReduction");
-                ArrayPush(newImmunosuppressantOnEquip, t"DarkFutureItem.ImmunosuppressantDrugOnEquip_PreventCyberpsychosis");
-                TweakDBManager.SetFlat(t"DarkFutureStatusEffect.Immunosuppressant_UIData.description", GetLocalizedTextByKey(n"DarkFutureEffectDescriptionImmunosuppressantAllEffects"));
-            } else {
-                // Humanity Loss Condition is enabled. Cyberpsychosis is disabled.
-                ArrayPush(newImmunosuppressantOnEquip, t"DarkFutureItem.ImmunosuppressantDrugOnEquip_SuppressHumanityLoss");
-                ArrayPush(newImmunosuppressantOnEquip, t"DarkFutureItem.ImmunosuppressantDrugOnEquip_NegateHealthReduction");
-                ArrayPush(newImmunosuppressantOnEquip, t"DarkFutureItem.ImmunosuppressantDrugOnEquip_PreventFury");
-                TweakDBManager.SetFlat(t"DarkFutureStatusEffect.Immunosuppressant_UIData.description", GetLocalizedTextByKey(n"DarkFutureEffectDescriptionImmunosuppressantNoCyberpsychosis"));
-            }
-
-        } else {
-            // Humanity Loss Condition is disabled. Implicitly, Cyberpsychosis is disabled.
-            ArrayPush(newImmunosuppressantOnEquip, t"DarkFutureItem.ImmunosuppressantDrugOnEquip_NegateHealthReduction");
-            ArrayPush(newImmunosuppressantOnEquip, t"DarkFutureItem.ImmunosuppressantDrugOnEquip_PreventFury");
-            TweakDBManager.SetFlat(t"DarkFutureStatusEffect.Immunosuppressant_UIData.description", GetLocalizedTextByKey(n"DarkFutureEffectDescriptionImmunosuppressantNoHumanityLoss"));
-        }
-
-        TweakDBManager.SetFlat(t"DarkFutureItem.ImmunosuppressantDrug.OnEquip", newImmunosuppressantOnEquip);
-        TweakDBManager.UpdateRecord(t"DarkFutureItem.ImmunosuppressantDrug");
-        TweakDBManager.UpdateRecord(t"DarkFutureStatusEffect.Immunosuppressant_UIData");
+        this.ApplyImmunosuppressantSettings();
         //#ENDIF FEATURE:HUMANITY_LOSS
 
         //#IF FEATURE:BIOCORRUPTION
-        // Hangover Treatment
-        //
-        let hangoverTreatmentOnEquip: array<TweakDBID> = FromVariant<array<TweakDBID>>(TweakDBInterface.GetFlat(t"DarkFutureItem.HangoverTreatmentDrug.OnEquip"));
-        let newHangoverTreatmentOnEquip: array<TweakDBID>;
-        if this.biocorruptionConditionEnabled {
-            // Prepend our effect. Don't allow duplicates.
-            ArrayPush(newHangoverTreatmentOnEquip, t"DarkFutureStatusEffect.HangoverTreatmentDrug_CrashRestore_OnEquip");
-        }
-
-        for onEquip in hangoverTreatmentOnEquip {
-            if NotEquals(onEquip, t"DarkFutureStatusEffect.HangoverTreatmentDrug_CrashRestore_OnEquip") {
-                ArrayPush(newHangoverTreatmentOnEquip, onEquip);
-            }
-        }
-
-        TweakDBManager.SetFlat(t"DarkFutureItem.HangoverTreatmentDrug.OnEquip", newHangoverTreatmentOnEquip);
-        TweakDBManager.UpdateRecord(t"DarkFutureItem.HangoverTreatmentDrug");
-
-        // TODO: Update with new effects
-        /*
-        this.ApplyHangoverCureFoodDescriptions();
-        this.ApplyHangoverCureDrinkDescriptions();
-        */
+        this.ApplyHangoverTreatmentSettings();
         //#ENDIF FEATURE:BIOCORRUPTION
     }
 
@@ -918,7 +612,419 @@ public class DFSettings extends ScriptableSystem {
         DFLogNoSystem(this.debugEnabled, this, "        ...done!");
     }
 
+    //#IF FEATURE:AMMO
+    //
+    //  Ammunition
+    //
+    private final func ApplyAmmoWeightAndQuantitySettings() -> Void {
+        //DFProfile();
+        // Ammo Changes
+        //
+        if Equals(this.ammoWeightEnabledV2, DFAmmoWeightSetting.EnabledLimitedAmmo) || Equals(this.ammoWeightEnabledV2, DFAmmoWeightSetting.EnabledUnlimitedAmmo) {
+            // Weight
+            //
+            TweakDBManager.SetFlat(t"DarkFutureWeight.AmmoHandgun.value", this.weightHandgunAmmo);
+            TweakDBManager.SetFlat(t"DarkFutureWeight.AmmoRifle.value", this.weightRifleAmmo);
+            TweakDBManager.SetFlat(t"DarkFutureWeight.AmmoShotgun.value", this.weightShotgunAmmo);
+            TweakDBManager.SetFlat(t"DarkFutureWeight.AmmoSniper.value", this.weightSniperAmmo);
+
+            TweakDBManager.UpdateRecord(t"DarkFutureWeight.AmmoHandgun");
+            TweakDBManager.UpdateRecord(t"DarkFutureWeight.AmmoRifle");
+            TweakDBManager.UpdateRecord(t"DarkFutureWeight.AmmoShotgun");
+            TweakDBManager.UpdateRecord(t"DarkFutureWeight.AmmoSniper");
+        }
+
+        if Equals(this.ammoWeightEnabledV2, DFAmmoWeightSetting.EnabledUnlimitedAmmo) {
+            // Quantity
+            //
+            TweakDBManager.SetFlat(t"DarkFutureItem.AmmoHandgunQuantityOverride.value", 99999001.0); // +999
+            TweakDBManager.SetFlat(t"DarkFutureItem.AmmoRifleQuantityOverride.value", 99999001.0);   // +999
+            TweakDBManager.SetFlat(t"DarkFutureItem.AmmoShotgunQuantityOverride.value", 99999800.0); // +200
+            TweakDBManager.SetFlat(t"DarkFutureItem.AmmoSniperQuantityOverride.value", 99999825.0);  // +175
+
+            TweakDBManager.UpdateRecord(t"DarkFutureItem.AmmoHandgunQuantityOverride");
+            TweakDBManager.UpdateRecord(t"DarkFutureItem.AmmoRifleQuantityOverride");
+            TweakDBManager.UpdateRecord(t"DarkFutureItem.AmmoShotgunQuantityOverride");
+            TweakDBManager.UpdateRecord(t"DarkFutureItem.AmmoSniperQuantityOverride");
+        }
+    }
+
+    private final func ApplyAmmoDropSettings() -> Void {
+        //DFProfile();
+        // Ammo - Handicap Drops
+        //
+        if Equals(this.ammoHandicapDrops, DFAmmoHandicapSetting.Enabled) {
+            TweakDBManager.SetFlat(t"Ammo.HandicapHandgunAmmoPreset.handicapLimit", 120);
+            TweakDBManager.SetFlat(t"Ammo.HandicapHandgunAmmoPreset.handicapMaxQty", 150);
+            TweakDBManager.SetFlat(t"Ammo.HandicapHandgunAmmoPreset.handicapMinQty", 90);
+
+            TweakDBManager.SetFlat(t"Ammo.HandicapRifleAmmoPreset.handicapLimit", 120);
+            TweakDBManager.SetFlat(t"Ammo.HandicapRifleAmmoPreset.handicapMaxQty", 150);
+            TweakDBManager.SetFlat(t"Ammo.HandicapRifleAmmoPreset.handicapMinQty", 90);
+
+            TweakDBManager.SetFlat(t"Ammo.HandicapShotgunAmmoPreset.handicapLimit", 50);
+            TweakDBManager.SetFlat(t"Ammo.HandicapShotgunAmmoPreset.handicapMaxQty", 125);
+            TweakDBManager.SetFlat(t"Ammo.HandicapShotgunAmmoPreset.handicapMinQty", 75);
+
+            TweakDBManager.SetFlat(t"Ammo.HandicapSniperRifleAmmoPreset.handicapLimit", 40);
+            TweakDBManager.SetFlat(t"Ammo.HandicapSniperRifleAmmoPreset.handicapMaxQty", 80);
+            TweakDBManager.SetFlat(t"Ammo.HandicapSniperRifleAmmoPreset.handicapMinQty", 40);
+
+            TweakDBManager.UpdateRecord(t"Ammo.HandicapHandgunAmmoPreset");
+            TweakDBManager.UpdateRecord(t"Ammo.HandicapRifleAmmoPreset");
+            TweakDBManager.UpdateRecord(t"Ammo.HandicapShotgunAmmoPreset");
+            TweakDBManager.UpdateRecord(t"Ammo.HandicapSniperRifleAmmoPreset");
+
+        } else if Equals(this.ammoHandicapDrops, DFAmmoHandicapSetting.Disabled) {
+            TweakDBManager.SetFlat(t"Ammo.HandicapHandgunAmmoPreset.handicapLimit", 0);
+            TweakDBManager.SetFlat(t"Ammo.HandicapHandgunAmmoPreset.handicapMaxQty", 0);
+            TweakDBManager.SetFlat(t"Ammo.HandicapHandgunAmmoPreset.handicapMinQty", 0);
+
+            TweakDBManager.SetFlat(t"Ammo.HandicapRifleAmmoPreset.handicapLimit", 0);
+            TweakDBManager.SetFlat(t"Ammo.HandicapRifleAmmoPreset.handicapMaxQty", 0);
+            TweakDBManager.SetFlat(t"Ammo.HandicapRifleAmmoPreset.handicapMinQty", 0);
+
+            TweakDBManager.SetFlat(t"Ammo.HandicapShotgunAmmoPreset.handicapLimit", 0);
+            TweakDBManager.SetFlat(t"Ammo.HandicapShotgunAmmoPreset.handicapMaxQty", 0);
+            TweakDBManager.SetFlat(t"Ammo.HandicapShotgunAmmoPreset.handicapMinQty", 0);
+
+            TweakDBManager.SetFlat(t"Ammo.HandicapSniperRifleAmmoPreset.handicapLimit", 0);
+            TweakDBManager.SetFlat(t"Ammo.HandicapSniperRifleAmmoPreset.handicapMaxQty", 0);
+            TweakDBManager.SetFlat(t"Ammo.HandicapSniperRifleAmmoPreset.handicapMinQty", 0);
+
+            TweakDBManager.UpdateRecord(t"Ammo.HandicapHandgunAmmoPreset");
+            TweakDBManager.UpdateRecord(t"Ammo.HandicapRifleAmmoPreset");
+            TweakDBManager.UpdateRecord(t"Ammo.HandicapShotgunAmmoPreset");
+            TweakDBManager.UpdateRecord(t"Ammo.HandicapSniperRifleAmmoPreset");
+        }
+    }
+
+    private final func ApplyAmmoPrices() -> Void {
+        //DFProfile();
+        // Ammo - Price
+        //
+        if Equals(this.ammoPriceModify, DFEconomicSetting.Modify) {
+            TweakDBManager.SetFlat(t"DarkFuturePrice.AmmoHandgunBuyMult.value", this.priceHandgunAmmo);
+            TweakDBManager.SetFlat(t"DarkFuturePrice.AmmoRifleBuyMult.value", this.priceRifleAmmo);
+            TweakDBManager.SetFlat(t"DarkFuturePrice.AmmoShotgunBuyMult.value", this.priceShotgunAmmo);
+            TweakDBManager.SetFlat(t"DarkFuturePrice.AmmoSniperBuyMult.value", this.priceSniperAmmo);
+            TweakDBManager.SetFlat(t"DarkFuturePrice.AmmoSellMult.value", this.priceAmmoSellMult);
+            TweakDBManager.UpdateRecord(t"DarkFuturePrice.AmmoHandgunBuyMult");
+            TweakDBManager.UpdateRecord(t"DarkFuturePrice.AmmoRifleBuyMult");
+            TweakDBManager.UpdateRecord(t"DarkFuturePrice.AmmoShotgunBuyMult");
+            TweakDBManager.UpdateRecord(t"DarkFuturePrice.AmmoSniperBuyMult");
+            TweakDBManager.UpdateRecord(t"DarkFuturePrice.AmmoSellMult");
+        }
+    }
+
+    //
+    //  Ammo Crafting
+    //
+    private final func ToggleAmmoCrafting(craftingEnabled: Bool) {
+        //DFProfile();
+        let craftingSystem: ref<CraftingSystem> = CraftingSystem.GetInstance(GetGameInstance());
+        let playerCraftBook: ref<CraftBook> = craftingSystem.GetPlayerCraftBook();
+
+        playerCraftBook.HideRecipe(t"Ammo.HandgunAmmo", !this.ammoCraftingEnabled);
+        playerCraftBook.HideRecipe(t"Ammo.ShotgunAmmo", !this.ammoCraftingEnabled);
+        playerCraftBook.HideRecipe(t"Ammo.RifleAmmo", !this.ammoCraftingEnabled);
+        playerCraftBook.HideRecipe(t"Ammo.SniperRifleAmmo", !this.ammoCraftingEnabled);
+    }
+    //#ENDIF FEATURE:AMMO
+
+    //#IF FEATURE:CONSUMABLE_ITEMS
+    //
+    //  Consumable Items
+    //
+    private final func ApplyConsumableDescriptions() -> Void {
+        //DFProfile();
+        // Consumable Basic Needs
+        //
+        TweakDBManager.SetFlat(t"DarkFutureStatusEffect.ConsumableHydrationTier1_UIData.intValues", [Cast<Int32>(this.hydrationTier1)]);
+        TweakDBManager.SetFlat(t"DarkFutureStatusEffect.ConsumableHydrationTier2_UIData.intValues", [Cast<Int32>(this.hydrationTier2)]);
+        TweakDBManager.SetFlat(t"DarkFutureStatusEffect.ConsumableHydrationTier3_UIData.intValues", [Cast<Int32>(this.hydrationTier3)]);
+        TweakDBManager.SetFlat(t"DarkFutureStatusEffect.ConsumableNutritionTier1_UIData.intValues", [Cast<Int32>(this.nutritionTier1)]);
+        TweakDBManager.SetFlat(t"DarkFutureStatusEffect.ConsumableNutritionTier2_UIData.intValues", [Cast<Int32>(this.nutritionTier2)]);
+        TweakDBManager.SetFlat(t"DarkFutureStatusEffect.ConsumableNutritionTier3_UIData.intValues", [Cast<Int32>(this.nutritionTier3)]);
+        TweakDBManager.SetFlat(t"DarkFutureStatusEffect.ConsumableNutritionTier4_UIData.intValues", [Cast<Int32>(this.nutritionTier4)]);
+        TweakDBManager.SetFlat(t"DarkFutureStatusEffect.CaffeinatedEffect_UIData.intValues", [Cast<Int32>(this.energyCaffeineTier1)]);
+        TweakDBManager.SetFlat(t"DarkFutureStatusEffect.Caffeinated1Stack_UIData.intValues", [Cast<Int32>(this.energyCaffeineTier1)]);
+        TweakDBManager.SetFlat(t"DarkFutureStatusEffect.Caffeinated2Stack_UIData.intValues", [2, Cast<Int32>(this.energyCaffeineTier1)]);
+
+        TweakDBManager.UpdateRecord(t"DarkFutureStatusEffect.ConsumableHydrationTier1_UIData");
+        TweakDBManager.UpdateRecord(t"DarkFutureStatusEffect.ConsumableHydrationTier2_UIData");
+        TweakDBManager.UpdateRecord(t"DarkFutureStatusEffect.ConsumableHydrationTier3_UIData");
+        TweakDBManager.UpdateRecord(t"DarkFutureStatusEffect.ConsumableNutritionTier1_UIData");
+        TweakDBManager.UpdateRecord(t"DarkFutureStatusEffect.ConsumableNutritionTier2_UIData");
+        TweakDBManager.UpdateRecord(t"DarkFutureStatusEffect.ConsumableNutritionTier3_UIData");
+        TweakDBManager.UpdateRecord(t"DarkFutureStatusEffect.ConsumableNutritionTier4_UIData");
+        TweakDBManager.UpdateRecord(t"DarkFutureStatusEffect.CaffeinatedEffect_UIData");
+        TweakDBManager.UpdateRecord(t"DarkFutureStatusEffect.Caffeinated1Stack_UIData");
+        TweakDBManager.UpdateRecord(t"DarkFutureStatusEffect.Caffeinated2Stack_UIData");
+
+        DFApplyOverdriveDescriptions(this);
+    }
+
+    private final func ApplyConsumableWeights() -> Void {
+        //DFProfile();
+        // Consumable Weight
+        //
+        if Equals(this.consumableWeightsModify, DFEconomicSetting.Modify) {
+            TweakDBManager.SetFlat(t"DarkFutureWeight.VerySmallFood.value", this.weightFoodVerySmall);
+            TweakDBManager.SetFlat(t"DarkFutureWeight.SmallFood.value", this.weightFoodSmall);
+            TweakDBManager.SetFlat(t"DarkFutureWeight.MediumFood.value", this.weightFoodMedium);
+            TweakDBManager.SetFlat(t"DarkFutureWeight.LargeFood.value", this.weightFoodLarge);
+            TweakDBManager.SetFlat(t"DarkFutureWeight.SmallDrink.value", this.weightDrinkSmall);
+            TweakDBManager.SetFlat(t"DarkFutureWeight.LargeDrink.value", this.weightDrinkLarge);
+            TweakDBManager.SetFlat(t"DarkFutureWeight.SmallDrug.value", this.weightDrugSmall);
+            TweakDBManager.SetFlat(t"DarkFutureWeight.MediumDrug.value", this.weightDrugMedium);
+            TweakDBManager.SetFlat(t"DarkFutureWeight.LargeDrug.value", this.weightDrugLarge);
+            TweakDBManager.SetFlat(t"DarkFutureWeight.FirstAidKitDrug.value", this.weightTraumaKit);
+
+            TweakDBManager.UpdateRecord(t"DarkFutureWeight.VerySmallFood");
+            TweakDBManager.UpdateRecord(t"DarkFutureWeight.SmallFood");
+            TweakDBManager.UpdateRecord(t"DarkFutureWeight.MediumFood");
+            TweakDBManager.UpdateRecord(t"DarkFutureWeight.LargeFood");
+            TweakDBManager.UpdateRecord(t"DarkFutureWeight.SmallDrink");
+            TweakDBManager.UpdateRecord(t"DarkFutureWeight.LargeDrink");
+            TweakDBManager.UpdateRecord(t"DarkFutureWeight.SmallDrug");
+            TweakDBManager.UpdateRecord(t"DarkFutureWeight.MediumDrug");
+            TweakDBManager.UpdateRecord(t"DarkFutureWeight.LargeDrug");
+            TweakDBManager.UpdateRecord(t"DarkFutureWeight.FirstAidKitDrug");
+        }
+    }
+
+    private final func ApplyConsumablePrices() -> Void {
+        //DFProfile();
+        // Consumable Prices
+        //
+        if Equals(this.consumablePricesModify, DFEconomicSetting.Modify) {
+            TweakDBManager.SetFlat(t"Price.Food.value", 6.0);
+            TweakDBManager.SetFlat(t"Price.Drink.value", 8.0);
+            TweakDBManager.SetFlat(t"Price.LowQualityAlcohol.value", this.priceAlcoholLowQuality);
+            TweakDBManager.SetFlat(t"Price.MediumQualityAlcohol.value", this.priceAlcoholMediumQuality);
+            TweakDBManager.SetFlat(t"Price.GoodQualityAlcohol.value", this.priceAlcoholGoodQuality);
+            TweakDBManager.SetFlat(t"Price.TopQualityAlcohol.value", this.priceAlcoholTopQuality);
+            TweakDBManager.SetFlat(t"Price.ExquisiteQualityAlcohol.value", this.priceAlcoholExquisiteQuality);
+
+            TweakDBManager.SetFlat(t"DarkFuturePrice.NomadDrinks.value", this.priceDrinkNomad);
+            TweakDBManager.SetFlat(t"DarkFuturePrice.CommonDrinks.value", this.priceDrinkCommon);
+            TweakDBManager.SetFlat(t"DarkFuturePrice.UncommonDrinks.value", this.priceDrinkUncommon);
+            TweakDBManager.SetFlat(t"DarkFuturePrice.RareDrinks.value", this.priceDrinkRare);
+            TweakDBManager.SetFlat(t"DarkFuturePrice.EpicDrinks.value", this.priceDrinkEpic);
+            TweakDBManager.SetFlat(t"DarkFuturePrice.LegendaryDrinks.value", this.priceDrinkLegendary);
+            TweakDBManager.SetFlat(t"DarkFuturePrice.IllegalDrinks.value", this.priceDrinkIllegal);
+            TweakDBManager.SetFlat(t"DarkFuturePrice.NomadFood.value", this.priceFoodNomad);
+            TweakDBManager.SetFlat(t"DarkFuturePrice.CommonFoodSnack.value", this.priceFoodCommonSnackSmall);
+            TweakDBManager.SetFlat(t"DarkFuturePrice.CommonFoodLargeSnack.value", this.priceFoodCommonSnackLarge);
+            TweakDBManager.SetFlat(t"DarkFuturePrice.CommonFoodMeal.value", this.priceFoodCommonMeal);
+            TweakDBManager.SetFlat(t"DarkFuturePrice.UncommonFood.value", this.priceFoodUncommon);
+            TweakDBManager.SetFlat(t"DarkFuturePrice.RareFood.value", this.priceFoodRare);
+            TweakDBManager.SetFlat(t"DarkFuturePrice.EpicFood.value", this.priceFoodEpic);
+            TweakDBManager.SetFlat(t"DarkFuturePrice.LegendaryFoodSnack.value", this.priceFoodIllegalSnack);
+            TweakDBManager.SetFlat(t"DarkFuturePrice.LegendaryFoodMeal.value", this.priceFoodIllegalMeal);
+
+            TweakDBManager.SetFlat(t"DarkFuturePrice.Pharmaceuticals.value", this.pricePharmaceuticals);
+            TweakDBManager.SetFlat(t"DarkFuturePrice.IllegalDrugs.value", this.priceIllegalDrugs);
+
+            TweakDBManager.UpdateRecord(t"Price.Food");
+            TweakDBManager.UpdateRecord(t"Price.Drink");
+            TweakDBManager.UpdateRecord(t"Price.LowQualityAlcohol");
+            TweakDBManager.UpdateRecord(t"Price.MediumQualityAlcohol");
+            TweakDBManager.UpdateRecord(t"Price.GoodQualityAlcohol");
+            TweakDBManager.UpdateRecord(t"Price.TopQualityAlcohol");
+            TweakDBManager.UpdateRecord(t"Price.ExquisiteQualityAlcohol");
+
+            TweakDBManager.UpdateRecord(t"DarkFuturePrice.NomadDrinks");
+            TweakDBManager.UpdateRecord(t"DarkFuturePrice.CommonDrinks");
+            TweakDBManager.UpdateRecord(t"DarkFuturePrice.UncommonDrinks");
+            TweakDBManager.UpdateRecord(t"DarkFuturePrice.RareDrinks");
+            TweakDBManager.UpdateRecord(t"DarkFuturePrice.EpicDrinks");
+            TweakDBManager.UpdateRecord(t"DarkFuturePrice.LegendaryDrinks");
+            TweakDBManager.UpdateRecord(t"DarkFuturePrice.IllegalDrinks");
+            TweakDBManager.UpdateRecord(t"DarkFuturePrice.NomadFood");
+            TweakDBManager.UpdateRecord(t"DarkFuturePrice.CommonFoodSnack");
+            TweakDBManager.UpdateRecord(t"DarkFuturePrice.CommonFoodLargeSnack");
+            TweakDBManager.UpdateRecord(t"DarkFuturePrice.CommonFoodMeal");
+            TweakDBManager.UpdateRecord(t"DarkFuturePrice.UncommonFood");
+            TweakDBManager.UpdateRecord(t"DarkFuturePrice.RareFood");
+            TweakDBManager.UpdateRecord(t"DarkFuturePrice.EpicFood");
+            TweakDBManager.UpdateRecord(t"DarkFuturePrice.LegendaryFoodSnack");
+            TweakDBManager.UpdateRecord(t"DarkFuturePrice.LegendaryFoodMeal");
+            TweakDBManager.UpdateRecord(t"DarkFuturePrice.Pharmaceuticals");
+            TweakDBManager.UpdateRecord(t"DarkFuturePrice.IllegalDrugs");
+        }
+    }
+    //#ENDIF FEATURE:CONSUMABLE_ITEMS
+
+    //#IF FEATURE:NERVE
+    //
+    //  Cigarettes
+    //
+    private final func ApplyCigaretteSettings() -> Void {
+        //DFProfile();
+        TweakDBManager.SetFlat(t"DarkFutureStatusEffect.CigaretteStatusEffect_UIData.intValues", [Cast<Int32>(this.energyNicotineTier1), 50]);
+        TweakDBManager.SetFlat(t"DarkFutureStatusEffect.ConsumableCigaretteEffect_UIData.intValues", [Cast<Int32>(this.nerveCigarettesRev3), Cast<Int32>(this.energyNicotineTier1)]);
+
+        TweakDBManager.UpdateRecord(t"DarkFutureStatusEffect.CigaretteStatusEffect_UIData");
+        TweakDBManager.UpdateRecord(t"DarkFutureStatusEffect.ConsumableCigaretteEffect_UIData");
+
+        if Equals(this.consumablePricesModify, DFEconomicSetting.Modify) {
+            TweakDBManager.SetFlat(t"DarkFuturePrice.Cigarettes.value", this.priceCigarettes);
+            TweakDBManager.UpdateRecord(t"DarkFuturePrice.Cigarettes");
+        }
+    }
+    //#ENDIF FEATURE:NERVE
+
+    //#IF FEATURE:ADDICTIONS
+    //
+    //  Alcohol, Narcotics and Item Prices
+    //
+    private final func ApplyAlcoholDescriptions() -> Void {
+        //DFProfile();
+        TweakDBManager.SetFlat(t"DarkFutureStatusEffect.Drunk_UIData.intValues", [5, Cast<Int32>(this.energyAlcoholTier1)]);
+        let nerveAlcoholTier1: Int32 = Cast<Int32>(this.nerveAlcoholTier1Rev4);
+        let nerveAlcoholTier2: Int32 = Cast<Int32>(this.nerveAlcoholTier2Rev4);
+        let nerveAlcoholTier3: Int32 = Cast<Int32>(this.nerveAlcoholTier3Rev4);
+        let energyPerStack: Int32 = Cast<Int32>(-this.energyAlcoholTier1);
+        TweakDBManager.SetFlat(t"DarkFutureStatusEffect.AlcoholItemSingleStackEffect_Tier1_UIData.intValues", [nerveAlcoholTier1, energyPerStack, 5]);
+        TweakDBManager.SetFlat(t"DarkFutureStatusEffect.AlcoholItemSingleStackEffect_Tier2_UIData.intValues", [nerveAlcoholTier2, energyPerStack, 5]);
+        TweakDBManager.SetFlat(t"DarkFutureStatusEffect.AlcoholItemSingleStackEffect_Tier3_UIData.intValues", [nerveAlcoholTier3, energyPerStack, 5]);
+        TweakDBManager.SetFlat(t"DarkFutureStatusEffect.AlcoholItemMultiStackEffect_WineCocktail_Tier2_UIData.intValues", [2, nerveAlcoholTier2, energyPerStack, 5]);
+        TweakDBManager.SetFlat(t"DarkFutureStatusEffect.AlcoholItemMultiStackEffect_WineCocktail_Tier3_UIData.intValues", [2, nerveAlcoholTier3, energyPerStack, 5]);
+        TweakDBManager.SetFlat(t"DarkFutureStatusEffect.AlcoholItemMultiStackEffect_Liquor_Tier1_UIData.intValues", [3, nerveAlcoholTier1, energyPerStack, 5]);
+        TweakDBManager.SetFlat(t"DarkFutureStatusEffect.AlcoholItemMultiStackEffect_Liquor_Tier2_UIData.intValues", [3, nerveAlcoholTier2, energyPerStack, 5]);
+        TweakDBManager.SetFlat(t"DarkFutureStatusEffect.AlcoholItemMultiStackEffect_Liquor_Tier3_UIData.intValues", [3, nerveAlcoholTier3, energyPerStack, 5]);
+
+        TweakDBManager.UpdateRecord(t"DarkFutureStatusEffect.Drunk_UIData");
+        TweakDBManager.UpdateRecord(t"DarkFutureStatusEffect.AlcoholItemSingleStackEffect_Tier1_UIData");
+        TweakDBManager.UpdateRecord(t"DarkFutureStatusEffect.AlcoholItemSingleStackEffect_Tier2_UIData");
+        TweakDBManager.UpdateRecord(t"DarkFutureStatusEffect.AlcoholItemSingleStackEffect_Tier3_UIData");
+        TweakDBManager.UpdateRecord(t"DarkFutureStatusEffect.AlcoholItemMultiStackEffect_WineCocktail_Tier2_UIData");
+        TweakDBManager.UpdateRecord(t"DarkFutureStatusEffect.AlcoholItemMultiStackEffect_WineCocktail_Tier3_UIData");
+        TweakDBManager.UpdateRecord(t"DarkFutureStatusEffect.AlcoholItemMultiStackEffect_Liquor_Tier1_UIData");
+        TweakDBManager.UpdateRecord(t"DarkFutureStatusEffect.AlcoholItemMultiStackEffect_Liquor_Tier2_UIData");
+        TweakDBManager.UpdateRecord(t"DarkFutureStatusEffect.AlcoholItemMultiStackEffect_Liquor_Tier3_UIData");
+    }
+
+    private final func ApplyNarcoticDescriptions() -> Void {
+        //DFProfile();
+        TweakDBManager.SetFlat(t"DarkFutureStatusEffect.NarcoticPill_OnEquip_UIData.intValues", [2, 4, Cast<Int32>(this.nerveNarcoticsRev2), Cast<Int32>(this.energyNarcoticTier1), 3, 3]);
+        TweakDBManager.SetFlat(t"DarkFutureStatusEffect.Glitter_OnEquip_UIData.intValues", [3, 6, Cast<Int32>(this.nerveNarcoticsRev2), Cast<Int32>(this.energyNarcoticTier1), 3, 3]);
+        TweakDBManager.SetFlat(t"DarkFutureStatusEffect.BlackLaceV0_OnEquip_UIData.intValues", [4, 6, Cast<Int32>(this.nerveNarcoticsRev2), Cast<Int32>(this.energyNarcoticTier1), 3, 3]);
+        TweakDBManager.SetFlat(t"DarkFutureStatusEffect.BlackLaceV1_OnEquip_UIData.intValues", [5, 7, Cast<Int32>(this.nerveNarcoticsRev2), Cast<Int32>(this.energyNarcoticTier1), 3, 3]);
+
+        TweakDBManager.UpdateRecord(t"DarkFutureStatusEffect.NarcoticPill_OnEquip_UIData");
+        TweakDBManager.UpdateRecord(t"DarkFutureStatusEffect.Glitter_OnEquip_UIData");
+        TweakDBManager.UpdateRecord(t"DarkFutureStatusEffect.BlackLaceV0_OnEquip_UIData");
+        TweakDBManager.UpdateRecord(t"DarkFutureStatusEffect.BlackLaceV1_OnEquip_UIData");
+    }
+
+    private final func ApplyMrWhiteyAndEndotrisinePrices() -> Void {
+        //DFProfile();
+        if Equals(this.consumablePricesModify, DFEconomicSetting.Modify) {
+            TweakDBManager.SetFlat(t"DarkFuturePrice.MrWhitey.value", this.priceMrWhitey);
+            TweakDBManager.SetFlat(t"DarkFuturePrice.EndotrisineMult.value", this.priceEndotrisine);
+            TweakDBManager.UpdateRecord(t"DarkFuturePrice.MrWhitey");
+            TweakDBManager.UpdateRecord(t"DarkFuturePrice.EndotrisineMult");
+        }
+    }
+    //#ENDIF FEATURE:ADDICTIONS
+
+    //#IF FEATURE:INJURY
+    //
+    //  Trauma Kit
+    //
+    private final func ApplyTraumaKitSettings() -> Void {
+        //DFProfile();
+        // Trauma Kit
+        //
+        let healthBoosterOnEquip: array<TweakDBID> = FromVariant<array<TweakDBID>>(TweakDBInterface.GetFlat(t"Items.HealthBooster.OnEquip"));
+        let newHealthBoosterOnEquip: array<TweakDBID>;
+        if this.injuryConditionEnabled {
+            // Prepend our effect. Don't allow duplicates.
+            ArrayPush(newHealthBoosterOnEquip, t"DarkFutureItem.InjuryCureDrugOnEquip");
+        }
+
+        for onEquip in healthBoosterOnEquip {
+            if NotEquals(onEquip, t"DarkFutureItem.InjuryCureDrugOnEquip") {
+                ArrayPush(newHealthBoosterOnEquip, onEquip);
+            }
+        }
+        TweakDBManager.SetFlat(t"Items.HealthBooster.OnEquip", newHealthBoosterOnEquip);
+        TweakDBManager.UpdateRecord(t"Items.HealthBooster");
+    }
+    //#ENDIF FEATURE:INJURY
+
+    //#IF FEATURE:HUMANITY_LOSS
+    //
+    //  Immunosuppressant
+    //
+    private final func ApplyImmunosuppressantSettings() -> Void {
+        //DFProfile();
+        // Immunosuppressant
+        //
+        let newImmunosuppressantOnEquip: array<TweakDBID>;
+        if this.humanityLossConditionEnabled {
+            if this.humanityLossCyberpsychosisEnabled {
+                // Humanity Loss Condition and Cyberpsychosis are enabled.
+                ArrayPush(newImmunosuppressantOnEquip, t"DarkFutureItem.ImmunosuppressantDrugOnEquip_CureCyberpsychosis");
+                ArrayPush(newImmunosuppressantOnEquip, t"DarkFutureItem.ImmunosuppressantDrugOnEquip_SuppressHumanityLoss");
+                ArrayPush(newImmunosuppressantOnEquip, t"DarkFutureItem.ImmunosuppressantDrugOnEquip_NegateHealthReduction");
+                ArrayPush(newImmunosuppressantOnEquip, t"DarkFutureItem.ImmunosuppressantDrugOnEquip_PreventCyberpsychosis");
+                TweakDBManager.SetFlat(t"DarkFutureStatusEffect.Immunosuppressant_UIData.description", GetLocalizedTextByKey(n"DarkFutureEffectDescriptionImmunosuppressantAllEffects"));
+            } else {
+                // Humanity Loss Condition is enabled. Cyberpsychosis is disabled.
+                ArrayPush(newImmunosuppressantOnEquip, t"DarkFutureItem.ImmunosuppressantDrugOnEquip_SuppressHumanityLoss");
+                ArrayPush(newImmunosuppressantOnEquip, t"DarkFutureItem.ImmunosuppressantDrugOnEquip_NegateHealthReduction");
+                ArrayPush(newImmunosuppressantOnEquip, t"DarkFutureItem.ImmunosuppressantDrugOnEquip_PreventFury");
+                TweakDBManager.SetFlat(t"DarkFutureStatusEffect.Immunosuppressant_UIData.description", GetLocalizedTextByKey(n"DarkFutureEffectDescriptionImmunosuppressantNoCyberpsychosis"));
+            }
+
+        } else {
+            // Humanity Loss Condition is disabled. Implicitly, Cyberpsychosis is disabled.
+            ArrayPush(newImmunosuppressantOnEquip, t"DarkFutureItem.ImmunosuppressantDrugOnEquip_NegateHealthReduction");
+            ArrayPush(newImmunosuppressantOnEquip, t"DarkFutureItem.ImmunosuppressantDrugOnEquip_PreventFury");
+            TweakDBManager.SetFlat(t"DarkFutureStatusEffect.Immunosuppressant_UIData.description", GetLocalizedTextByKey(n"DarkFutureEffectDescriptionImmunosuppressantNoHumanityLoss"));
+        }
+
+        TweakDBManager.SetFlat(t"DarkFutureItem.ImmunosuppressantDrug.OnEquip", newImmunosuppressantOnEquip);
+        TweakDBManager.UpdateRecord(t"DarkFutureItem.ImmunosuppressantDrug");
+        TweakDBManager.UpdateRecord(t"DarkFutureStatusEffect.Immunosuppressant_UIData");
+    }
+    //#ENDIF FEATURE:HUMANITY_LOSS
+
     //#IF FEATURE:BIOCORRUPTION
+    //
+    //  Hangover Treatment
+    //
+    private final func ApplyHangoverTreatmentSettings() -> Void {
+        //DFProfile();
+        // Hangover Treatment
+        //
+        let hangoverTreatmentOnEquip: array<TweakDBID> = FromVariant<array<TweakDBID>>(TweakDBInterface.GetFlat(t"DarkFutureItem.HangoverTreatmentDrug.OnEquip"));
+        let newHangoverTreatmentOnEquip: array<TweakDBID>;
+        if this.biocorruptionConditionEnabled {
+            // Prepend our effect. Don't allow duplicates.
+            ArrayPush(newHangoverTreatmentOnEquip, t"DarkFutureStatusEffect.HangoverTreatmentDrug_CrashRestore_OnEquip");
+        }
+
+        for onEquip in hangoverTreatmentOnEquip {
+            if NotEquals(onEquip, t"DarkFutureStatusEffect.HangoverTreatmentDrug_CrashRestore_OnEquip") {
+                ArrayPush(newHangoverTreatmentOnEquip, onEquip);
+            }
+        }
+
+        TweakDBManager.SetFlat(t"DarkFutureItem.HangoverTreatmentDrug.OnEquip", newHangoverTreatmentOnEquip);
+        TweakDBManager.UpdateRecord(t"DarkFutureItem.HangoverTreatmentDrug");
+
+        // TODO: Update with new effects
+        /*
+        this.ApplyHangoverCureFoodDescriptions();
+        this.ApplyHangoverCureDrinkDescriptions();
+        */
+    }
+
     //
     //  Biocorruption - Hangover Cure Descriptions
     //
@@ -1028,22 +1134,6 @@ public class DFSettings extends ScriptableSystem {
         }
     }
     //#ENDIF FEATURE:BIOCORRUPTION
-
-    //#IF FEATURE:AMMO
-    //
-    //  Ammo Crafting
-    //
-    private final func ToggleAmmoCrafting(craftingEnabled: Bool) {
-        //DFProfile();
-        let craftingSystem: ref<CraftingSystem> = CraftingSystem.GetInstance(GetGameInstance());
-        let playerCraftBook: ref<CraftBook> = craftingSystem.GetPlayerCraftBook();
-
-        playerCraftBook.HideRecipe(t"Ammo.HandgunAmmo", !this.ammoCraftingEnabled);
-        playerCraftBook.HideRecipe(t"Ammo.ShotgunAmmo", !this.ammoCraftingEnabled);
-        playerCraftBook.HideRecipe(t"Ammo.RifleAmmo", !this.ammoCraftingEnabled);
-        playerCraftBook.HideRecipe(t"Ammo.SniperRifleAmmo", !this.ammoCraftingEnabled);
-    }
-    //#ENDIF FEATURE:AMMO
 
     // -------------------------------------------------------------------------
     // System Settings

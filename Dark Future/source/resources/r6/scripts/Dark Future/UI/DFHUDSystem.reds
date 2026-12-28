@@ -826,49 +826,11 @@ public final class DFHUDSystem extends DFSystem {
         slot.RemoveAllChildren();
 
         //#IF FEATURE:HUD_CONDITIONS_INDICATOR
-        let conditionSegmentsData: array<DFHUDSegmentSetupDatum>;
-        if this.Settings.injuryConditionEnabled {
-            ArrayPush(conditionSegmentsData, DFHUDSegmentSetupDatum(DFHUDSegmentedIndicatorSegmentType.Injury, n"DarkFutureConditionInjuryShort", n"DarkFutureConditionInjury"));
-        }
-
-        if this.Settings.humanityLossConditionEnabled {
-            ArrayPush(conditionSegmentsData, DFHUDSegmentSetupDatum(DFHUDSegmentedIndicatorSegmentType.HumanityLoss, n"DarkFutureConditionHumanityLossShort", n"DarkFutureConditionHumanityLoss"));
-        }
-
-        if this.Settings.biocorruptionConditionEnabled && this.Settings.addictionEnabled {
-            ArrayPush(conditionSegmentsData, DFHUDSegmentSetupDatum(DFHUDSegmentedIndicatorSegmentType.Biocorruption, n"DarkFutureConditionBiocorruptionShort", n"DarkFutureConditionBiocorruption"));
-        }
-
-        if ArraySize(conditionSegmentsData) > 0 {
-            let conditionsIconPath: ResRef = r"darkfuture\\condition_images\\condition_assets.inkatlas";
-            let conditionsIconName: CName = n"ico_condition_outline";
-            let conditionWidgetSetupData: DFHUDSegmentedIndicatorSetupData = DFHUDSegmentedIndicatorSetupData(slot, n"conditionsIndicator", conditionsIconPath, conditionsIconName, GetDarkFutureBarColorTheme(DFBarColorThemeName.MainRed), 800.0, 705.0, 0.0, -41.0, conditionSegmentsData);
-            this.conditionsIndicator = new DFHUDSegmentedIndicator();
-            this.conditionsIndicator.Init(conditionWidgetSetupData);
-
-            // The Conditions Indicator is in its own Bar Group so that it can display independently.
-            let conditionsIndicatorGroup: ref<DFHUDSegmentedIndicatorGroup> = new DFHUDSegmentedIndicatorGroup();
-            conditionsIndicatorGroup.Init(attachedPlayer, false, false);
-            conditionsIndicatorGroup.AddBarToGroup(this.conditionsIndicator);
-            conditionsIndicatorGroup.BarGroupSetupDone();
-        }
+        this.CreateConditionsIndicator(slot, attachedPlayer);
         //#ENDIF FEATURE:HUD_CONDITIONS_INDICATOR
 
         //#IF FEATURE:NERVE
-        let nerveIconPath: ResRef = r"base\\gameplay\\gui\\common\\icons\\mappin_icons.inkatlas";
-        let nerveIconName: CName = n"illegal";
-        let nerveBarSetupData: DFNeedsHUDBarSetupData = DFNeedsHUDBarSetupData(slot, n"nerveBar", nerveIconPath, nerveIconName, GetDarkFutureBarColorTheme(DFBarColorThemeName.Rose), 800.0, 700.0, 0.0, 0.0, true, true);
-        this.nerveBar = new DFNeedsHUDBar();
-        this.nerveBar.Init(nerveBarSetupData);
-        if this.Settings.nerveLossIsFatal {
-            this.nerveBar.SetPulseContinuouslyAtLowThreshold(true, 0.1);
-        }
-
-        // The Nerve Bar is in its own Bar Group so that it can display independently.
-        let nerveBarGroup: ref<DFNeedsHUDBarGroup> = new DFNeedsHUDBarGroup();
-        nerveBarGroup.Init(attachedPlayer, true, this.Settings.nerveLossIsFatal, true);
-        nerveBarGroup.AddBarToGroup(this.nerveBar);
-        nerveBarGroup.BarGroupSetupDone();
+        let nerveBarGroup: ref<DFNeedsHUDBarGroup> = this.CreateNerveBar(slot, attachedPlayer);
 
         let physicalNeedsOffsetY: Float = 41.0;
         let showEmptyBars: Bool = true;
@@ -1281,10 +1243,64 @@ public final class DFHUDSystem extends DFSystem {
         }
     }
 
+    //#IF FEATURE:NERVE
+    //
+    //  Nerve HUD Bar
+    //
+    private final func CreateNerveBar(slot: ref<inkCompoundWidget>, attachedPlayer: ref<PlayerPuppet>) -> ref<DFNeedsHUDBarGroup> {
+        //DFProfile();
+        let nerveIconPath: ResRef = r"base\\gameplay\\gui\\common\\icons\\mappin_icons.inkatlas";
+        let nerveIconName: CName = n"illegal";
+        let nerveBarSetupData: DFNeedsHUDBarSetupData = DFNeedsHUDBarSetupData(slot, n"nerveBar", nerveIconPath, nerveIconName, GetDarkFutureBarColorTheme(DFBarColorThemeName.Rose), 800.0, 700.0, 0.0, 0.0, true, true);
+        this.nerveBar = new DFNeedsHUDBar();
+        this.nerveBar.Init(nerveBarSetupData);
+        if this.Settings.nerveLossIsFatal {
+            this.nerveBar.SetPulseContinuouslyAtLowThreshold(true, 0.1);
+        }
+
+        // The Nerve Bar is in its own Bar Group so that it can display independently.
+        let nerveBarGroup: ref<DFNeedsHUDBarGroup> = new DFNeedsHUDBarGroup();
+        nerveBarGroup.Init(attachedPlayer, true, this.Settings.nerveLossIsFatal, true);
+        nerveBarGroup.AddBarToGroup(this.nerveBar);
+        nerveBarGroup.BarGroupSetupDone();
+        return nerveBarGroup;
+    }
+    //#ENDIF FEATURE:NERVE
+
     //#IF FEATURE:HUD_CONDITIONS_INDICATOR
     //
     //  Conditions HUD Indicator
     //
+    private final func CreateConditionsIndicator(slot: ref<inkCompoundWidget>, attachedPlayer: ref<PlayerPuppet>) -> Void {
+        //DFProfile();
+        let conditionSegmentsData: array<DFHUDSegmentSetupDatum>;
+        if this.Settings.injuryConditionEnabled {
+            ArrayPush(conditionSegmentsData, DFHUDSegmentSetupDatum(DFHUDSegmentedIndicatorSegmentType.Injury, n"DarkFutureConditionInjuryShort", n"DarkFutureConditionInjury"));
+        }
+
+        if this.Settings.humanityLossConditionEnabled {
+            ArrayPush(conditionSegmentsData, DFHUDSegmentSetupDatum(DFHUDSegmentedIndicatorSegmentType.HumanityLoss, n"DarkFutureConditionHumanityLossShort", n"DarkFutureConditionHumanityLoss"));
+        }
+
+        if this.Settings.biocorruptionConditionEnabled && this.Settings.addictionEnabled {
+            ArrayPush(conditionSegmentsData, DFHUDSegmentSetupDatum(DFHUDSegmentedIndicatorSegmentType.Biocorruption, n"DarkFutureConditionBiocorruptionShort", n"DarkFutureConditionBiocorruption"));
+        }
+
+        if ArraySize(conditionSegmentsData) > 0 {
+            let conditionsIconPath: ResRef = r"darkfuture\\condition_images\\condition_assets.inkatlas";
+            let conditionsIconName: CName = n"ico_condition_outline";
+            let conditionWidgetSetupData: DFHUDSegmentedIndicatorSetupData = DFHUDSegmentedIndicatorSetupData(slot, n"conditionsIndicator", conditionsIconPath, conditionsIconName, GetDarkFutureBarColorTheme(DFBarColorThemeName.MainRed), 800.0, 705.0, 0.0, -41.0, conditionSegmentsData);
+            this.conditionsIndicator = new DFHUDSegmentedIndicator();
+            this.conditionsIndicator.Init(conditionWidgetSetupData);
+
+            // The Conditions Indicator is in its own Bar Group so that it can display independently.
+            let conditionsIndicatorGroup: ref<DFHUDSegmentedIndicatorGroup> = new DFHUDSegmentedIndicatorGroup();
+            conditionsIndicatorGroup.Init(attachedPlayer, false, false);
+            conditionsIndicatorGroup.AddBarToGroup(this.conditionsIndicator);
+            conditionsIndicatorGroup.BarGroupSetupDone();
+        }
+    }
+
     // TODO - We don't need to rebuild all of the widgets, only Conditions.
     public final func RebuildWidgets() -> Void {
         //DFProfile();

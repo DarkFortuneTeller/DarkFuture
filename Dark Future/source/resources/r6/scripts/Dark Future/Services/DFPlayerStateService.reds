@@ -708,324 +708,16 @@ public final class DFPlayerStateService extends DFSystem {
 
     public func SetupData() -> Void {
         //DFProfile();
-        //
-        // Item Definitions
-        //
-
-        // Caffeine
-        //
-        let caffeineItemExcessStackDef: DFManagedEffectExcessStackDef;
-        caffeineItemExcessStackDef.excessStackItemActionType = DFManagedEffectExcessStackItemActionType.None;
-
-        let caffeine1StackCountDef: DFManagedEffectStackCountDef;
-        caffeine1StackCountDef.mode = DFManagedEffectStackCountMode.Specific;
-        caffeine1StackCountDef.countToApply = 1;
-
-        let caffeine2StackCountDef: DFManagedEffectStackCountDef;
-        caffeine2StackCountDef.mode = DFManagedEffectStackCountMode.Specific;
-        caffeine2StackCountDef.countToApply = 2;
-
-        let caffeine3StackCountDef: DFManagedEffectStackCountDef;
-        caffeine3StackCountDef.mode = DFManagedEffectStackCountMode.Specific;
-        caffeine3StackCountDef.countToApply = 3;
-
-        let caffeine1ItemDef: DFManagedEffectItemDefinition;
-        caffeine1ItemDef.itemRecordTag = n"DarkFutureManagedConsumableCaffeine1Count";
-        caffeine1ItemDef.energyChangeWhileActive = 10.0;
-        caffeine1ItemDef.excessStackDef = caffeineItemExcessStackDef;
-        caffeine1ItemDef.stackCountDef = caffeine1StackCountDef;
-
-        let caffeine2ItemDef: DFManagedEffectItemDefinition;
-        caffeine2ItemDef.itemRecordTag = n"DarkFutureManagedConsumableCaffeine2Count";
-        caffeine2ItemDef.energyChangeWhileActive = 10.0;
-        caffeine2ItemDef.excessStackDef = caffeineItemExcessStackDef;
-        caffeine2ItemDef.stackCountDef = caffeine2StackCountDef;
-
-        let caffeine3ItemDef: DFManagedEffectItemDefinition;
-        caffeine3ItemDef.itemRecordTag = n"DarkFutureManagedConsumableCaffeine3Count";
-        caffeine3ItemDef.energyChangeWhileActive = 10.0;
-        caffeine3ItemDef.excessStackDef = caffeineItemExcessStackDef;
-        caffeine3ItemDef.stackCountDef = caffeine3StackCountDef;
-
-        ArrayPush(this.managedEffectItemDefinitions, caffeine1ItemDef);
-        ArrayPush(this.managedEffectItemDefinitions, caffeine2ItemDef);
-        ArrayPush(this.managedEffectItemDefinitions, caffeine3ItemDef);
-
-        // Mr. Whitey grants Overdrive in both variants.
-        let mrWhiteyStackCountDef: DFManagedEffectStackCountDef;
-        mrWhiteyStackCountDef.mode = DFManagedEffectStackCountMode.Random;
-        mrWhiteyStackCountDef.countToApply = 1;
-        mrWhiteyStackCountDef.countToApplyMax = 4;
-
-        let mrWhiteyItemDef: DFManagedEffectItemDefinition;
-        mrWhiteyItemDef.itemRecordTag = n"DarkFutureManagedConsumableNarcoticMrWhitey";
-        mrWhiteyItemDef.energyChangeWhileActive = this.Settings.energyNarcoticTier1;
-        mrWhiteyItemDef.stackCountDef = mrWhiteyStackCountDef;
+        this.SetupCaffeineItemDefinitions();
 
         //#IF FEATURE:ADDICTIONS
-        // Alcohol
-        //
-        let alcoholItemExcessStackDef: DFManagedEffectExcessStackDef;
-        alcoholItemExcessStackDef.excessStackItemActionType = DFManagedEffectExcessStackItemActionType.Alcohol;
-
-        let beerStackCountDef: DFManagedEffectStackCountDef;
-        beerStackCountDef.mode = DFManagedEffectStackCountMode.Specific;
-        beerStackCountDef.countToApply = 1;
-
-        let wineCocktailStackCountDef: DFManagedEffectStackCountDef;
-        wineCocktailStackCountDef.mode = DFManagedEffectStackCountMode.Specific;
-        wineCocktailStackCountDef.countToApply = 2;
-
-        let liquorStackCountDef: DFManagedEffectStackCountDef;
-        liquorStackCountDef.mode = DFManagedEffectStackCountMode.Specific;
-        liquorStackCountDef.countToApply = 3;
-
-        let beerTier1ItemDef: DFManagedEffectItemDefinition;
-        beerTier1ItemDef.itemRecordTag = n"DarkFutureManagedConsumableAlcoholBeerTier1";
-        beerTier1ItemDef.energyChangeWhileActive = -this.Settings.energyAlcoholTier1;
-        beerTier1ItemDef.excessStackDef = alcoholItemExcessStackDef;
-        beerTier1ItemDef.stackCountDef = beerStackCountDef;
-
-        let beerTier2ItemDef: DFManagedEffectItemDefinition;
-        beerTier2ItemDef.itemRecordTag = n"DarkFutureManagedConsumableAlcoholBeerTier2";
-        beerTier2ItemDef.energyChangeWhileActive = -this.Settings.energyAlcoholTier1;
-        beerTier2ItemDef.excessStackDef = alcoholItemExcessStackDef;
-        beerTier2ItemDef.stackCountDef = beerStackCountDef;
-
-        let beerTier3ItemDef: DFManagedEffectItemDefinition;
-        beerTier3ItemDef.itemRecordTag = n"DarkFutureManagedConsumableAlcoholBeerTier3";
-        beerTier3ItemDef.energyChangeWhileActive = -this.Settings.energyAlcoholTier1;
-        beerTier3ItemDef.excessStackDef = alcoholItemExcessStackDef;
-        beerTier3ItemDef.stackCountDef = beerStackCountDef;
-
-        let wineCocktailTier1ItemDef: DFManagedEffectItemDefinition;
-        wineCocktailTier1ItemDef.itemRecordTag = n"DarkFutureManagedConsumableAlcoholWineCocktailTier1";
-        wineCocktailTier1ItemDef.energyChangeWhileActive = -this.Settings.energyAlcoholTier1;
-        wineCocktailTier1ItemDef.excessStackDef = alcoholItemExcessStackDef;
-        wineCocktailTier1ItemDef.stackCountDef = wineCocktailStackCountDef;
-
-        let wineCocktailTier2ItemDef: DFManagedEffectItemDefinition;
-        wineCocktailTier2ItemDef.itemRecordTag = n"DarkFutureManagedConsumableAlcoholWineCocktailTier2";
-        wineCocktailTier2ItemDef.energyChangeWhileActive = -this.Settings.energyAlcoholTier1;
-        wineCocktailTier2ItemDef.excessStackDef = alcoholItemExcessStackDef;
-        wineCocktailTier2ItemDef.stackCountDef = wineCocktailStackCountDef;
-
-        let wineCocktailTier3ItemDef: DFManagedEffectItemDefinition;
-        wineCocktailTier3ItemDef.itemRecordTag = n"DarkFutureManagedConsumableAlcoholWineCocktailTier3";
-        wineCocktailTier3ItemDef.energyChangeWhileActive = -this.Settings.energyAlcoholTier1;
-        wineCocktailTier3ItemDef.excessStackDef = alcoholItemExcessStackDef;
-        wineCocktailTier3ItemDef.stackCountDef = wineCocktailStackCountDef;
-
-        let liquorTier1ItemDef: DFManagedEffectItemDefinition;
-        liquorTier1ItemDef.itemRecordTag = n"DarkFutureManagedConsumableAlcoholLiquorTier1";
-        liquorTier1ItemDef.energyChangeWhileActive = -this.Settings.energyAlcoholTier1;
-        liquorTier1ItemDef.excessStackDef = alcoholItemExcessStackDef;
-        liquorTier1ItemDef.stackCountDef = liquorStackCountDef;
-
-        let liquorTier2ItemDef: DFManagedEffectItemDefinition;
-        liquorTier2ItemDef.itemRecordTag = n"DarkFutureManagedConsumableAlcoholLiquorTier2";
-        liquorTier2ItemDef.energyChangeWhileActive = -this.Settings.energyAlcoholTier1;
-        liquorTier2ItemDef.excessStackDef = alcoholItemExcessStackDef;
-        liquorTier2ItemDef.stackCountDef = liquorStackCountDef;
-
-        let liquorTier3ItemDef: DFManagedEffectItemDefinition;
-        liquorTier3ItemDef.itemRecordTag = n"DarkFutureManagedConsumableAlcoholLiquorTier3";
-        liquorTier3ItemDef.energyChangeWhileActive = -this.Settings.energyAlcoholTier1;
-        liquorTier3ItemDef.excessStackDef = alcoholItemExcessStackDef;
-        liquorTier3ItemDef.stackCountDef = liquorStackCountDef;
-
-        // Nicotine
-        //
-        let nicotineItemExcessStackDef: DFManagedEffectExcessStackDef;
-        nicotineItemExcessStackDef.excessStackItemActionType = DFManagedEffectExcessStackItemActionType.None;
-
-        let nicotineStackCountDef: DFManagedEffectStackCountDef;
-        nicotineStackCountDef.mode = DFManagedEffectStackCountMode.Specific;
-        nicotineStackCountDef.countToApply = 1;
-
-        let nicotineItemDef: DFManagedEffectItemDefinition;
-        nicotineItemDef.itemRecordTag = n"DarkFutureManagedConsumableNicotine";
-        nicotineItemDef.energyChangeWhileActive = this.Settings.energyNicotineTier1;
-        nicotineItemDef.excessStackDef = nicotineItemExcessStackDef;
-        nicotineItemDef.stackCountDef = nicotineStackCountDef;
-
-        // Narcotics
-        //
-        let narcoticItemExcessStackDef: DFManagedEffectExcessStackDef;
-        narcoticItemExcessStackDef.excessStackItemActionType = DFManagedEffectExcessStackItemActionType.Narcotic;
-
-        mrWhiteyItemDef.excessStackDef = narcoticItemExcessStackDef;
-        mrWhiteyItemDef.nerveChangeWhenApplied = this.Settings.nerveNarcoticsRev2;
-
-        let narcoticPillStackCountDef: DFManagedEffectStackCountDef;
-        narcoticPillStackCountDef.mode = DFManagedEffectStackCountMode.Random;
-        narcoticPillStackCountDef.countToApply = 2;
-        narcoticPillStackCountDef.countToApplyMax = 4;
-
-        let glitterStackCountDef: DFManagedEffectStackCountDef;
-        glitterStackCountDef.mode = DFManagedEffectStackCountMode.Random;
-        glitterStackCountDef.countToApply = 3;
-        glitterStackCountDef.countToApplyMax = 6;
-
-        let blackLaceV0StackCountDef: DFManagedEffectStackCountDef;
-        blackLaceV0StackCountDef.mode = DFManagedEffectStackCountMode.Random;
-        blackLaceV0StackCountDef.countToApply = 4;
-        blackLaceV0StackCountDef.countToApplyMax = 6;
-
-        // TODO: Known issue, stack count at runtime is incorrect
-        let blackLaceV1StackCountDef: DFManagedEffectStackCountDef;
-        blackLaceV1StackCountDef.mode = DFManagedEffectStackCountMode.Random;
-        blackLaceV1StackCountDef.countToApply = 5;
-        blackLaceV1StackCountDef.countToApplyMax = 7;
-
-        let narcoticPillItemDef: DFManagedEffectItemDefinition;
-        narcoticPillItemDef.itemRecordTag = n"DarkFutureManagedConsumableNarcoticNarcoticPill";
-        narcoticPillItemDef.energyChangeWhileActive = this.Settings.energyNarcoticTier1;
-        narcoticPillItemDef.excessStackDef = narcoticItemExcessStackDef;
-        narcoticPillItemDef.stackCountDef = narcoticPillStackCountDef;
-
-        let glitterItemDef: DFManagedEffectItemDefinition;
-        glitterItemDef.itemRecordTag = n"DarkFutureManagedConsumableNarcoticGlitter";
-        glitterItemDef.energyChangeWhileActive = this.Settings.energyNarcoticTier1;
-        glitterItemDef.excessStackDef = narcoticItemExcessStackDef;
-        glitterItemDef.stackCountDef = glitterStackCountDef;
-
-        let blackLaceV0ItemDef: DFManagedEffectItemDefinition;
-        blackLaceV0ItemDef.itemRecordTag = n"DarkFutureManagedConsumableNarcoticBlackLaceV0";
-        blackLaceV0ItemDef.energyChangeWhileActive = this.Settings.energyNarcoticTier1;
-        blackLaceV0ItemDef.excessStackDef = narcoticItemExcessStackDef;
-        blackLaceV0ItemDef.stackCountDef = blackLaceV0StackCountDef;
-
-        let blackLaceV1ItemDef: DFManagedEffectItemDefinition;
-        blackLaceV1ItemDef.itemRecordTag = n"DarkFutureManagedConsumableNarcoticBlackLaceV1";
-        blackLaceV1ItemDef.energyChangeWhileActive = this.Settings.energyNarcoticTier1;
-        blackLaceV1ItemDef.excessStackDef = narcoticItemExcessStackDef;
-        blackLaceV1ItemDef.stackCountDef = blackLaceV1StackCountDef;
-
-        let compat_juiceItemDef: DFManagedEffectItemDefinition;
-        compat_juiceItemDef.itemRecordTag = n"DarkFutureManagedConsumableNarcoticCompatibilityJuice";
-        compat_juiceItemDef.energyChangeWhileActive = blackLaceV0ItemDef.energyChangeWhileActive;
-        compat_juiceItemDef.excessStackDef = blackLaceV0ItemDef.excessStackDef;
-        compat_juiceItemDef.stackCountDef = blackLaceV0ItemDef.stackCountDef;
-
-        beerTier1ItemDef.nerveChangeWhenApplied = this.Settings.nerveAlcoholTier1Rev4;
-        beerTier2ItemDef.nerveChangeWhenApplied = this.Settings.nerveAlcoholTier2Rev4;
-        beerTier3ItemDef.nerveChangeWhenApplied = this.Settings.nerveAlcoholTier3Rev4;
-
-        wineCocktailTier1ItemDef.nerveChangeWhenApplied = this.Settings.nerveAlcoholTier1Rev4;
-        wineCocktailTier2ItemDef.nerveChangeWhenApplied = this.Settings.nerveAlcoholTier2Rev4;
-        wineCocktailTier3ItemDef.nerveChangeWhenApplied = this.Settings.nerveAlcoholTier3Rev4;
-
-        liquorTier1ItemDef.nerveChangeWhenApplied = this.Settings.nerveAlcoholTier1Rev4;
-        liquorTier2ItemDef.nerveChangeWhenApplied = this.Settings.nerveAlcoholTier2Rev4;
-        liquorTier3ItemDef.nerveChangeWhenApplied = this.Settings.nerveAlcoholTier3Rev4;
-
-        nicotineItemDef.nerveChangeWhenApplied = this.Settings.nerveCigarettesRev3;
-
-        narcoticPillItemDef.nerveChangeWhenApplied = this.Settings.nerveNarcoticsRev2;
-        glitterItemDef.nerveChangeWhenApplied = this.Settings.nerveNarcoticsRev2;
-        blackLaceV0ItemDef.nerveChangeWhenApplied = this.Settings.nerveNarcoticsRev2;
-        blackLaceV1ItemDef.nerveChangeWhenApplied = this.Settings.nerveNarcoticsRev2;
-        compat_juiceItemDef.nerveChangeWhenApplied = blackLaceV0ItemDef.nerveChangeWhenApplied;
-
-        ArrayPush(this.managedEffectItemDefinitions, beerTier1ItemDef);
-        ArrayPush(this.managedEffectItemDefinitions, beerTier2ItemDef);
-        ArrayPush(this.managedEffectItemDefinitions, beerTier3ItemDef);
-        ArrayPush(this.managedEffectItemDefinitions, wineCocktailTier1ItemDef);
-        ArrayPush(this.managedEffectItemDefinitions, wineCocktailTier2ItemDef);
-        ArrayPush(this.managedEffectItemDefinitions, wineCocktailTier3ItemDef);
-        ArrayPush(this.managedEffectItemDefinitions, liquorTier1ItemDef);
-        ArrayPush(this.managedEffectItemDefinitions, liquorTier2ItemDef);
-        ArrayPush(this.managedEffectItemDefinitions, liquorTier3ItemDef);
-        ArrayPush(this.managedEffectItemDefinitions, nicotineItemDef);
-        ArrayPush(this.managedEffectItemDefinitions, narcoticPillItemDef);
-        ArrayPush(this.managedEffectItemDefinitions, glitterItemDef);
-        ArrayPush(this.managedEffectItemDefinitions, blackLaceV0ItemDef);
-        ArrayPush(this.managedEffectItemDefinitions, blackLaceV1ItemDef);
-        ArrayPush(this.managedEffectItemDefinitions, compat_juiceItemDef);
+        this.SetupAlcoholItemDefinitions();
+        this.SetupNicotineItemDefinition();
         //#ENDIF FEATURE:ADDICTIONS
 
-        ArrayPush(this.managedEffectItemDefinitions, mrWhiteyItemDef);
-
-        //
-        // Managed Effect Definitions
-        //
-        // Without an active addiction system, use the stage 1 limit with no tolerance.
-        let defaultAddictionStage: Int32 = 1;
-
-        let caffeineEffectDef: DFManagedEffectDefinition;
-        caffeineEffectDef.type = DFManagedEffectType.Caffeine;
-        caffeineEffectDef.itemRecordTag = n"DarkFutureManagedConsumableCaffeine";
-        caffeineEffectDef.timedActiveEffectID = t"DarkFutureStatusEffect.CaffeinatedEffect";
-        caffeineEffectDef.lastingActiveEffectID = t"DarkFutureStatusEffect.CaffeinatedEffectLasting";
-        caffeineEffectDef.timedToleranceEffectID = t"";
-        caffeineEffectDef.lastingToleranceEffectID = t"";
-        caffeineEffectDef.maxStacks = 3;
-        caffeineEffectDef.maxStacksPerAddictionStage = [];
-        caffeineEffectDef.toleranceStacksPerAddictionStage = [];
-        caffeineEffectDef.contributesToEuphoria = false;
-
-        ArrayPush(this.managedEffectDefinitions, caffeineEffectDef);
-
-        //#IF FEATURE:ADDICTIONS
-        let alcoholEffectDef: DFManagedEffectDefinition;
-        alcoholEffectDef.type = DFManagedEffectType.Alcohol;
-        alcoholEffectDef.itemRecordTag = n"DarkFutureManagedConsumableAlcohol";
-        alcoholEffectDef.timedActiveEffectID = t"DarkFutureStatusEffect.Alcohol";
-        alcoholEffectDef.lastingActiveEffectID = t"DarkFutureStatusEffect.AlcoholLasting";
-        alcoholEffectDef.timedToleranceEffectID = t"DarkFutureStatusEffect.AlcoholTolerance";
-        alcoholEffectDef.lastingToleranceEffectID = t"DarkFutureStatusEffect.AlcoholToleranceLasting";
-        alcoholEffectDef.maxStacksPerAddictionStage = [4, 6, 8, 10, 12];
-        alcoholEffectDef.maxStacks = alcoholEffectDef.maxStacksPerAddictionStage[defaultAddictionStage];
-        alcoholEffectDef.toleranceStacksPerAddictionStage = [0, 1, 2, 4, 6];
-        alcoholEffectDef.contributesToEuphoria = true;
-
-        let nicotineEffectDef: DFManagedEffectDefinition;
-        nicotineEffectDef.type = DFManagedEffectType.Nicotine;
-        nicotineEffectDef.itemRecordTag = n"DarkFutureManagedConsumableNicotine";
-        nicotineEffectDef.timedActiveEffectID = t"DarkFutureStatusEffect.Smoking";
-        nicotineEffectDef.lastingActiveEffectID = t"DarkFutureStatusEffect.SmokingLasting";
-        nicotineEffectDef.timedToleranceEffectID = t"DarkFutureStatusEffect.NicotineTolerance";
-        nicotineEffectDef.lastingToleranceEffectID = t"DarkFutureStatusEffect.NicotineToleranceLasting";
-        nicotineEffectDef.timedAdditionalDebuffID = t"DarkFutureStatusEffect.SmokingDebuff";
-        nicotineEffectDef.lastingAdditionalDebuffID = t"DarkFutureStatusEffect.SmokingDebuffLasting";
-        nicotineEffectDef.maxStacksPerAddictionStage = [2, 3, 4, 5, 5];
-        nicotineEffectDef.maxStacks = nicotineEffectDef.maxStacksPerAddictionStage[defaultAddictionStage];
-        nicotineEffectDef.toleranceStacksPerAddictionStage = [0, 1, 1, 2, 2];
-        nicotineEffectDef.contributesToEuphoria = false;
-
-        ArrayPush(this.managedEffectDefinitions, alcoholEffectDef);
-        ArrayPush(this.managedEffectDefinitions, nicotineEffectDef);
-        //#ENDIF FEATURE:ADDICTIONS
-
-        let narcoticEffectDef: DFManagedEffectDefinition;
-        narcoticEffectDef.type = DFManagedEffectType.Narcotic;
-        narcoticEffectDef.itemRecordTag = n"DarkFutureManagedConsumableNarcotic";
-        narcoticEffectDef.timedActiveEffectID = t"DarkFutureStatusEffect.Narcotic";
-        narcoticEffectDef.maxStacksPerAddictionStage = [4, 5, 7, 9, 11];
-        narcoticEffectDef.maxStacks = narcoticEffectDef.maxStacksPerAddictionStage[defaultAddictionStage];
-
-        //#IF FEATURE:ADDICTIONS
-        narcoticEffectDef.lastingActiveEffectID = t"DarkFutureStatusEffect.NarcoticLasting";
-        narcoticEffectDef.timedToleranceEffectID = t"DarkFutureStatusEffect.NarcoticTolerance";
-        narcoticEffectDef.lastingToleranceEffectID = t"DarkFutureStatusEffect.NarcoticToleranceLasting";
-        narcoticEffectDef.toleranceStacksPerAddictionStage = [0, 1, 3, 4, 5];
-        narcoticEffectDef.contributesToEuphoria = true;
-        //#ENDIF FEATURE:ADDICTIONS
-
-        ArrayPush(this.managedEffectDefinitions, narcoticEffectDef);
-
-        //
-        // Managed Effect State
-        //
-        // Keep saved stacks only for effects supported by this build.
-        let activeState: array<DFManagedEffect>;
-        for definition in this.managedEffectDefinitions {
-            let state: DFManagedEffect = this.GetManagedEffectByType(definition.type);
-            state.type = definition.type;
-            ArrayPush(activeState, state);
-        }
-        this.managedEffectsState = activeState;
+        this.SetupNarcoticItemDefinitions();
+        this.SetupManagedEffectDefinitions();
+        this.ReconcileSavedManagedEffectState();
 
         this.PrintManagedEffectsState();
     }
@@ -1518,6 +1210,156 @@ public final class DFPlayerStateService extends DFSystem {
     public final func OnOutOfBreathStopCallback() -> Void {
         //DFProfile();
         this.StopOutOfBreathEffects();
+    }
+
+    //
+    //  Managed Effect Setup
+    //
+    private final func SetupCaffeineItemDefinitions() -> Void {
+        //DFProfile();
+        // Caffeine
+        //
+        let caffeineItemExcessStackDef: DFManagedEffectExcessStackDef;
+        caffeineItemExcessStackDef.excessStackItemActionType = DFManagedEffectExcessStackItemActionType.None;
+
+        let caffeine1StackCountDef: DFManagedEffectStackCountDef;
+        caffeine1StackCountDef.mode = DFManagedEffectStackCountMode.Specific;
+        caffeine1StackCountDef.countToApply = 1;
+
+        let caffeine2StackCountDef: DFManagedEffectStackCountDef;
+        caffeine2StackCountDef.mode = DFManagedEffectStackCountMode.Specific;
+        caffeine2StackCountDef.countToApply = 2;
+
+        let caffeine3StackCountDef: DFManagedEffectStackCountDef;
+        caffeine3StackCountDef.mode = DFManagedEffectStackCountMode.Specific;
+        caffeine3StackCountDef.countToApply = 3;
+
+        let caffeine1ItemDef: DFManagedEffectItemDefinition;
+        caffeine1ItemDef.itemRecordTag = n"DarkFutureManagedConsumableCaffeine1Count";
+        caffeine1ItemDef.energyChangeWhileActive = 10.0;
+        caffeine1ItemDef.excessStackDef = caffeineItemExcessStackDef;
+        caffeine1ItemDef.stackCountDef = caffeine1StackCountDef;
+
+        let caffeine2ItemDef: DFManagedEffectItemDefinition;
+        caffeine2ItemDef.itemRecordTag = n"DarkFutureManagedConsumableCaffeine2Count";
+        caffeine2ItemDef.energyChangeWhileActive = 10.0;
+        caffeine2ItemDef.excessStackDef = caffeineItemExcessStackDef;
+        caffeine2ItemDef.stackCountDef = caffeine2StackCountDef;
+
+        let caffeine3ItemDef: DFManagedEffectItemDefinition;
+        caffeine3ItemDef.itemRecordTag = n"DarkFutureManagedConsumableCaffeine3Count";
+        caffeine3ItemDef.energyChangeWhileActive = 10.0;
+        caffeine3ItemDef.excessStackDef = caffeineItemExcessStackDef;
+        caffeine3ItemDef.stackCountDef = caffeine3StackCountDef;
+
+        ArrayPush(this.managedEffectItemDefinitions, caffeine1ItemDef);
+        ArrayPush(this.managedEffectItemDefinitions, caffeine2ItemDef);
+        ArrayPush(this.managedEffectItemDefinitions, caffeine3ItemDef);
+    }
+
+    private final func SetupNarcoticItemDefinitions() -> Void {
+        //DFProfile();
+        // Mr. Whitey grants Overdrive in both variants.
+        let mrWhiteyStackCountDef: DFManagedEffectStackCountDef;
+        mrWhiteyStackCountDef.mode = DFManagedEffectStackCountMode.Random;
+        mrWhiteyStackCountDef.countToApply = 1;
+        mrWhiteyStackCountDef.countToApplyMax = 4;
+
+        let mrWhiteyItemDef: DFManagedEffectItemDefinition;
+        mrWhiteyItemDef.itemRecordTag = n"DarkFutureManagedConsumableNarcoticMrWhitey";
+        mrWhiteyItemDef.energyChangeWhileActive = this.Settings.energyNarcoticTier1;
+        mrWhiteyItemDef.stackCountDef = mrWhiteyStackCountDef;
+
+        //#IF FEATURE:ADDICTIONS
+        let narcoticItemExcessStackDef: DFManagedEffectExcessStackDef;
+        narcoticItemExcessStackDef.excessStackItemActionType = DFManagedEffectExcessStackItemActionType.Narcotic;
+
+        mrWhiteyItemDef.excessStackDef = narcoticItemExcessStackDef;
+        mrWhiteyItemDef.nerveChangeWhenApplied = this.Settings.nerveNarcoticsRev2;
+        this.SetupAdditionalNarcoticItemDefinitions(narcoticItemExcessStackDef);
+        //#ENDIF FEATURE:ADDICTIONS
+
+        ArrayPush(this.managedEffectItemDefinitions, mrWhiteyItemDef);
+    }
+
+    private final func SetupManagedEffectDefinitions() -> Void {
+        //DFProfile();
+        // Without an active addiction system, use the stage 1 limit with no tolerance.
+        let defaultAddictionStage: Int32 = 1;
+
+        let caffeineEffectDef: DFManagedEffectDefinition;
+        caffeineEffectDef.type = DFManagedEffectType.Caffeine;
+        caffeineEffectDef.itemRecordTag = n"DarkFutureManagedConsumableCaffeine";
+        caffeineEffectDef.timedActiveEffectID = t"DarkFutureStatusEffect.CaffeinatedEffect";
+        caffeineEffectDef.lastingActiveEffectID = t"DarkFutureStatusEffect.CaffeinatedEffectLasting";
+        caffeineEffectDef.timedToleranceEffectID = t"";
+        caffeineEffectDef.lastingToleranceEffectID = t"";
+        caffeineEffectDef.maxStacks = 3;
+        caffeineEffectDef.maxStacksPerAddictionStage = [];
+        caffeineEffectDef.toleranceStacksPerAddictionStage = [];
+        caffeineEffectDef.contributesToEuphoria = false;
+
+        ArrayPush(this.managedEffectDefinitions, caffeineEffectDef);
+
+        //#IF FEATURE:ADDICTIONS
+        let alcoholEffectDef: DFManagedEffectDefinition;
+        alcoholEffectDef.type = DFManagedEffectType.Alcohol;
+        alcoholEffectDef.itemRecordTag = n"DarkFutureManagedConsumableAlcohol";
+        alcoholEffectDef.timedActiveEffectID = t"DarkFutureStatusEffect.Alcohol";
+        alcoholEffectDef.lastingActiveEffectID = t"DarkFutureStatusEffect.AlcoholLasting";
+        alcoholEffectDef.timedToleranceEffectID = t"DarkFutureStatusEffect.AlcoholTolerance";
+        alcoholEffectDef.lastingToleranceEffectID = t"DarkFutureStatusEffect.AlcoholToleranceLasting";
+        alcoholEffectDef.maxStacksPerAddictionStage = [4, 6, 8, 10, 12];
+        alcoholEffectDef.maxStacks = alcoholEffectDef.maxStacksPerAddictionStage[defaultAddictionStage];
+        alcoholEffectDef.toleranceStacksPerAddictionStage = [0, 1, 2, 4, 6];
+        alcoholEffectDef.contributesToEuphoria = true;
+
+        let nicotineEffectDef: DFManagedEffectDefinition;
+        nicotineEffectDef.type = DFManagedEffectType.Nicotine;
+        nicotineEffectDef.itemRecordTag = n"DarkFutureManagedConsumableNicotine";
+        nicotineEffectDef.timedActiveEffectID = t"DarkFutureStatusEffect.Smoking";
+        nicotineEffectDef.lastingActiveEffectID = t"DarkFutureStatusEffect.SmokingLasting";
+        nicotineEffectDef.timedToleranceEffectID = t"DarkFutureStatusEffect.NicotineTolerance";
+        nicotineEffectDef.lastingToleranceEffectID = t"DarkFutureStatusEffect.NicotineToleranceLasting";
+        nicotineEffectDef.timedAdditionalDebuffID = t"DarkFutureStatusEffect.SmokingDebuff";
+        nicotineEffectDef.lastingAdditionalDebuffID = t"DarkFutureStatusEffect.SmokingDebuffLasting";
+        nicotineEffectDef.maxStacksPerAddictionStage = [2, 3, 4, 5, 5];
+        nicotineEffectDef.maxStacks = nicotineEffectDef.maxStacksPerAddictionStage[defaultAddictionStage];
+        nicotineEffectDef.toleranceStacksPerAddictionStage = [0, 1, 1, 2, 2];
+        nicotineEffectDef.contributesToEuphoria = false;
+
+        ArrayPush(this.managedEffectDefinitions, alcoholEffectDef);
+        ArrayPush(this.managedEffectDefinitions, nicotineEffectDef);
+        //#ENDIF FEATURE:ADDICTIONS
+
+        let narcoticEffectDef: DFManagedEffectDefinition;
+        narcoticEffectDef.type = DFManagedEffectType.Narcotic;
+        narcoticEffectDef.itemRecordTag = n"DarkFutureManagedConsumableNarcotic";
+        narcoticEffectDef.timedActiveEffectID = t"DarkFutureStatusEffect.Narcotic";
+        narcoticEffectDef.maxStacksPerAddictionStage = [4, 5, 7, 9, 11];
+        narcoticEffectDef.maxStacks = narcoticEffectDef.maxStacksPerAddictionStage[defaultAddictionStage];
+
+        //#IF FEATURE:ADDICTIONS
+        narcoticEffectDef.lastingActiveEffectID = t"DarkFutureStatusEffect.NarcoticLasting";
+        narcoticEffectDef.timedToleranceEffectID = t"DarkFutureStatusEffect.NarcoticTolerance";
+        narcoticEffectDef.lastingToleranceEffectID = t"DarkFutureStatusEffect.NarcoticToleranceLasting";
+        narcoticEffectDef.toleranceStacksPerAddictionStage = [0, 1, 3, 4, 5];
+        narcoticEffectDef.contributesToEuphoria = true;
+        //#ENDIF FEATURE:ADDICTIONS
+
+        ArrayPush(this.managedEffectDefinitions, narcoticEffectDef);
+    }
+
+    private final func ReconcileSavedManagedEffectState() -> Void {
+        //DFProfile();
+        // Keep saved stacks only for effects supported by this build.
+        let activeState: array<DFManagedEffect>;
+        for definition in this.managedEffectDefinitions {
+            let state: DFManagedEffect = this.GetManagedEffectByType(definition.type);
+            state.type = definition.type;
+            ArrayPush(activeState, state);
+        }
+        this.managedEffectsState = activeState;
     }
 
     //
@@ -2385,6 +2227,193 @@ public final class DFPlayerStateService extends DFSystem {
     //#ENDIF FEATURE:NERVE
 
     //#IF FEATURE:ADDICTIONS
+    //
+    //  Addiction Item Definitions
+    //
+    private final func SetupAlcoholItemDefinitions() -> Void {
+        //DFProfile();
+        // Alcohol
+        //
+        let alcoholItemExcessStackDef: DFManagedEffectExcessStackDef;
+        alcoholItemExcessStackDef.excessStackItemActionType = DFManagedEffectExcessStackItemActionType.Alcohol;
+
+        let beerStackCountDef: DFManagedEffectStackCountDef;
+        beerStackCountDef.mode = DFManagedEffectStackCountMode.Specific;
+        beerStackCountDef.countToApply = 1;
+
+        let wineCocktailStackCountDef: DFManagedEffectStackCountDef;
+        wineCocktailStackCountDef.mode = DFManagedEffectStackCountMode.Specific;
+        wineCocktailStackCountDef.countToApply = 2;
+
+        let liquorStackCountDef: DFManagedEffectStackCountDef;
+        liquorStackCountDef.mode = DFManagedEffectStackCountMode.Specific;
+        liquorStackCountDef.countToApply = 3;
+
+        let beerTier1ItemDef: DFManagedEffectItemDefinition;
+        beerTier1ItemDef.itemRecordTag = n"DarkFutureManagedConsumableAlcoholBeerTier1";
+        beerTier1ItemDef.energyChangeWhileActive = -this.Settings.energyAlcoholTier1;
+        beerTier1ItemDef.excessStackDef = alcoholItemExcessStackDef;
+        beerTier1ItemDef.stackCountDef = beerStackCountDef;
+
+        let beerTier2ItemDef: DFManagedEffectItemDefinition;
+        beerTier2ItemDef.itemRecordTag = n"DarkFutureManagedConsumableAlcoholBeerTier2";
+        beerTier2ItemDef.energyChangeWhileActive = -this.Settings.energyAlcoholTier1;
+        beerTier2ItemDef.excessStackDef = alcoholItemExcessStackDef;
+        beerTier2ItemDef.stackCountDef = beerStackCountDef;
+
+        let beerTier3ItemDef: DFManagedEffectItemDefinition;
+        beerTier3ItemDef.itemRecordTag = n"DarkFutureManagedConsumableAlcoholBeerTier3";
+        beerTier3ItemDef.energyChangeWhileActive = -this.Settings.energyAlcoholTier1;
+        beerTier3ItemDef.excessStackDef = alcoholItemExcessStackDef;
+        beerTier3ItemDef.stackCountDef = beerStackCountDef;
+
+        let wineCocktailTier1ItemDef: DFManagedEffectItemDefinition;
+        wineCocktailTier1ItemDef.itemRecordTag = n"DarkFutureManagedConsumableAlcoholWineCocktailTier1";
+        wineCocktailTier1ItemDef.energyChangeWhileActive = -this.Settings.energyAlcoholTier1;
+        wineCocktailTier1ItemDef.excessStackDef = alcoholItemExcessStackDef;
+        wineCocktailTier1ItemDef.stackCountDef = wineCocktailStackCountDef;
+
+        let wineCocktailTier2ItemDef: DFManagedEffectItemDefinition;
+        wineCocktailTier2ItemDef.itemRecordTag = n"DarkFutureManagedConsumableAlcoholWineCocktailTier2";
+        wineCocktailTier2ItemDef.energyChangeWhileActive = -this.Settings.energyAlcoholTier1;
+        wineCocktailTier2ItemDef.excessStackDef = alcoholItemExcessStackDef;
+        wineCocktailTier2ItemDef.stackCountDef = wineCocktailStackCountDef;
+
+        let wineCocktailTier3ItemDef: DFManagedEffectItemDefinition;
+        wineCocktailTier3ItemDef.itemRecordTag = n"DarkFutureManagedConsumableAlcoholWineCocktailTier3";
+        wineCocktailTier3ItemDef.energyChangeWhileActive = -this.Settings.energyAlcoholTier1;
+        wineCocktailTier3ItemDef.excessStackDef = alcoholItemExcessStackDef;
+        wineCocktailTier3ItemDef.stackCountDef = wineCocktailStackCountDef;
+
+        let liquorTier1ItemDef: DFManagedEffectItemDefinition;
+        liquorTier1ItemDef.itemRecordTag = n"DarkFutureManagedConsumableAlcoholLiquorTier1";
+        liquorTier1ItemDef.energyChangeWhileActive = -this.Settings.energyAlcoholTier1;
+        liquorTier1ItemDef.excessStackDef = alcoholItemExcessStackDef;
+        liquorTier1ItemDef.stackCountDef = liquorStackCountDef;
+
+        let liquorTier2ItemDef: DFManagedEffectItemDefinition;
+        liquorTier2ItemDef.itemRecordTag = n"DarkFutureManagedConsumableAlcoholLiquorTier2";
+        liquorTier2ItemDef.energyChangeWhileActive = -this.Settings.energyAlcoholTier1;
+        liquorTier2ItemDef.excessStackDef = alcoholItemExcessStackDef;
+        liquorTier2ItemDef.stackCountDef = liquorStackCountDef;
+
+        let liquorTier3ItemDef: DFManagedEffectItemDefinition;
+        liquorTier3ItemDef.itemRecordTag = n"DarkFutureManagedConsumableAlcoholLiquorTier3";
+        liquorTier3ItemDef.energyChangeWhileActive = -this.Settings.energyAlcoholTier1;
+        liquorTier3ItemDef.excessStackDef = alcoholItemExcessStackDef;
+        liquorTier3ItemDef.stackCountDef = liquorStackCountDef;
+
+        beerTier1ItemDef.nerveChangeWhenApplied = this.Settings.nerveAlcoholTier1Rev4;
+        beerTier2ItemDef.nerveChangeWhenApplied = this.Settings.nerveAlcoholTier2Rev4;
+        beerTier3ItemDef.nerveChangeWhenApplied = this.Settings.nerveAlcoholTier3Rev4;
+
+        wineCocktailTier1ItemDef.nerveChangeWhenApplied = this.Settings.nerveAlcoholTier1Rev4;
+        wineCocktailTier2ItemDef.nerveChangeWhenApplied = this.Settings.nerveAlcoholTier2Rev4;
+        wineCocktailTier3ItemDef.nerveChangeWhenApplied = this.Settings.nerveAlcoholTier3Rev4;
+
+        liquorTier1ItemDef.nerveChangeWhenApplied = this.Settings.nerveAlcoholTier1Rev4;
+        liquorTier2ItemDef.nerveChangeWhenApplied = this.Settings.nerveAlcoholTier2Rev4;
+        liquorTier3ItemDef.nerveChangeWhenApplied = this.Settings.nerveAlcoholTier3Rev4;
+
+        ArrayPush(this.managedEffectItemDefinitions, beerTier1ItemDef);
+        ArrayPush(this.managedEffectItemDefinitions, beerTier2ItemDef);
+        ArrayPush(this.managedEffectItemDefinitions, beerTier3ItemDef);
+        ArrayPush(this.managedEffectItemDefinitions, wineCocktailTier1ItemDef);
+        ArrayPush(this.managedEffectItemDefinitions, wineCocktailTier2ItemDef);
+        ArrayPush(this.managedEffectItemDefinitions, wineCocktailTier3ItemDef);
+        ArrayPush(this.managedEffectItemDefinitions, liquorTier1ItemDef);
+        ArrayPush(this.managedEffectItemDefinitions, liquorTier2ItemDef);
+        ArrayPush(this.managedEffectItemDefinitions, liquorTier3ItemDef);
+    }
+
+    private final func SetupNicotineItemDefinition() -> Void {
+        //DFProfile();
+        // Nicotine
+        //
+        let nicotineItemExcessStackDef: DFManagedEffectExcessStackDef;
+        nicotineItemExcessStackDef.excessStackItemActionType = DFManagedEffectExcessStackItemActionType.None;
+
+        let nicotineStackCountDef: DFManagedEffectStackCountDef;
+        nicotineStackCountDef.mode = DFManagedEffectStackCountMode.Specific;
+        nicotineStackCountDef.countToApply = 1;
+
+        let nicotineItemDef: DFManagedEffectItemDefinition;
+        nicotineItemDef.itemRecordTag = n"DarkFutureManagedConsumableNicotine";
+        nicotineItemDef.energyChangeWhileActive = this.Settings.energyNicotineTier1;
+        nicotineItemDef.excessStackDef = nicotineItemExcessStackDef;
+        nicotineItemDef.stackCountDef = nicotineStackCountDef;
+
+        nicotineItemDef.nerveChangeWhenApplied = this.Settings.nerveCigarettesRev3;
+
+        ArrayPush(this.managedEffectItemDefinitions, nicotineItemDef);
+    }
+
+    private final func SetupAdditionalNarcoticItemDefinitions(narcoticItemExcessStackDef: DFManagedEffectExcessStackDef) -> Void {
+        //DFProfile();
+        let narcoticPillStackCountDef: DFManagedEffectStackCountDef;
+        narcoticPillStackCountDef.mode = DFManagedEffectStackCountMode.Random;
+        narcoticPillStackCountDef.countToApply = 2;
+        narcoticPillStackCountDef.countToApplyMax = 4;
+
+        let glitterStackCountDef: DFManagedEffectStackCountDef;
+        glitterStackCountDef.mode = DFManagedEffectStackCountMode.Random;
+        glitterStackCountDef.countToApply = 3;
+        glitterStackCountDef.countToApplyMax = 6;
+
+        let blackLaceV0StackCountDef: DFManagedEffectStackCountDef;
+        blackLaceV0StackCountDef.mode = DFManagedEffectStackCountMode.Random;
+        blackLaceV0StackCountDef.countToApply = 4;
+        blackLaceV0StackCountDef.countToApplyMax = 6;
+
+        // TODO: Known issue, stack count at runtime is incorrect
+        let blackLaceV1StackCountDef: DFManagedEffectStackCountDef;
+        blackLaceV1StackCountDef.mode = DFManagedEffectStackCountMode.Random;
+        blackLaceV1StackCountDef.countToApply = 5;
+        blackLaceV1StackCountDef.countToApplyMax = 7;
+
+        let narcoticPillItemDef: DFManagedEffectItemDefinition;
+        narcoticPillItemDef.itemRecordTag = n"DarkFutureManagedConsumableNarcoticNarcoticPill";
+        narcoticPillItemDef.energyChangeWhileActive = this.Settings.energyNarcoticTier1;
+        narcoticPillItemDef.excessStackDef = narcoticItemExcessStackDef;
+        narcoticPillItemDef.stackCountDef = narcoticPillStackCountDef;
+
+        let glitterItemDef: DFManagedEffectItemDefinition;
+        glitterItemDef.itemRecordTag = n"DarkFutureManagedConsumableNarcoticGlitter";
+        glitterItemDef.energyChangeWhileActive = this.Settings.energyNarcoticTier1;
+        glitterItemDef.excessStackDef = narcoticItemExcessStackDef;
+        glitterItemDef.stackCountDef = glitterStackCountDef;
+
+        let blackLaceV0ItemDef: DFManagedEffectItemDefinition;
+        blackLaceV0ItemDef.itemRecordTag = n"DarkFutureManagedConsumableNarcoticBlackLaceV0";
+        blackLaceV0ItemDef.energyChangeWhileActive = this.Settings.energyNarcoticTier1;
+        blackLaceV0ItemDef.excessStackDef = narcoticItemExcessStackDef;
+        blackLaceV0ItemDef.stackCountDef = blackLaceV0StackCountDef;
+
+        let blackLaceV1ItemDef: DFManagedEffectItemDefinition;
+        blackLaceV1ItemDef.itemRecordTag = n"DarkFutureManagedConsumableNarcoticBlackLaceV1";
+        blackLaceV1ItemDef.energyChangeWhileActive = this.Settings.energyNarcoticTier1;
+        blackLaceV1ItemDef.excessStackDef = narcoticItemExcessStackDef;
+        blackLaceV1ItemDef.stackCountDef = blackLaceV1StackCountDef;
+
+        let compat_juiceItemDef: DFManagedEffectItemDefinition;
+        compat_juiceItemDef.itemRecordTag = n"DarkFutureManagedConsumableNarcoticCompatibilityJuice";
+        compat_juiceItemDef.energyChangeWhileActive = blackLaceV0ItemDef.energyChangeWhileActive;
+        compat_juiceItemDef.excessStackDef = blackLaceV0ItemDef.excessStackDef;
+        compat_juiceItemDef.stackCountDef = blackLaceV0ItemDef.stackCountDef;
+
+        narcoticPillItemDef.nerveChangeWhenApplied = this.Settings.nerveNarcoticsRev2;
+        glitterItemDef.nerveChangeWhenApplied = this.Settings.nerveNarcoticsRev2;
+        blackLaceV0ItemDef.nerveChangeWhenApplied = this.Settings.nerveNarcoticsRev2;
+        blackLaceV1ItemDef.nerveChangeWhenApplied = this.Settings.nerveNarcoticsRev2;
+        compat_juiceItemDef.nerveChangeWhenApplied = blackLaceV0ItemDef.nerveChangeWhenApplied;
+
+        ArrayPush(this.managedEffectItemDefinitions, narcoticPillItemDef);
+        ArrayPush(this.managedEffectItemDefinitions, glitterItemDef);
+        ArrayPush(this.managedEffectItemDefinitions, blackLaceV0ItemDef);
+        ArrayPush(this.managedEffectItemDefinitions, blackLaceV1ItemDef);
+        ArrayPush(this.managedEffectItemDefinitions, compat_juiceItemDef);
+    }
+
     //
     //  Addiction Treatment and Withdrawal
     //
