@@ -125,7 +125,8 @@ public class DFGameStateServiceSleepCinematicExitDelayCallback extends DFDelayCa
 
     public func InvalidateDelayID() -> Void {
         //DFProfile();
-        DFGameStateService.Get().sleepCinematicExitDelayID = GetInvalidDelayID();
+        let gameStateService: ref<DFGameStateService> = DFGameStateService.Get();
+        gameStateService.sleepCinematicExitDelayID = GetInvalidDelayID();
     }
 
     public func Callback() -> Void {

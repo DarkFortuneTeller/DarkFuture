@@ -296,7 +296,8 @@ public class ProcessFallbackFXQueueDelayCallback extends DFDelayCallback {
 
     public func InvalidateDelayID() -> Void {
         //DFProfile();
-        DFAnimationService.Get().processFallbackFXQueueDelayID = GetInvalidDelayID();
+        let animationService: ref<DFAnimationService> = DFAnimationService.Get();
+        animationService.processFallbackFXQueueDelayID = GetInvalidDelayID();
     }
 
     public func Callback() -> Void {

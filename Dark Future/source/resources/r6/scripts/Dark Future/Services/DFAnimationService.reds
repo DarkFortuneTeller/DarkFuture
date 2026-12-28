@@ -141,9 +141,14 @@ public func DFIsConsumptionAllowed() -> Bool {
 public final func DFGetSelectedItemSecondaryActionName() -> CName {
     //DFProfile();
     let currentItem: InventoryItemData = this.DFGetSelectedLootInventoryItemData();
-    let itemTDBID: TweakDBID = ItemID.GetTDBID(currentItem.GameItemData.GetID());
+    let itemTDBID: TweakDBID = ItemID.GetTDBID(InventoryItemData.GetGameItemData(currentItem).GetID());
     let itemRecord: ref<Item_Record> = TweakDBInterface.GetItemRecord(itemTDBID);
     return itemRecord.ItemSecondaryAction().ActionName();
+}
+
+@addMethod(PlayerPuppet)
+public final func DFIsInCrouch() -> Bool {
+    return this.m_inCrouch;
 }
 
 // LootingContainer - Add the new choice prompt, if the feature is enabled.
@@ -159,7 +164,7 @@ private final func DFUpdateAnimatedConsumeChoice(data: LootData) -> LootData {
         this.DFIsAnimatedConsumable() &&
         this.DFIsConsumptionAllowed() &&
         !this.m_isLocked &&
-        !AnimService.player.m_inCrouch {
+        !AnimService.player.DFIsInCrouch() {
         if !this.DFIsAnimatedConsumeChoiceShown(data) {
             AnimService.SetLootingController(this);
 
@@ -298,7 +303,8 @@ public class ProcessAnimQueueDelayCallback extends DFDelayCallback {
 
     public func InvalidateDelayID() -> Void {
         //DFProfile();
-        DFAnimationService.Get().processAnimQueueDelayID = GetInvalidDelayID();
+        let animationService: ref<DFAnimationService> = DFAnimationService.Get();
+        animationService.processAnimQueueDelayID = GetInvalidDelayID();
     }
 
     public func Callback() -> Void {
@@ -315,7 +321,8 @@ public class UnsetRadioRestrictionOverrideDelayCallback extends DFDelayCallback 
 
     public func InvalidateDelayID() -> Void {
         //DFProfile();
-        DFAnimationService.Get().unsetRadioRestrictionOverrideDelayID = GetInvalidDelayID();
+        let animationService: ref<DFAnimationService> = DFAnimationService.Get();
+        animationService.unsetRadioRestrictionOverrideDelayID = GetInvalidDelayID();
     }
 
     public func Callback() -> Void {
@@ -648,7 +655,7 @@ public final class DFAnimationService extends DFSystem {
         if SpatialQueriesHelper.GetFloorAngle(this.player, floorAngle) && floorAngle >= TDB.GetFloat(t"AIGeneralSettings.maxAllowedIncapacitatedFloorAngle") {
             DFLog(this, "      - Floor too steep!");
             return true;
-        };
+        }
         return false;
     }
 
@@ -911,7 +918,7 @@ public final class DFAnimationService extends DFSystem {
 
     public final func OnUnsetRadioRestrictionOverride() -> Void {
         //DFProfile();
-        this.player.m_pocketRadio.DFSetRestrictionOverride(false);
+        this.player.GetPocketRadio().DFSetRestrictionOverride(false);
     }
 
     private final func ProcessFallbackFXQueue() -> Void {
@@ -1263,20 +1270,20 @@ public final class DFAnimationService extends DFSystem {
         let itemQuantity: Int32 = InventoryItemData.GetQuantity(inv);
         let actionName: CName = this.lootingController.DFGetSelectedItemSecondaryActionName();
 
-        transactionSystem.TransferItem(this.lootingController.DFGetOwningLootEntity(), this.player, inv.GameItemData.GetID(), itemQuantity);
+        transactionSystem.TransferItem(this.lootingController.DFGetOwningLootEntity(), this.player, InventoryItemData.GetGameItemData(inv).GetID(), itemQuantity);
         this.ForceInteractionRefresh();
 
         if Equals(actionName, n"Drink") {
             this.SetNextConsumedItemIsForcedAnimPlayback(true);
-            ItemActionsHelper.DrinkItem(this.player, inv.GameItemData.GetID(), true);
+            ItemActionsHelper.DrinkItem(this.player, InventoryItemData.GetGameItemData(inv).GetID(), true);
 
         } else if Equals(actionName, n"Eat") {
             this.SetNextConsumedItemIsForcedAnimPlayback(true);
-            ItemActionsHelper.EatItem(this.player, inv.GameItemData.GetID(), true);
+            ItemActionsHelper.EatItem(this.player, InventoryItemData.GetGameItemData(inv).GetID(), true);
 
         } else if Equals(actionName, n"Consume") {
             this.SetNextConsumedItemIsForcedAnimPlayback(true);
-            ItemActionsHelper.ConsumeItem(this.player, inv.GameItemData.GetID(), true);
+            ItemActionsHelper.ConsumeItem(this.player, InventoryItemData.GetGameItemData(inv).GetID(), true);
         }
     }
 
@@ -1384,7 +1391,7 @@ public final class DFAnimationService extends DFSystem {
 
         // Empty the consumable queue first, then play the special animations in priority order.
         if ArraySize(this.animQueue.consumables) > 0 {
-            this.player.m_pocketRadio.DFSetRestrictionOverride(true);
+            this.player.GetPocketRadio().DFSetRestrictionOverride(true);
             let anim: DFAnimDatum = ArrayPop(this.animQueue.consumables);
             DFLog(this, "PlayQueuedConsumableAnim: Selected Type and ID: Type = " + ToString(anim.consumableAnimData.type) + ", ID = " + ToString(anim.consumableAnimData.id));
             // MISMATCH
@@ -1397,7 +1404,7 @@ public final class DFAnimationService extends DFSystem {
 
         //#IF FEATURE:BLACKOUT
         if this.IsBlackoutQueued() {
-            this.player.m_pocketRadio.DFSetRestrictionOverride(true);
+            this.player.GetPocketRadio().DFSetRestrictionOverride(true);
             let blackoutSystem: ref<DFBlackoutSystem> = DFBlackoutSystem.Get();
             blackoutSystem.HandleRadioOnBlackout(false);
             this.currentlyPlayingAnimType = DFAnimType.Blackout;
@@ -1409,7 +1416,7 @@ public final class DFAnimationService extends DFSystem {
 
         //#IF FEATURE:CRASH
         if this.IsCrashQueued() {
-            this.player.m_pocketRadio.DFSetRestrictionOverride(true);
+            this.player.GetPocketRadio().DFSetRestrictionOverride(true);
             this.currentlyPlayingAnimType = DFAnimType.Crash;
             DFCrashAnimationService.Get().Play(this.animQueue.crash);
             this.ClearQueuedCrash();
@@ -1420,7 +1427,7 @@ public final class DFAnimationService extends DFSystem {
         //#IF FEATURE:ADDICTIONS
         let invalidAnim: DFWithdrawalAnimDatum;
         if NotEquals(this.animQueue.withdrawal, invalidAnim) {
-            this.player.m_pocketRadio.DFSetRestrictionOverride(true);
+            this.player.GetPocketRadio().DFSetRestrictionOverride(true);
             let withdrawalAnimService: ref<DFWithdrawalAnimationService> = DFWithdrawalAnimationService.Get();
             withdrawalAnimService.PreparePlayback(this.animQueue.withdrawal);
             this.currentlyPlayingAnimType = DFAnimType.Withdrawal;
