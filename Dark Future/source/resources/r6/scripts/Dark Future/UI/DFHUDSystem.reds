@@ -821,15 +821,6 @@ public final class DFHUDSystem extends DFSystem {
         this.DarkFutureWidgetSlot.SetTranslation(posX, posY);
     }
 
-    //#if feature:hud_conditions_indicator
-    // TODO - We don't need to rebuild all of the widgets, only Conditions.
-    public final func RebuildWidgets() -> Void {
-        //DFProfile();
-        this.CreateWidgets(this.DarkFutureWidgetSlot, this.player);
-        // TODO - Force re-appearance
-    }
-    //#endif
-
     private final func CreateWidgets(slot: ref<inkCompoundWidget>, attachedPlayer: ref<PlayerPuppet>) -> Void {
         //DFProfile();
         slot.RemoveAllChildren();
@@ -982,61 +973,6 @@ public final class DFHUDSystem extends DFSystem {
         }
         //#endif
     }
-
-    //#if feature:hud_conditions_indicator
-    private final func GetHUDConditionsIndicator() -> ref<DFHUDSegmentedIndicator> {
-        //DFProfile();
-        return this.conditionsIndicator;
-    }
-
-    public final func DisplayConditionsUI(uiToShow: DFSegmentedIndicatorUIDisplay) -> Void {
-        //DFProfile();
-        let indicator: ref<DFHUDSegmentedIndicator> = this.GetHUDConditionsIndicator();
-
-        if NotEquals(indicator, null) {
-            indicator.EvaluateSegmentedIndicatorGroupVisibility(true, uiToShow.ignoreSceneTier, this.healthBarController.m_moduleShown, this.staminaBarController.m_RootWidget.IsVisible());
-
-            if uiToShow.pulse {
-                indicator.SetSegmentPulse(uiToShow.targetSegment, 0.3);
-            }
-        }
-    }
-
-    public final func RefreshHUDConditionsUIVisibilityFromHealthBar(healthBarVisible: Bool) {
-        //DFProfile();
-        if DFRunGuard(this) { return; }
-
-        if IsDefined(this.staminaBarController) {
-            this.conditionsIndicator.EvaluateSegmentedIndicatorGroupVisibility(false, false, healthBarVisible, this.staminaBarController.m_RootWidget.IsVisible());
-        }
-    }
-
-    public final func RefreshHUDConditionsUIVisibilityFromStaminaBar(staminaBarVisible: Bool) {
-        //DFProfile();
-        if DFRunGuard(this) { return; }
-
-        if IsDefined(this.healthBarController) {
-            this.conditionsIndicator.EvaluateSegmentedIndicatorGroupVisibility(false, false, this.healthBarController.m_moduleShown, staminaBarVisible);
-        }
-    }
-
-    public final func RefreshHUDConditionsUIVisibilityFromNerve() {
-        //DFProfile();
-        if IsDefined(this.staminaBarController) && IsDefined(this.healthBarController) {
-            this.conditionsIndicator.EvaluateSegmentedIndicatorGroupVisibility(false, false, this.healthBarController.m_moduleShown, this.staminaBarController.m_RootWidget.IsVisible());
-        }
-    }
-
-    public final func UpdateConditionsUI(update: DFHUDSegmentedIndicatorUIUpdate) -> Void {
-        //DFProfile();
-
-        this.conditionsIndicator.SetSegmentActive(update.segment, update.active);
-
-        if update.pulse {
-            this.conditionsIndicator.SetSegmentPulse(update.segment, 0.3);
-        }
-    }
-    //#endif
 
     public final func SendUpdateAllUIRequest() -> Void {
         //DFProfile();
@@ -1245,33 +1181,6 @@ public final class DFHUDSystem extends DFSystem {
         }
     }
 
-    private final func RegisterForPhoneIconCheck(widget: ref<inkCompoundWidget>) -> Void {
-        //DFProfile();
-        RegisterDFDelayCallback(this.DelaySystem, PhoneIconCheckDelayCallback.Create(widget), this.phoneIconCheckDelayID, this.phoneIconCheckDelayInterval);
-    }
-
-    private final func UnregisterForPhoneIconCheck() -> Void {
-        //DFProfile();
-        UnregisterDFDelayCallback(this.DelaySystem, this.phoneIconCheckDelayID);
-    }
-
-    //#if feature:hud_conditions_indicator
-    public final func SetHealthBarWidget(healthBar: ref<healthbarWidgetGameController>) -> Void {
-        //DFProfile();
-        this.healthBarController = healthBar;
-    }
-
-    public final func SetStaminaBarWidget(staminaBar: ref<StaminabarWidgetGameController>) -> Void {
-        //DFProfile();
-        this.staminaBarController = staminaBar;
-    }
-
-    public final func IsNerveLockVisible() -> Bool {
-        //DFProfile();
-        return this.nerveBar.m_lockShown;
-    }
-    //#endif
-
     public final func SetCooldownController(cooldownController: ref<inkCooldownGameController>) -> Void {
         //DFProfile();
         this.cooldownController = cooldownController;
@@ -1370,5 +1279,101 @@ public final class DFHUDSystem extends DFSystem {
             this.cooldownController.OnEffectUpdate(v);
             this.cooldownController.DarkFutureFadeInCooldownList();
         }
+    }
+
+    //#if feature:hud_conditions_indicator
+    //
+    //  Conditions HUD Indicator
+    //
+    // TODO - We don't need to rebuild all of the widgets, only Conditions.
+    public final func RebuildWidgets() -> Void {
+        //DFProfile();
+        this.CreateWidgets(this.DarkFutureWidgetSlot, this.player);
+        // TODO - Force re-appearance
+    }
+
+    private final func GetHUDConditionsIndicator() -> ref<DFHUDSegmentedIndicator> {
+        //DFProfile();
+        return this.conditionsIndicator;
+    }
+
+    public final func DisplayConditionsUI(uiToShow: DFSegmentedIndicatorUIDisplay) -> Void {
+        //DFProfile();
+        let indicator: ref<DFHUDSegmentedIndicator> = this.GetHUDConditionsIndicator();
+
+        if NotEquals(indicator, null) {
+            indicator.EvaluateSegmentedIndicatorGroupVisibility(true, uiToShow.ignoreSceneTier, this.healthBarController.m_moduleShown, this.staminaBarController.m_RootWidget.IsVisible());
+
+            if uiToShow.pulse {
+                indicator.SetSegmentPulse(uiToShow.targetSegment, 0.3);
+            }
+        }
+    }
+
+    public final func RefreshHUDConditionsUIVisibilityFromHealthBar(healthBarVisible: Bool) {
+        //DFProfile();
+        if DFRunGuard(this) { return; }
+
+        if IsDefined(this.staminaBarController) {
+            this.conditionsIndicator.EvaluateSegmentedIndicatorGroupVisibility(false, false, healthBarVisible, this.staminaBarController.m_RootWidget.IsVisible());
+        }
+    }
+
+    public final func RefreshHUDConditionsUIVisibilityFromStaminaBar(staminaBarVisible: Bool) {
+        //DFProfile();
+        if DFRunGuard(this) { return; }
+
+        if IsDefined(this.healthBarController) {
+            this.conditionsIndicator.EvaluateSegmentedIndicatorGroupVisibility(false, false, this.healthBarController.m_moduleShown, staminaBarVisible);
+        }
+    }
+
+    public final func RefreshHUDConditionsUIVisibilityFromNerve() {
+        //DFProfile();
+        if IsDefined(this.staminaBarController) && IsDefined(this.healthBarController) {
+            this.conditionsIndicator.EvaluateSegmentedIndicatorGroupVisibility(false, false, this.healthBarController.m_moduleShown, this.staminaBarController.m_RootWidget.IsVisible());
+        }
+    }
+
+    public final func UpdateConditionsUI(update: DFHUDSegmentedIndicatorUIUpdate) -> Void {
+        //DFProfile();
+
+        this.conditionsIndicator.SetSegmentActive(update.segment, update.active);
+
+        if update.pulse {
+            this.conditionsIndicator.SetSegmentPulse(update.segment, 0.3);
+        }
+    }
+
+    public final func SetHealthBarWidget(healthBar: ref<healthbarWidgetGameController>) -> Void {
+        //DFProfile();
+        this.healthBarController = healthBar;
+    }
+
+    public final func SetStaminaBarWidget(staminaBar: ref<StaminabarWidgetGameController>) -> Void {
+        //DFProfile();
+        this.staminaBarController = staminaBar;
+    }
+
+    public final func IsNerveLockVisible() -> Bool {
+        //DFProfile();
+        return this.nerveBar.m_lockShown;
+    }
+    //#endif
+
+    //
+    //  Registration
+    //
+    private final func RegisterForPhoneIconCheck(widget: ref<inkCompoundWidget>) -> Void {
+        //DFProfile();
+        RegisterDFDelayCallback(this.DelaySystem, PhoneIconCheckDelayCallback.Create(widget), this.phoneIconCheckDelayID, this.phoneIconCheckDelayInterval);
+    }
+
+    //
+    //  Unregistration
+    //
+    private final func UnregisterForPhoneIconCheck() -> Void {
+        //DFProfile();
+        UnregisterDFDelayCallback(this.DelaySystem, this.phoneIconCheckDelayID);
     }
 }

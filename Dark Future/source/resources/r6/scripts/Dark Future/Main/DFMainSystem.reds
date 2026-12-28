@@ -544,23 +544,6 @@ public final class DFMainSystem extends ScriptableSystem {
         //#endif
     }
 
-    //#if feature:dark_future_general
-    private final func GetDarkFutureEnabledFact() -> CName {
-        //DFProfile();
-        return n"dark_future_enabled";
-    }
-
-    private final func SetDarkFutureEnabledFact(gameInstance: GameInstance, enabled: Bool) -> Void {
-        //DFProfile();
-        GameInstance.GetQuestsSystem(gameInstance).SetFact(this.GetDarkFutureEnabledFact(), enabled ? 1 : 0);
-    }
-
-    private final func RefreshAlwaysOnEffects() -> Void {
-        //DFProfile();
-        DFAlwaysOnEffects.Refresh(this.player, this.debugEnabled);
-    }
-    //#endif
-
     public final func OnSettingChanged(changedSettings: array<String>) -> Void {
         //DFProfile();
         let settings: ref<DFSettings> = DFSettings.Get();
@@ -584,21 +567,89 @@ public final class DFMainSystem extends ScriptableSystem {
         }
     }
 
-    //#if feature:carry_weight
-    public final func UpdateStrengthSkillBonuses() -> Void {
+    public final func DispatchPlayerDeathEvent() -> Void {
         //DFProfile();
-        DFCarryWeight.UpdateStrengthSkillBonuses(this.player, this.debugEnabled);
+        DFLogNoSystem(this.debugEnabled, this, "!!!!! DFMainSystem:DispatchPlayerDeathEvent !!!!!");
+        GameInstance.GetCallbackSystem().DispatchEvent(MainSystemPlayerDeathEvent.Create());
     }
-    //#endif
 
-    //#if feature:basic_needs
-    public final func CheckForInvalidConfiguration() -> Void {
+    public final func DispatchTimeSkipStartEvent() -> Void {
         //DFProfile();
-        DFStartupMessages.CheckNeedThresholds();
+        GameInstance.GetCallbackSystem().DispatchEvent(MainSystemTimeSkipStartEvent.Create());
     }
-    //#endif
+
+    public final func DispatchTimeSkipCancelledEvent() -> Void {
+        //DFProfile();
+        GameInstance.GetCallbackSystem().DispatchEvent(MainSystemTimeSkipCancelledEvent.Create());
+    }
+
+    public final func DispatchTimeSkipBeginEvent() -> Void {
+        //DFProfile();
+        GameInstance.GetCallbackSystem().DispatchEvent(MainSystemTimeSkipBeginEvent.Create());
+    }
+
+    public final func DispatchTimeSkipFinishedEvent(data: DFTimeSkipData) -> Void {
+        //DFProfile();
+        GameInstance.GetCallbackSystem().DispatchEvent(MainSystemTimeSkipFinishedEvent.Create(data));
+    }
+
+    public final func DispatchItemConsumedEvent(itemRecord: wref<Item_Record>, animateUI: Bool, opt noAnimation: Bool) -> Void {
+        //DFProfile();
+        GameInstance.GetCallbackSystem().DispatchEvent(MainSystemItemConsumedEvent.Create(itemRecord, animateUI, noAnimation));
+    }
+
+    //
+    //  Lifecycle Events for Dark Future Add-Ons and Mods
+    //
+    public final func DispatchLifecycleInitEvent() -> Void {
+        //DFProfile();
+        GameInstance.GetCallbackSystem().DispatchEvent(MainSystemLifecycleInitEvent.Create());
+    }
+
+    public final func DispatchLifecycleInitDoneEvent() -> Void {
+        //DFProfile();
+        GameInstance.GetCallbackSystem().DispatchEvent(MainSystemLifecycleInitDoneEvent.Create());
+    }
+
+    public final func DispatchLifecycleResumeEvent() -> Void {
+        //DFProfile();
+        GameInstance.GetCallbackSystem().DispatchEvent(MainSystemLifecycleResumeEvent.Create());
+    }
+
+    public final func DispatchLifecycleResumeDoneEvent() -> Void {
+        //DFProfile();
+        GameInstance.GetCallbackSystem().DispatchEvent(MainSystemLifecycleResumeDoneEvent.Create());
+    }
+
+    public final func DispatchLifecycleSuspendEvent() -> Void {
+        //DFProfile();
+        GameInstance.GetCallbackSystem().DispatchEvent(MainSystemLifecycleSuspendEvent.Create());
+    }
+
+    public final func DispatchLifecycleSuspendDoneEvent() -> Void {
+        //DFProfile();
+        GameInstance.GetCallbackSystem().DispatchEvent(MainSystemLifecycleSuspendDoneEvent.Create());
+    }
 
     //#if feature:dark_future_general
+    //
+    //  Dark Future Initialization and Maintenance
+    //
+    private final func GetDarkFutureEnabledFact() -> CName {
+        //DFProfile();
+        return n"dark_future_enabled";
+    }
+
+    private final func SetDarkFutureEnabledFact(gameInstance: GameInstance, enabled: Bool) -> Void {
+        //DFProfile();
+        GameInstance.GetQuestsSystem(gameInstance).SetFact(this.GetDarkFutureEnabledFact(), enabled ? 1 : 0);
+    }
+
+    private final func RefreshAlwaysOnEffects() -> Void {
+        //DFProfile();
+        DFAlwaysOnEffects.Refresh(this.player, this.debugEnabled);
+    }
+
     public final func UpdateCodexEntries() -> Void {
         //DFProfile();
         DFCodex.UpdateEntries();
@@ -674,84 +725,7 @@ public final class DFMainSystem extends ScriptableSystem {
         // We no longer rely on Fast Travel locks. Improves uninstallation.
         FastTravelSystem.RemoveFastTravelLock(n"DarkFuture", GetGameInstance());
     }
-    //#endif
 
-    //#if feature:update_videos
-    private final func Perform30UpgradeTasks() -> Void {
-        //DFProfile();
-        let settings: ref<DFSettings> = DFSettings.Get();
-        if (DFGameStateService.Get().hasShownActivationMessage && settings.upgradeMessagesEnabled) ||
-           (settings.forceShowUpgradeMessageOnNewGame && this.lastKnownVersion < 3.0) {
-            this.TryToShowUpgradeMessage_30();
-        }
-    }
-    //#endif
-
-    public final func DispatchPlayerDeathEvent() -> Void {
-        //DFProfile();
-        DFLogNoSystem(this.debugEnabled, this, "!!!!! DFMainSystem:DispatchPlayerDeathEvent !!!!!");
-        GameInstance.GetCallbackSystem().DispatchEvent(MainSystemPlayerDeathEvent.Create());
-    }
-
-    public final func DispatchTimeSkipStartEvent() -> Void {
-        //DFProfile();
-        GameInstance.GetCallbackSystem().DispatchEvent(MainSystemTimeSkipStartEvent.Create());
-    }
-
-    public final func DispatchTimeSkipCancelledEvent() -> Void {
-        //DFProfile();
-        GameInstance.GetCallbackSystem().DispatchEvent(MainSystemTimeSkipCancelledEvent.Create());
-    }
-
-    public final func DispatchTimeSkipBeginEvent() -> Void {
-        //DFProfile();
-        GameInstance.GetCallbackSystem().DispatchEvent(MainSystemTimeSkipBeginEvent.Create());
-    }
-
-    public final func DispatchTimeSkipFinishedEvent(data: DFTimeSkipData) -> Void {
-        //DFProfile();
-        GameInstance.GetCallbackSystem().DispatchEvent(MainSystemTimeSkipFinishedEvent.Create(data));
-    }
-
-    public final func DispatchItemConsumedEvent(itemRecord: wref<Item_Record>, animateUI: Bool, opt noAnimation: Bool) -> Void {
-        //DFProfile();
-        GameInstance.GetCallbackSystem().DispatchEvent(MainSystemItemConsumedEvent.Create(itemRecord, animateUI, noAnimation));
-    }
-
-    //
-    //  Lifecycle Events for Dark Future Add-Ons and Mods
-    //
-    public final func DispatchLifecycleInitEvent() -> Void {
-        //DFProfile();
-        GameInstance.GetCallbackSystem().DispatchEvent(MainSystemLifecycleInitEvent.Create());
-    }
-
-    public final func DispatchLifecycleInitDoneEvent() -> Void {
-        //DFProfile();
-        GameInstance.GetCallbackSystem().DispatchEvent(MainSystemLifecycleInitDoneEvent.Create());
-    }
-
-    public final func DispatchLifecycleResumeEvent() -> Void {
-        //DFProfile();
-        GameInstance.GetCallbackSystem().DispatchEvent(MainSystemLifecycleResumeEvent.Create());
-    }
-
-    public final func DispatchLifecycleResumeDoneEvent() -> Void {
-        //DFProfile();
-        GameInstance.GetCallbackSystem().DispatchEvent(MainSystemLifecycleResumeDoneEvent.Create());
-    }
-
-    public final func DispatchLifecycleSuspendEvent() -> Void {
-        //DFProfile();
-        GameInstance.GetCallbackSystem().DispatchEvent(MainSystemLifecycleSuspendEvent.Create());
-    }
-
-    public final func DispatchLifecycleSuspendDoneEvent() -> Void {
-        //DFProfile();
-        GameInstance.GetCallbackSystem().DispatchEvent(MainSystemLifecycleSuspendDoneEvent.Create());
-    }
-
-    //#if feature:dark_future_general
     private final func TryToShowActivationMessageAndBars() -> Void {
         //DFProfile();
         // Legacy 1.x saves tracked activation on the game state service.
@@ -767,6 +741,18 @@ public final class DFMainSystem extends ScriptableSystem {
     //#endif
 
     //#if feature:update_videos
+    //
+    //  Version Upgrades and Messages
+    //
+    private final func Perform30UpgradeTasks() -> Void {
+        //DFProfile();
+        let settings: ref<DFSettings> = DFSettings.Get();
+        if (DFGameStateService.Get().hasShownActivationMessage && settings.upgradeMessagesEnabled) ||
+           (settings.forceShowUpgradeMessageOnNewGame && this.lastKnownVersion < 3.0) {
+            this.TryToShowUpgradeMessage_30();
+        }
+    }
+
     private final func TryToShowUpgradeMessage_20() -> Void {
         //DFProfile();
         if !this.hasShownUpgradeMessage_20 {
@@ -781,6 +767,26 @@ public final class DFMainSystem extends ScriptableSystem {
             this.hasShownUpgradeMessage_30 = true;
             DFStartupMessages.ShowUpgradeMessage_30();
         }
+    }
+    //#endif
+
+    //#if feature:carry_weight
+    //
+    //  Carry Weight
+    //
+    public final func UpdateStrengthSkillBonuses() -> Void {
+        //DFProfile();
+        DFCarryWeight.UpdateStrengthSkillBonuses(this.player, this.debugEnabled);
+    }
+    //#endif
+
+    //#if feature:basic_needs
+    //
+    //  Basic Needs Configuration
+    //
+    public final func CheckForInvalidConfiguration() -> Void {
+        //DFProfile();
+        DFStartupMessages.CheckNeedThresholds();
     }
     //#endif
 }
