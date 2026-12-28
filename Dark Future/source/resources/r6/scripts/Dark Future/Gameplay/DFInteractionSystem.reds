@@ -487,26 +487,6 @@ public final class DFInteractionSystem extends DFSystem {
         this.UnregisterChoiceHubListener();
     }
 
-    private final func RegisterChoiceListener() -> Void {
-        //DFProfile();
-        this.choiceListener = this.UIInteractionsBlackboard.RegisterListenerVariant(GetAllBlackboardDefs().UIInteractions.LastAttemptedChoice, this, n"OnLastAttemptedChoice");
-    }
-
-    private final func RegisterChoiceHubListener() -> Void {
-        //DFProfile();
-        this.choiceHubListener = this.UIInteractionsBlackboard.RegisterListenerVariant(GetAllBlackboardDefs().UIInteractions.DialogChoiceHubs, this, n"OnChoiceHub");
-    }
-
-    private final func UnregisterChoiceListener() -> Void {
-        //DFProfile();
-        this.UIInteractionsBlackboard.UnregisterListenerVariant(GetAllBlackboardDefs().UIInteractions.LastAttemptedChoice, this.choiceListener);
-    }
-
-    private final func UnregisterChoiceHubListener() -> Void {
-        //DFProfile();
-        this.UIInteractionsBlackboard.UnregisterListenerVariant(GetAllBlackboardDefs().UIInteractions.DialogChoiceHubs, this.choiceHubListener);
-    }
-
     //
     //  Interaction Choices
     //
@@ -628,73 +608,6 @@ public final class DFInteractionSystem extends DFSystem {
 
         return false;
     }
-
-    //#if feature:humanity_loss
-    private final func HandleIsHumanityLossRestoreChoice(captionParts: array<ref<InteractionChoiceCaptionPart>>, choiceCaption: String, choiceIconName: CName) -> Void {
-        let onMetro: Bool = this.QuestsSystem.GetFact(this.questFact_MetroSelectedTrack) > 0;
-
-        // Meditation
-        if Equals(choiceIconName, n"Sit") && Equals(choiceCaption, GetLocalizedTextByKey(this.locKey_Interaction_Meditate)) {
-            this.HumanityLossConditionSystem.TryToRestoreHumanityLossFromMeditation();
-
-        // Zen Masters
-        } else if Equals(choiceIconName, n"GetUp") && (Equals(choiceCaption, GetLocalizedTextByKey(this.locKey_Interaction_MQ014MonkFinishPromptA)) ||
-                                                       Equals(choiceCaption, GetLocalizedTextByKey(this.locKey_Interaction_MQ014MonkFinishPromptB)) ||
-                                                       Equals(choiceCaption, GetLocalizedTextByKey(this.locKey_Interaction_MQ014MonkFinishPromptC)) ||
-                                                       Equals(choiceCaption, GetLocalizedTextByKey(this.locKey_Interaction_MQ014MonkFinishPromptD))) {
-
-                    this.HumanityLossConditionSystem.RestoreHumanityLoss(DFHumanityLossRestorationType.OneTimeEventMinor);
-
-        // Rollercoaster
-        } else if Equals(choiceIconName, n"GetIn") && Equals(choiceCaption, GetLocalizedTextByKey(this.locKey_Interaction_EnterRollercoaster)) && Vector4.DistanceSquared(this.mq006_lastRollercoasterPosition, this.player.GetWorldPosition()) < 10.0 {
-            this.HumanityLossConditionSystem.TryToRestoreHumanityLossFromRollercoaster();
-
-        // Dance, Vibe Out
-        } else if Equals(choiceIconName, n"Dance") {
-            this.HumanityLossConditionSystem.TryToRestoreHumanityLossFromDance();
-
-        // Romantic Hangouts
-        } else if Equals(choiceIconName, n"Wait") {
-            let journalManager: ref<JournalManager> = GameInstance.GetJournalManager(GetGameInstance());
-            let romanceLeaveObjectiveBeforeSleep: ref<JournalQuestObjectiveBase> = journalManager.GetEntryByString("quests/minor_quest/mq055_romance_apartment/06_date/leave_end", "gameJournalQuestObjective") as JournalQuestObjectiveBase;
-            let apartmentRomanceActive: Bool = Equals(journalManager.GetEntryState(romanceLeaveObjectiveBeforeSleep), gameJournalEntryState.Active) && journalManager.GetIsObjectiveOptional(romanceLeaveObjectiveBeforeSleep);
-
-            if apartmentRomanceActive {
-                this.HumanityLossConditionSystem.TryToRestoreHumanityLossFromIntimacy();
-            }
-
-        // Metro Beggar
-        } else if onMetro {
-            let foundMetroBeggarChoice: Bool = false;
-            for captionPart in captionParts {
-                // Metro - Infer if this choice was giving to the beggar.
-                if Equals(captionPart.GetType(), gamedataChoiceCaptionPartType.Blueline) {
-                    let asBluelineChoicePart: ref<InteractionChoiceCaptionBluelinePart> = captionPart as InteractionChoiceCaptionBluelinePart;
-                    for bluelinePart in asBluelineChoicePart.blueline.parts {
-                        let asPayment: ref<PaymentBluelinePart> = bluelinePart as PaymentBluelinePart;
-                        if IsDefined(asPayment) && asPayment.passed {
-                            // We selected a payment option, and we are on the metro. We gave to the beggar.
-                            this.HumanityLossConditionSystem.TryToRestoreHumanityLossFromCharity();
-                            foundMetroBeggarChoice = true;
-                        }
-                        if foundMetroBeggarChoice { break; }
-                    }
-                }
-                if foundMetroBeggarChoice { break; }
-            }
-        }
-    }
-    //#endif
-
-    //#if feature:addictions
-    private final func IsDumDumBlackLaceChoice(choiceCaption: String, choiceIconName: CName) -> Bool {
-        if Equals(choiceCaption, GetLocalizedTextByKey(this.locKey_Interaction_Q003TakeInhaler)) {
-            return true;
-        }
-
-        return false;
-    }
-    //#endif
 
     //
     //  Sleeping and Waiting
@@ -1107,40 +1020,6 @@ public final class DFInteractionSystem extends DFSystem {
         //#endif
     }
 
-    //#if feature:nerve
-    private final func TryHandleNerveChoice(choiceCaption: String, choiceIconName: CName) -> Bool {
-        //DFProfile();
-        if StrContains(choiceCaption, GetLocalizedTextByKey(this.locKey_Interaction_Smoke)) || StrContains(choiceCaption, GetLocalizedTextByKey(this.locKey_Interaction_TakeDrag)) {
-            this.SmokedFromChoice();
-
-        } else if this.IsNerveRegenInteractionChoice(choiceCaption, choiceIconName) {
-            this.NerveSystem.SetNerveRegenTarget(100.0);
-
-        } else if this.IsNerveRestorationChoice(choiceCaption, choiceIconName) {
-            this.QueueNerveRecovery();
-
-        } else if this.IsSmallNerveRestorationChoice(choiceCaption, choiceIconName) {
-            // We want the Nerve bar to provide immediate feedback, so directly change Nerve now instead of a queued change
-            let changeNeedValueProps: DFChangeNeedValueProps;
-
-            let uiFlags: DFNeedChangeUIFlags;
-            uiFlags.forceMomentaryUIDisplay = true;
-            uiFlags.momentaryDisplayIgnoresSceneTier = true;
-
-            changeNeedValueProps.uiFlags = uiFlags;
-            changeNeedValueProps.suppressRecoveryNotification = true;
-            changeNeedValueProps.isSoftCapRestrictedChange = true;
-
-            this.NerveSystem.ChangeNeedValue(20.0, changeNeedValueProps);
-
-        } else {
-            return false;
-        }
-
-        return true;
-    }
-    //#endif
-
     public final func DrankCoffeeFromChoice() -> Void {
         //DFProfile();
         DFLog(this, "DrankCoffeeFromChoice");
@@ -1163,30 +1042,6 @@ public final class DFInteractionSystem extends DFSystem {
             this.PlayerStateService.HandleManagedConsumable(TweakDBInterface.GetItemRecord(t"Items.LowQualityDrink1"), true);
         }
     }
-
-    //#if feature:nerve
-    public final func SmokedFromChoice() -> Void {
-        //DFProfile();
-        if this.GameStateService.IsValidGameState(this, true) {
-            DFLog(this, "============= Smoking prompt debounce window START");
-            this.isWithinSmokePromptDebounceWindow = true;
-            this.RegisterSmokePromptDebounceCallback();
-
-            this.PlayerStateService.HandleManagedConsumable(TweakDBInterface.GetItemRecord(t"DarkFutureItem.CigarettePackC"), true);
-
-            /*
-            // Remove any pre-existing item effects.
-            if StatusEffectSystem.ObjectHasStatusEffectWithTag(this.player, n"DarkFutureSmoking") {
-                StatusEffectHelper.RemoveStatusEffectsWithTag(this.player, n"DarkFutureSmoking");
-            }
-
-            // TODO - Needed still? Should just bail on the fallback FX when in a higher scene tier
-            // Smoking status effect variant to suppress additional unneeded FX
-            StatusEffectHelper.ApplyStatusEffect(this.player, t"DarkFutureStatusEffect.SmokingFromChoice");
-            */
-        }
-    }
-    //#endif
 
     private final func SleepChoiceSelected() -> Void {
         //DFProfile();
@@ -1353,7 +1208,222 @@ public final class DFInteractionSystem extends DFSystem {
         return false;
     }
 
+    private final func JournalEntryUpdateEquals(journalUpdateA: DFJournalEntryUpdate, journalUpdateB: DFJournalEntryUpdate) -> Bool {
+        //DFProfile();
+        if Equals(journalUpdateA.questID, journalUpdateB.questID) &&
+           Equals(journalUpdateA.phaseID, journalUpdateB.phaseID) &&
+           Equals(journalUpdateA.entryID, journalUpdateB.entryID) &&
+           Equals(journalUpdateA.state, journalUpdateB.state) {
+            return true;
+        }
+        return false;
+    }
+
+    public final func SimulateSleepFromQuest() -> Void {
+        //DFProfile();
+        // TODO: Does this still make sense?
+        this.PlayerStateService.ClearAllManagedEffects();
+        // TODO: this.EnergySystem.ClearCrashStacksByHours();
+
+        let queuedEnergyChange: DFQueuedNeedValueChange;
+        queuedEnergyChange.value = 100.0;
+        queuedEnergyChange.isSoftCapRestrictedChange = true;
+        this.EnergySystem.QueueContextuallyDelayedNeedValueChange(queuedEnergyChange);
+
+        //#if feature:nerve
+        this.QueueNerveRecovery();
+        //#endif
+    }
+
+    public final func CheckHotscene() -> Void {
+    /*  Reproducible crash with code below - Needs debugging
+
+        let appliedEffects: array<ref<StatusEffect>>;
+
+        GameInstance.GetStatusEffectSystem(GetGameInstance()).GetAppliedEffectsWithID(this.player.GetEntityID(), t"GameplayRestriction.NoMovement", appliedEffects);
+        for effect in appliedEffects {
+            let foundEffect: Bool = false;
+            let sources: array<gameSourceData> = effect.sourcesData;
+            let i: Int32 = 0;
+            while i < ArraySize(sources) {
+                let cond_A: Bool = Equals(sources[i].name, n"hey_gle_prostittute_male");
+                let cond_B: Bool = Equals(sources[i].name, n"hey_gle_prostittute_female");
+                let cond_C: Bool = Equals(sources[i].name, n"wbr_sm_jpn_prostitute_female");
+                let cond_D: Bool = Equals(sources[i].name, n"wbr_sm_jpn_prostitute_male");
+
+                if cond_A || cond_B || cond_C || cond_D {
+                    this.NerveSystem.QueueContextuallyDelayedNeedValueChange(100.0, true, true);
+                    foundEffect = true;
+                    break;
+                }
+
+                i += 1;
+            }
+
+            if foundEffect {
+                break;
+            }
+        }
+    */
+    }
+
+    //
+    //  Immersive Timeskip Detection
+    //
+
+    @if(ModuleExists("ImmersiveTimeskip.Hotkey"))
+    private final func IsImmersiveTimeskipActive() -> Bool {
+        //DFProfile();
+        return this.player.itsTimeskipActive;
+    }
+
+    @if(!ModuleExists("ImmersiveTimeskip.Hotkey"))
+    private final func IsImmersiveTimeskipActive() -> Bool {
+        //DFProfile();
+        return false;
+    }
+
+    //#if feature:nerve
+    //
+    //  Nerve - Interaction Choices
+    //
+    private final func TryHandleNerveChoice(choiceCaption: String, choiceIconName: CName) -> Bool {
+        //DFProfile();
+        if StrContains(choiceCaption, GetLocalizedTextByKey(this.locKey_Interaction_Smoke)) || StrContains(choiceCaption, GetLocalizedTextByKey(this.locKey_Interaction_TakeDrag)) {
+            this.SmokedFromChoice();
+
+        } else if this.IsNerveRegenInteractionChoice(choiceCaption, choiceIconName) {
+            this.NerveSystem.SetNerveRegenTarget(100.0);
+
+        } else if this.IsNerveRestorationChoice(choiceCaption, choiceIconName) {
+            this.QueueNerveRecovery();
+
+        } else if this.IsSmallNerveRestorationChoice(choiceCaption, choiceIconName) {
+            // We want the Nerve bar to provide immediate feedback, so directly change Nerve now instead of a queued change
+            let changeNeedValueProps: DFChangeNeedValueProps;
+
+            let uiFlags: DFNeedChangeUIFlags;
+            uiFlags.forceMomentaryUIDisplay = true;
+            uiFlags.momentaryDisplayIgnoresSceneTier = true;
+
+            changeNeedValueProps.uiFlags = uiFlags;
+            changeNeedValueProps.suppressRecoveryNotification = true;
+            changeNeedValueProps.isSoftCapRestrictedChange = true;
+
+            this.NerveSystem.ChangeNeedValue(20.0, changeNeedValueProps);
+
+        } else {
+            return false;
+        }
+
+        return true;
+    }
+
+    public final func SmokedFromChoice() -> Void {
+        //DFProfile();
+        if this.GameStateService.IsValidGameState(this, true) {
+            DFLog(this, "============= Smoking prompt debounce window START");
+            this.isWithinSmokePromptDebounceWindow = true;
+            this.RegisterSmokePromptDebounceCallback();
+
+            this.PlayerStateService.HandleManagedConsumable(TweakDBInterface.GetItemRecord(t"DarkFutureItem.CigarettePackC"), true);
+
+            /*
+            // Remove any pre-existing item effects.
+            if StatusEffectSystem.ObjectHasStatusEffectWithTag(this.player, n"DarkFutureSmoking") {
+                StatusEffectHelper.RemoveStatusEffectsWithTag(this.player, n"DarkFutureSmoking");
+            }
+
+            // TODO - Needed still? Should just bail on the fallback FX when in a higher scene tier
+            // Smoking status effect variant to suppress additional unneeded FX
+            StatusEffectHelper.ApplyStatusEffect(this.player, t"DarkFutureStatusEffect.SmokingFromChoice");
+            */
+        }
+    }
+
+    private final func QueueNerveRecovery() -> Void {
+        //DFProfile();
+        let queuedNerveChange: DFQueuedNeedValueChange;
+        queuedNerveChange.value = 100.0;
+        queuedNerveChange.forceMomentaryUIDisplay = true;
+        queuedNerveChange.isSoftCapRestrictedChange = true;
+        this.NerveSystem.QueueContextuallyDelayedNeedValueChange(queuedNerveChange);
+    }
+
+    //
+    // Smoke Choice Debounce Callback
+    //
+    public final func OnSmokePromptDebounceCallback() -> Void {
+        //DFProfile();
+        this.isWithinSmokePromptDebounceWindow = false;
+        DFLog(this, "============= Smoking prompt debounce window END");
+    }
+
+    public final func IsWithinSmokePromptDebounceWindow() -> Bool {
+        //DFProfile();
+        return this.isWithinSmokePromptDebounceWindow;
+    }
+    //#endif
+
     //#if feature:humanity_loss
+    //
+    //  Humanity Loss - Interactions and Quest Updates
+    //
+    private final func HandleIsHumanityLossRestoreChoice(captionParts: array<ref<InteractionChoiceCaptionPart>>, choiceCaption: String, choiceIconName: CName) -> Void {
+        let onMetro: Bool = this.QuestsSystem.GetFact(this.questFact_MetroSelectedTrack) > 0;
+
+        // Meditation
+        if Equals(choiceIconName, n"Sit") && Equals(choiceCaption, GetLocalizedTextByKey(this.locKey_Interaction_Meditate)) {
+            this.HumanityLossConditionSystem.TryToRestoreHumanityLossFromMeditation();
+
+        // Zen Masters
+        } else if Equals(choiceIconName, n"GetUp") && (Equals(choiceCaption, GetLocalizedTextByKey(this.locKey_Interaction_MQ014MonkFinishPromptA)) ||
+                                                       Equals(choiceCaption, GetLocalizedTextByKey(this.locKey_Interaction_MQ014MonkFinishPromptB)) ||
+                                                       Equals(choiceCaption, GetLocalizedTextByKey(this.locKey_Interaction_MQ014MonkFinishPromptC)) ||
+                                                       Equals(choiceCaption, GetLocalizedTextByKey(this.locKey_Interaction_MQ014MonkFinishPromptD))) {
+
+                    this.HumanityLossConditionSystem.RestoreHumanityLoss(DFHumanityLossRestorationType.OneTimeEventMinor);
+
+        // Rollercoaster
+        } else if Equals(choiceIconName, n"GetIn") && Equals(choiceCaption, GetLocalizedTextByKey(this.locKey_Interaction_EnterRollercoaster)) && Vector4.DistanceSquared(this.mq006_lastRollercoasterPosition, this.player.GetWorldPosition()) < 10.0 {
+            this.HumanityLossConditionSystem.TryToRestoreHumanityLossFromRollercoaster();
+
+        // Dance, Vibe Out
+        } else if Equals(choiceIconName, n"Dance") {
+            this.HumanityLossConditionSystem.TryToRestoreHumanityLossFromDance();
+
+        // Romantic Hangouts
+        } else if Equals(choiceIconName, n"Wait") {
+            let journalManager: ref<JournalManager> = GameInstance.GetJournalManager(GetGameInstance());
+            let romanceLeaveObjectiveBeforeSleep: ref<JournalQuestObjectiveBase> = journalManager.GetEntryByString("quests/minor_quest/mq055_romance_apartment/06_date/leave_end", "gameJournalQuestObjective") as JournalQuestObjectiveBase;
+            let apartmentRomanceActive: Bool = Equals(journalManager.GetEntryState(romanceLeaveObjectiveBeforeSleep), gameJournalEntryState.Active) && journalManager.GetIsObjectiveOptional(romanceLeaveObjectiveBeforeSleep);
+
+            if apartmentRomanceActive {
+                this.HumanityLossConditionSystem.TryToRestoreHumanityLossFromIntimacy();
+            }
+
+        // Metro Beggar
+        } else if onMetro {
+            let foundMetroBeggarChoice: Bool = false;
+            for captionPart in captionParts {
+                // Metro - Infer if this choice was giving to the beggar.
+                if Equals(captionPart.GetType(), gamedataChoiceCaptionPartType.Blueline) {
+                    let asBluelineChoicePart: ref<InteractionChoiceCaptionBluelinePart> = captionPart as InteractionChoiceCaptionBluelinePart;
+                    for bluelinePart in asBluelineChoicePart.blueline.parts {
+                        let asPayment: ref<PaymentBluelinePart> = bluelinePart as PaymentBluelinePart;
+                        if IsDefined(asPayment) && asPayment.passed {
+                            // We selected a payment option, and we are on the metro. We gave to the beggar.
+                            this.HumanityLossConditionSystem.TryToRestoreHumanityLossFromCharity();
+                            foundMetroBeggarChoice = true;
+                        }
+                        if foundMetroBeggarChoice { break; }
+                    }
+                }
+                if foundMetroBeggarChoice { break; }
+            }
+        }
+    }
+
     private final func HandleHumanityLossQuestUpdate(journalEntryUpdate: DFJournalEntryUpdate) -> Void {
         //DFProfile();
         if this.JournalEntryUpdateEquals(journalEntryUpdate, this.journalEntryUpdate_JackieDeath_q005) {
@@ -1393,95 +1463,32 @@ public final class DFInteractionSystem extends DFSystem {
     }
     //#endif
 
-    private final func JournalEntryUpdateEquals(journalUpdateA: DFJournalEntryUpdate, journalUpdateB: DFJournalEntryUpdate) -> Bool {
-        //DFProfile();
-        if Equals(journalUpdateA.questID, journalUpdateB.questID) &&
-           Equals(journalUpdateA.phaseID, journalUpdateB.phaseID) &&
-           Equals(journalUpdateA.entryID, journalUpdateB.entryID) &&
-           Equals(journalUpdateA.state, journalUpdateB.state) {
+    //#if feature:addictions
+    //
+    //  Addictions - Interaction Choices
+    //
+    private final func IsDumDumBlackLaceChoice(choiceCaption: String, choiceIconName: CName) -> Bool {
+        if Equals(choiceCaption, GetLocalizedTextByKey(this.locKey_Interaction_Q003TakeInhaler)) {
             return true;
         }
+
         return false;
-    }
-
-    public final func SimulateSleepFromQuest() -> Void {
-        //DFProfile();
-        // TODO: Does this still make sense?
-        this.PlayerStateService.ClearAllManagedEffects();
-        // TODO: this.EnergySystem.ClearCrashStacksByHours();
-
-        let queuedEnergyChange: DFQueuedNeedValueChange;
-        queuedEnergyChange.value = 100.0;
-        queuedEnergyChange.isSoftCapRestrictedChange = true;
-        this.EnergySystem.QueueContextuallyDelayedNeedValueChange(queuedEnergyChange);
-
-        //#if feature:nerve
-        this.QueueNerveRecovery();
-        //#endif
-    }
-
-    //#if feature:nerve
-    private final func QueueNerveRecovery() -> Void {
-        //DFProfile();
-        let queuedNerveChange: DFQueuedNeedValueChange;
-        queuedNerveChange.value = 100.0;
-        queuedNerveChange.forceMomentaryUIDisplay = true;
-        queuedNerveChange.isSoftCapRestrictedChange = true;
-        this.NerveSystem.QueueContextuallyDelayedNeedValueChange(queuedNerveChange);
-    }
-    //#endif
-
-    public final func CheckHotscene() -> Void {
-    /*  Reproducible crash with code below - Needs debugging
-
-        let appliedEffects: array<ref<StatusEffect>>;
-
-        GameInstance.GetStatusEffectSystem(GetGameInstance()).GetAppliedEffectsWithID(this.player.GetEntityID(), t"GameplayRestriction.NoMovement", appliedEffects);
-        for effect in appliedEffects {
-            let foundEffect: Bool = false;
-            let sources: array<gameSourceData> = effect.sourcesData;
-            let i: Int32 = 0;
-            while i < ArraySize(sources) {
-                let cond_A: Bool = Equals(sources[i].name, n"hey_gle_prostittute_male");
-                let cond_B: Bool = Equals(sources[i].name, n"hey_gle_prostittute_female");
-                let cond_C: Bool = Equals(sources[i].name, n"wbr_sm_jpn_prostitute_female");
-                let cond_D: Bool = Equals(sources[i].name, n"wbr_sm_jpn_prostitute_male");
-
-                if cond_A || cond_B || cond_C || cond_D {
-                    this.NerveSystem.QueueContextuallyDelayedNeedValueChange(100.0, true, true);
-                    foundEffect = true;
-                    break;
-                }
-
-                i += 1;
-            }
-
-            if foundEffect {
-                break;
-            }
-        }
-    */
-    }
-
-    //#if feature:nerve
-    //
-    // Smoke Choice Debounce Callback
-    //
-    public final func OnSmokePromptDebounceCallback() -> Void {
-        //DFProfile();
-        this.isWithinSmokePromptDebounceWindow = false;
-        DFLog(this, "============= Smoking prompt debounce window END");
-    }
-
-    public final func IsWithinSmokePromptDebounceWindow() -> Bool {
-        //DFProfile();
-        return this.isWithinSmokePromptDebounceWindow;
     }
     //#endif
 
     //
     //  Registration
     //
+    private final func RegisterChoiceListener() -> Void {
+        //DFProfile();
+        this.choiceListener = this.UIInteractionsBlackboard.RegisterListenerVariant(GetAllBlackboardDefs().UIInteractions.LastAttemptedChoice, this, n"OnLastAttemptedChoice");
+    }
+
+    private final func RegisterChoiceHubListener() -> Void {
+        //DFProfile();
+        this.choiceHubListener = this.UIInteractionsBlackboard.RegisterListenerVariant(GetAllBlackboardDefs().UIInteractions.DialogChoiceHubs, this, n"OnChoiceHub");
+    }
+
     private final func RegisterClearLastAttemptedChoiceForFXCheckCallback() -> Void {
         //DFProfile();
         RegisterDFDelayCallback(this.DelaySystem, DFInteractionSystemClearLastAttemptedChoiceForFXCheckCallback.Create(), this.clearLastAttemptedChoiceForFXCheckDelayID, this.clearLastAttemptedChoiceForFXCheckDelayInterval);
@@ -1495,8 +1502,17 @@ public final class DFInteractionSystem extends DFSystem {
     //#endif
 
     //
-    //  Deregistration
+    //  Unregistration
     //
+    private final func UnregisterChoiceListener() -> Void {
+        //DFProfile();
+        this.UIInteractionsBlackboard.UnregisterListenerVariant(GetAllBlackboardDefs().UIInteractions.LastAttemptedChoice, this.choiceListener);
+    }
+
+    private final func UnregisterChoiceHubListener() -> Void {
+        //DFProfile();
+        this.UIInteractionsBlackboard.UnregisterListenerVariant(GetAllBlackboardDefs().UIInteractions.DialogChoiceHubs, this.choiceHubListener);
+    }
 
     private final func UnregisterClearLastAttemptedChoiceForFXCheckCallback() -> Void {
         //DFProfile();
@@ -1509,22 +1525,6 @@ public final class DFInteractionSystem extends DFSystem {
         UnregisterDFDelayCallback(this.DelaySystem, this.smokePromptDebounceDelayID);
     }
     //#endif
-
-    //
-    //  Immersive Timeskip Detection
-    //
-
-    @if(ModuleExists("ImmersiveTimeskip.Hotkey"))
-    private final func IsImmersiveTimeskipActive() -> Bool {
-        //DFProfile();
-        return this.player.itsTimeskipActive;
-    }
-
-    @if(!ModuleExists("ImmersiveTimeskip.Hotkey"))
-    private final func IsImmersiveTimeskipActive() -> Bool {
-        //DFProfile();
-        return false;
-    }
 }
 
 //#if feature:humanity_loss
