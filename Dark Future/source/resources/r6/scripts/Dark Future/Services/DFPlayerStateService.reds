@@ -588,12 +588,6 @@ public final class DFPlayerStateService extends DFSystem {
     private let isReconcilingStatusEffects: Bool;
     private let repeatStatusEffectReconciliationOnComplete: Bool;
 
-    //#if feature:addictions
-    private let currentManagedEffectVFXIntensity: DFManagedEffectVFXIntensity = DFManagedEffectVFXIntensity.Off;
-    private let currentAlcoholVFXSeverityHigh: Bool = false;
-    private let currentNarcoticVFXSeverityHigh: Bool = false;
-    //#endif feature:addictions
-
     private let BlackboardSystem: ref<BlackboardSystem>;
     private let PreventionSystem: ref<PreventionSystem>;
     private let StatPoolsSystem: ref<StatPoolsSystem>;
@@ -623,16 +617,6 @@ public final class DFPlayerStateService extends DFSystem {
     private let playerInDanger: Bool = false;
     private let lastLocomotionState: Int32 = 0;
 
-    //#if feature:addictions
-    private let addictionTreatmentEffectDurationInGameHours: Int32 = 12;
-
-    public let withdrawalFeedbackDelayID: DelayID;
-    private const let withdrawalFeedbackDelayInterval: Float = 0.25;
-
-    public let playerStateEffectsDurationUpdateDelayID: DelayID;
-    private let playerStateEffectsDurationUpdateIntervalInGameTimeSeconds: Float = 300.0;
-    //#endif feature:addictions
-
     // Low Hydration Stamina Costs
     private let playerHydrationPenalty02StaminaCostSprinting: Float = 0.035;
     private let playerHydrationPenalty02StaminaCostJumping: Float = 2.0;
@@ -640,13 +624,6 @@ public final class DFPlayerStateService extends DFSystem {
     private let playerHydrationPenalty03StaminaCostJumping: Float = 4.0;
     private let playerHydrationPenalty04StaminaCostSprinting: Float = 0.075;
     private let playerHydrationPenalty04StaminaCostJumping: Float = 6.0;
-
-    // Smoking Stamina Costs
-
-    //#if feature:addictions
-    private let playerSmokingPenaltyStaminaCostSprinting: Float = 0.035;
-    private let playerSmokingPenaltyStaminaCostJumping: Float = 2.0;
-    //#endif feature:addictions
 
     // Out of Breath
     private let playingOutOfBreathFX: Bool = false;
@@ -662,7 +639,36 @@ public final class DFPlayerStateService extends DFSystem {
     private let outOfBreathStopDelayInterval: Float = 2.6;
     private let managedEffectReconciliationDebounceDelayInterval: Float = 0.25;
 
+    // Impaired Driving
+    public const let impairedDrivingEnergyThreshold: Int32 = 4;
+    public let wasAboveImpairedDrivingSpeedThreshold: Bool = false;
+
+    //#if feature:nerve
+    // Critical Need Effects
+    private const let criticalNeedFXThreshold: Float = 10.0;
+    private let playingCriticalNeedFX: Bool = false;
+    private let updateCriticalNeedEffectsLock: RWLock;
+    //#endif feature:nerve
+
     //#if feature:addictions
+    // Addiction Treatment and Withdrawal
+    private let addictionTreatmentEffectDurationInGameHours: Int32 = 12;
+
+    public let withdrawalFeedbackDelayID: DelayID;
+    private const let withdrawalFeedbackDelayInterval: Float = 0.25;
+
+    public let playerStateEffectsDurationUpdateDelayID: DelayID;
+    private let playerStateEffectsDurationUpdateIntervalInGameTimeSeconds: Float = 300.0;
+
+    // Smoking Stamina Costs
+    private let playerSmokingPenaltyStaminaCostSprinting: Float = 0.035;
+    private let playerSmokingPenaltyStaminaCostJumping: Float = 2.0;
+
+    // Managed Effect VFX
+    private let currentManagedEffectVFXIntensity: DFManagedEffectVFXIntensity = DFManagedEffectVFXIntensity.Off;
+    private let currentAlcoholVFXSeverityHigh: Bool = false;
+    private let currentNarcoticVFXSeverityHigh: Bool = false;
+
     public let managedEffectVFXRecheckDelayID: DelayID;
     private let managedEffectVFXRecheckDelayInterval_High_NormalTimed: Float = 25.0;
     private let managedEffectVFXRecheckDelayInterval_High_NormalLasting: Float = 25.0;
@@ -670,14 +676,7 @@ public final class DFPlayerStateService extends DFSystem {
     private let managedEffectVFXRecheckDelayInterval_Low_NormalLasting: Float = 240.0;
     private let managedEffectVFXRecheckDelayInterval_Low_NormalVariance: Float = 12.0;
     private let managedEffectVFXRecheckDelayInterval_Transition: Float = 4.0;
-    //#endif feature:addictions
 
-    // Impaired Driving
-    public const let impairedDrivingEnergyThreshold: Int32 = 4;
-    public let wasAboveImpairedDrivingSpeedThreshold: Bool = false;
-
-    //#if feature:addictions
-    // VFX
     private let alcoholMotionBlurEffect: CName = n"status_drunk_level_1";
     private let chomaticAbberationLowEffect: CName = n"status_drunk_level_2";
     private let alcoholWaveEffect: CName = n"status_drunk_level_3";
@@ -2324,10 +2323,6 @@ public final class DFPlayerStateService extends DFSystem {
     //
     //  Critical Need Effects
     //
-    private const let criticalNeedFXThreshold: Float = 10.0;
-    private let playingCriticalNeedFX: Bool = false;
-    private let updateCriticalNeedEffectsLock: RWLock;
-
     public final func UpdateCriticalNeedEffects() -> Void {
         //DFProfile();
         RWLock.Acquire(this.updateCriticalNeedEffectsLock);

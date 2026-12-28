@@ -246,13 +246,6 @@ public final class DFInteractionSystem extends DFSystem {
     private let skippingTimeFromHubMenu: Bool = false;
     private let lastEnergyBeforeSleeping: Float = 0.0;
 
-    //#if feature:nerve
-    // Smoke prompt debounce timer (Compatibility with Idle Anywhere)
-    public let smokePromptDebounceDelayID: DelayID;
-    private let smokePromptDebounceDelayInterval: Float = 6.0;
-    public let isWithinSmokePromptDebounceWindow: Bool = false;
-    //#endif feature:nerve
-
     // Quest Journal Entry Updates
     private let journalEntryUpdate_Sleep_sq026: DFJournalEntryUpdate;
     private let journalEntryUpdate_Sleep_sq027: DFJournalEntryUpdate;
@@ -265,20 +258,6 @@ public final class DFInteractionSystem extends DFSystem {
     private let journalEntryUpdate_Sleep_sq004: DFJournalEntryUpdate;
     private let journalEntryUpdate_Romance_q003: DFJournalEntryUpdate;
     private let journalEntryUpdate_LizziesBDs: DFJournalEntryUpdate;
-
-    //#if feature:humanity_loss
-    private let journalEntryUpdate_JackieDeath_q005: DFJournalEntryUpdate;
-    private let journalEntryUpdate_Cross_sq023: DFJournalEntryUpdate;
-    private let journalEntryUpdate_Suicide_sq026: DFJournalEntryUpdate;
-    private let journalEntryUpdate_Funeral_sq018: DFJournalEntryUpdate;
-    private let journalEntryUpdate_XBD_STSWatNID04: DFJournalEntryUpdate;
-    private let journalEntryUpdate_BD_sq021: DFJournalEntryUpdate;
-    //#endif feature:humanity_loss
-
-    //#if feature:addictions
-    private let journalEntryUpdate_Ripperdoc_q001: DFJournalEntryUpdate;
-    private let journalEntryUpdate_Biocorruption_sq031: DFJournalEntryUpdate;
-    //#endif feature:addictions
 
     // See: darkfuture/localization_interactions/*/onscreens/darkfuture_interactions_donotmodify.json
     private const let locKey_Interaction_Sleep_BaseGame: CName = n"DarkFutureInteraction_mq000_01_apartment_Sleep";
@@ -305,16 +284,37 @@ public final class DFInteractionSystem extends DFSystem {
     private const let locKey_Interaction_SureThrowBall: CName = n"DarkFutureInteraction_q302_06_basketball_SureThrow";
 
     //#if feature:nerve
+    // Smoke prompt debounce timer (Compatibility with Idle Anywhere)
+    public let smokePromptDebounceDelayID: DelayID;
+    private let smokePromptDebounceDelayInterval: Float = 6.0;
+    public let isWithinSmokePromptDebounceWindow: Bool = false;
+
+    // Interaction Localization Keys
     private const let locKey_Interaction_Smoke: CName = n"DarkFutureInteraction_dlc6_apart_wbr_jpn_Smoke";
     private const let locKey_Interaction_TakeDrag: CName = n"DarkFutureInteraction_dlc6_apart_wbr_jpn_TakeDrag";
     //#endif feature:nerve
 
     //#if feature:humanity_loss
+    // Quest Journal Entry Updates
+    private let journalEntryUpdate_JackieDeath_q005: DFJournalEntryUpdate;
+    private let journalEntryUpdate_Cross_sq023: DFJournalEntryUpdate;
+    private let journalEntryUpdate_Suicide_sq026: DFJournalEntryUpdate;
+    private let journalEntryUpdate_Funeral_sq018: DFJournalEntryUpdate;
+    private let journalEntryUpdate_XBD_STSWatNID04: DFJournalEntryUpdate;
+    private let journalEntryUpdate_BD_sq021: DFJournalEntryUpdate;
+
+    // Interaction Localization Keys
     public const let locKey_Interaction_MistyTarotFirst: CName = n"DarkFutureInteraction_MistyTarot_First";
     public const let locKey_Interaction_MistyTarotRepeat: CName = n"DarkFutureInteraction_MistyTarot_Repeat";
 
     private const let questFact_MetroSelectedTrack: CName = n"ue_metro_track_selected";
     //#endif feature:humanity_loss
+
+    //#if feature:addictions
+    // Quest Journal Entry Updates
+    private let journalEntryUpdate_Ripperdoc_q001: DFJournalEntryUpdate;
+    private let journalEntryUpdate_Biocorruption_sq031: DFJournalEntryUpdate;
+    //#endif feature:addictions
 
     public final static func GetInstance(gameInstance: GameInstance) -> ref<DFInteractionSystem> {
         //DFProfile();
