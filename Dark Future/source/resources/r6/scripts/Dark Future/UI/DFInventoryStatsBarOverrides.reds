@@ -41,8 +41,11 @@ import DarkFuture.Services.DFCyberwareService
 public struct DFStatsBarData {
     public let percentage: Float;
     public let comparedPercentage: Float;
+
+    //#if feature:addictions
     public let overLimit: Bool;
     public let overLimitRisk: Bool;
+    //#endif
 }
 
 //  Whether the Euphoria build-up bar should show on Alcohol and Narcotic item stat bars. False without Biocorruption.
@@ -592,7 +595,7 @@ private final func DarkFutureGetAnimateBarActiveStackPercentages(type: DFManaged
     let toleranceStacksAlreadyApplied: Int32 = managedEffect.toleranceEffectCount;
     let totalStacksAlreadyApplied: Int32 = activeStacksAlreadyApplied + toleranceStacksAlreadyApplied;
 
-    let percentage: Float = MinF(Cast<Float>(activeStacksAlreadyApplied + toleranceStacksAlreadyApplied) / Cast<Float>(maxActiveStackCount + maxToleranceStackCount), 1.0);
+    let percentage: Float = MinF(Cast<Float>(totalStacksAlreadyApplied) / Cast<Float>(maxActiveStackCount + maxToleranceStackCount), 1.0);
     let rawComparedPercentage: Float;
     let rawComparedPercentageMax: Float;
     let comparedPercentageMax: Float;
@@ -611,6 +614,7 @@ private final func DarkFutureGetAnimateBarActiveStackPercentages(type: DFManaged
     r.percentage = percentage;
     r.comparedPercentage = comparedPercentageMax >= comparedPercentage ? comparedPercentageMax : comparedPercentage;
 
+    //#if feature:addictions
     // Cyberware bonus for over limit risk calculation.
     if Equals(type, DFManagedEffectType.Narcotic) {
         let maxTotalStackCount: Int32 = maxActiveStackCount + maxToleranceStackCount;
@@ -621,11 +625,11 @@ private final func DarkFutureGetAnimateBarActiveStackPercentages(type: DFManaged
         r.overLimit = stacksOverMin > 0;
         r.overLimitRisk = stacksOverMax > 0;
 
-    } else {
+    } else if Equals(type, DFManagedEffectType.Alcohol) {
         r.overLimit = percentage + rawComparedPercentage > 1.0;
         r.overLimitRisk = percentage + rawComparedPercentageMax > 1.0;
     }
-
+    //#endif
 
     return r;
 }
@@ -637,7 +641,6 @@ private final func AnimateBars(barType: WeaponBarType, percentage: Float, compar
     //DFProfile();
     let statsBarData: DFStatsBarData;
     let useStatsBarData: Bool = false;
-    let ignoreOverLimitWarning: Bool = false;
 
     if Equals(barType, DFEnum_WeaponBarType(n"DarkFutureAlcoholStacks")) {
         statsBarData = this.DarkFutureGetAnimateBarActiveStackPercentages(DFManagedEffectType.Alcohol);
@@ -646,32 +649,33 @@ private final func AnimateBars(barType: WeaponBarType, percentage: Float, compar
     } else if Equals(barType, DFEnum_WeaponBarType(n"DarkFutureNicotineStacks")) {
         statsBarData = this.DarkFutureGetAnimateBarActiveStackPercentages(DFManagedEffectType.Nicotine);
         useStatsBarData = true;
-        ignoreOverLimitWarning = true;
 
     } else if Equals(barType, DFEnum_WeaponBarType(n"DarkFutureCaffeinatedStacks")) {
         statsBarData = this.DarkFutureGetAnimateBarActiveStackPercentages(DFManagedEffectType.Caffeine);
         useStatsBarData = true;
-        ignoreOverLimitWarning = true;
 
     } else if Equals(barType, DFEnum_WeaponBarType(n"DarkFutureNarcoticStacks")) {
         statsBarData = this.DarkFutureGetAnimateBarActiveStackPercentages(DFManagedEffectType.Narcotic);
         useStatsBarData = true;
-
     }
 
     if useStatsBarData {
-        if statsBarData.overLimit && !ignoreOverLimitWarning {
-            inkWidgetRef.Get(this.m_statValue).SetTintColor(GetDarkFutureHDRColor(DFHDRColor.ActivePanelRed));
-            inkTextRef.SetText(this.m_statValue, GetLocalizedTextByKey(n"DarkFutureBarLabelStackLimitExceeded"));
+        let label: String = "";
+        let tint: HDRColor = HDRColor(1.0, 1.0, 1.0, 1.0);
 
-        } else if statsBarData.overLimitRisk && !ignoreOverLimitWarning {
-            inkWidgetRef.Get(this.m_statValue).SetTintColor(HDRColor(1.28, 0.32, 0.0, 1.0));
-            inkTextRef.SetText(this.m_statValue, GetLocalizedTextByKey(n"DarkFutureBarLabelStackLimitRisk"));
+        //#if feature:addictions
+        if statsBarData.overLimit {
+            tint = GetDarkFutureHDRColor(DFHDRColor.ActivePanelRed);
+            label = GetLocalizedTextByKey(n"DarkFutureBarLabelStackLimitExceeded");
 
-        } else {
-            inkWidgetRef.Get(this.m_statValue).SetTintColor(HDRColor(1.0, 1.0, 1.0, 1.0));
-            inkTextRef.SetText(this.m_statValue, "");
+        } else if statsBarData.overLimitRisk {
+            tint = HDRColor(1.28, 0.32, 0.0, 1.0);
+            label = GetLocalizedTextByKey(n"DarkFutureBarLabelStackLimitRisk");
         }
+        //#endif
+
+        inkWidgetRef.Get(this.m_statValue).SetTintColor(tint);
+        inkTextRef.SetText(this.m_statValue, label);
         wrappedMethod(barType, statsBarData.percentage, statsBarData.comparedPercentage, true);
     } else {
         inkWidgetRef.Get(this.m_statValue).SetTintColor(HDRColor(1.0, 1.0, 1.0, 1.0));
