@@ -185,44 +185,44 @@ protected final func HandleCameraInput(const stateContext: ref<StateContext>, sc
 // Registration
 //
 public class SleepInVehicleEnginePowerChangeDelay extends DFDelayCallback {
-    public let DFVehicleSleepSystem: wref<DFVehicleSleepSystem>;
+    public let dfVehicleSleepSystem: wref<DFVehicleSleepSystem>;
 
-    public static func Create(DFVehicleSleepSystem: wref<DFVehicleSleepSystem>) -> ref<DFDelayCallback> {
+    public static func Create(dfVehicleSleepSystem: wref<DFVehicleSleepSystem>) -> ref<DFDelayCallback> {
         //DFProfile();
         let self: ref<SleepInVehicleEnginePowerChangeDelay> = new SleepInVehicleEnginePowerChangeDelay();
-        self.DFVehicleSleepSystem = DFVehicleSleepSystem;
+        self.dfVehicleSleepSystem = dfVehicleSleepSystem;
         return self;
     }
 
     public func InvalidateDelayID() -> Void {
         //DFProfile();
-        this.DFVehicleSleepSystem.sleepInVehicleEnginePowerChangeDelayID = GetInvalidDelayID();
+        this.dfVehicleSleepSystem.sleepInVehicleEnginePowerChangeDelayID = GetInvalidDelayID();
     }
 
     public func Callback() -> Void {
         //DFProfile();
-        this.DFVehicleSleepSystem.SleepInVehicleStartQuestPhase();
+        this.dfVehicleSleepSystem.SleepInVehicleStartQuestPhase();
     }
 }
 
 public class SleepInVehicleFinishDelay extends DFDelayCallback {
-    public let DFVehicleSleepSystem: wref<DFVehicleSleepSystem>;
+    public let dfVehicleSleepSystem: wref<DFVehicleSleepSystem>;
 
-    public static func Create(DFVehicleSleepSystem: wref<DFVehicleSleepSystem>) -> ref<DFDelayCallback> {
+    public static func Create(dfVehicleSleepSystem: wref<DFVehicleSleepSystem>) -> ref<DFDelayCallback> {
         //DFProfile();
         let self: ref<SleepInVehicleFinishDelay> = new SleepInVehicleFinishDelay();
-        self.DFVehicleSleepSystem = DFVehicleSleepSystem;
+        self.dfVehicleSleepSystem = dfVehicleSleepSystem;
         return self;
     }
 
     public func InvalidateDelayID() -> Void {
         //DFProfile();
-        this.DFVehicleSleepSystem.sleepInVehicleFinishDelayID = GetInvalidDelayID();
+        this.dfVehicleSleepSystem.sleepInVehicleFinishDelayID = GetInvalidDelayID();
     }
 
     public func Callback() -> Void {
         //DFProfile();
-        this.DFVehicleSleepSystem.SleepInVehicleFinish();
+        this.dfVehicleSleepSystem.SleepInVehicleFinish();
     }
 }
 
@@ -239,8 +239,8 @@ class DFVehicleSleepSystemEventListener extends DFSystemEventListener {
 public final class DFVehicleSleepSystem extends DFSystem {
     private persistent let hasShownVehicleSleepTutorial: Bool = false;
 
-    private let QuestsSystem: ref<QuestsSystem>;
-    private let AutoDriveSystem: ref<AutoDriveSystem>;
+    private let questsSystem: ref<QuestsSystem>;
+    private let autoDriveSystem: ref<AutoDriveSystem>;
     private let RandomEncounterSystem: ref<DFRandomEncounterSystem>;
     private let GameStateService: ref<DFGameStateService>;
     private let NotificationService: ref<DFNotificationService>;
@@ -300,8 +300,8 @@ public final class DFVehicleSleepSystem extends DFSystem {
     public func GetSystems() -> Void {
         //DFProfile();
         let gameInstance: GameInstance = GetGameInstance();
-        this.QuestsSystem = GameInstance.GetQuestsSystem(gameInstance);
-        this.AutoDriveSystem = GameInstance.GetScriptableSystemsContainer(gameInstance).Get(NameOf<AutoDriveSystem>()) as AutoDriveSystem;
+        this.questsSystem = GameInstance.GetQuestsSystem(gameInstance);
+        this.autoDriveSystem = GameInstance.GetScriptableSystemsContainer(gameInstance).Get(NameOf<AutoDriveSystem>()) as AutoDriveSystem;
         this.RandomEncounterSystem = DFRandomEncounterSystem.GetInstance(gameInstance);
         this.GameStateService = DFGameStateService.GetInstance(gameInstance);
         this.NotificationService = DFNotificationService.GetInstance(gameInstance);
@@ -311,7 +311,7 @@ public final class DFVehicleSleepSystem extends DFSystem {
 
     private func RegisterListeners() -> Void {
         //DFProfile();
-        this.sleepInVehicleActionListener = this.QuestsSystem.RegisterListener(n"df_fact_action_sleep_in_vehicle", this, n"OnSleepInVehicleActionFactChanged");
+        this.sleepInVehicleActionListener = this.questsSystem.RegisterListener(n"df_fact_action_sleep_in_vehicle", this, n"OnSleepInVehicleActionFactChanged");
     }
 
     private func RegisterAllRequiredDelayCallbacks() -> Void {}
@@ -329,7 +329,7 @@ public final class DFVehicleSleepSystem extends DFSystem {
 
     private func UnregisterListeners() -> Void {
         //DFProfile();
-        this.QuestsSystem.UnregisterListener(n"df_fact_action_sleep_in_vehicle", this.sleepInVehicleActionListener);
+        this.questsSystem.UnregisterListener(n"df_fact_action_sleep_in_vehicle", this.sleepInVehicleActionListener);
         this.sleepInVehicleActionListener = 0u;
     }
 
@@ -377,7 +377,7 @@ public final class DFVehicleSleepSystem extends DFSystem {
     private final func UpdateSettingsFacts() -> Void {
         //DFProfile();
         let factValue: Int32 = this.Settings.forceFPPWhenSleepingInVehicle ? 1 : 0;
-        this.QuestsSystem.SetFact(n"df_fact_setting_force_fpp_when_sleeping_in_vehicle", factValue);
+        this.questsSystem.SetFact(n"df_fact_setting_force_fpp_when_sleeping_in_vehicle", factValue);
     }
 
     public final func RegisterVehicleSleepActionListener() -> Void {
@@ -646,9 +646,9 @@ public final class DFVehicleSleepSystem extends DFSystem {
 
     private final func ShowActionBlockedNotification(reason: DFCanPlayerSleepInVehicleResult) -> Void {
         //DFProfile();
-        let UISystem: ref<UISystem> = GameInstance.GetUISystem(GetGameInstance());
+        let uiSystem: ref<UISystem> = GameInstance.GetUISystem(GetGameInstance());
         let notificationEvent: ref<UIInGameNotificationEvent> = new UIInGameNotificationEvent();
-        UISystem.QueueEvent(new UIInGameNotificationRemoveEvent());
+        uiSystem.QueueEvent(new UIInGameNotificationRemoveEvent());
         if Equals(reason, DFCanPlayerSleepInVehicleResult.No_Generic) {
             notificationEvent.m_notificationType = UIInGameNotificationType.ActionRestriction;
         } else if Equals(reason, DFCanPlayerSleepInVehicleResult.No_Moving) {
@@ -659,7 +659,7 @@ public final class DFVehicleSleepSystem extends DFSystem {
             notificationEvent.m_title = GetLocalizedTextByKey(n"DarkFutureSleepingInVehicleErrorInRoad");
         }
 
-        UISystem.QueueEvent(notificationEvent);
+        uiSystem.QueueEvent(notificationEvent);
     }
 
     //
@@ -667,12 +667,12 @@ public final class DFVehicleSleepSystem extends DFSystem {
     //
     private final func RegisterSleepInVehicleEnginePowerChangeDelay() -> Void {
         //DFProfile();
-        RegisterDFDelayCallback(this.DelaySystem, SleepInVehicleEnginePowerChangeDelay.Create(this), this.sleepInVehicleEnginePowerChangeDelayID, this.sleepInVehicleEnginePowerChangeDelayInterval);
+        RegisterDFDelayCallback(this.delaySystem, SleepInVehicleEnginePowerChangeDelay.Create(this), this.sleepInVehicleEnginePowerChangeDelayID, this.sleepInVehicleEnginePowerChangeDelayInterval);
     }
 
     private final func RegisterSleepInVehicleFinish() -> Void {
         //DFProfile();
-        RegisterDFDelayCallback(this.DelaySystem, SleepInVehicleFinishDelay.Create(this), this.sleepInVehicleFinishDelayID, this.sleepInVehicleEnginePowerChangeFinishDelayInterval);
+        RegisterDFDelayCallback(this.delaySystem, SleepInVehicleFinishDelay.Create(this), this.sleepInVehicleFinishDelayID, this.sleepInVehicleEnginePowerChangeFinishDelayInterval);
     }
 
     //
@@ -680,17 +680,17 @@ public final class DFVehicleSleepSystem extends DFSystem {
     //
     private final func UnregisterSleepInVehicleEnginePowerChangeDelay() -> Void {
         //DFProfile();
-        UnregisterDFDelayCallback(this.DelaySystem, this.sleepInVehicleEnginePowerChangeDelayID);
+        UnregisterDFDelayCallback(this.delaySystem, this.sleepInVehicleEnginePowerChangeDelayID);
     }
 
     private final func UnregisterSleepInVehicleFinish() -> Void {
         //DFProfile();
-        UnregisterDFDelayCallback(this.DelaySystem, this.sleepInVehicleFinishDelayID);
+        UnregisterDFDelayCallback(this.delaySystem, this.sleepInVehicleFinishDelayID);
     }
 
     private final func IsPlayerInRoad() -> Bool {
         //DFProfile();
-        return NotEquals(this.AutoDriveSystem.CheckCurrentLaneValidity(), gameAutodriveLaneValidityResult.NotOnRoad);
+        return NotEquals(this.autoDriveSystem.CheckCurrentLaneValidity(), gameAutodriveLaneValidityResult.NotOnRoad);
     }
 
     @if(!ModuleExists("Hgyi56.Enhanced_Vehicle_System"))

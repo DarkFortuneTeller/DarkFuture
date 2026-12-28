@@ -35,7 +35,7 @@ struct DFGangData {
 }
 
 public final class DFRandomEncounterSystem extends DFSystem {
-    private let DynamicEntitySystem: ref<DynamicEntitySystem>;
+    private let dynamicEntitySystem: ref<DynamicEntitySystem>;
 
     private let selectedRandomEncounter: DFGangData;
 
@@ -88,7 +88,7 @@ public final class DFRandomEncounterSystem extends DFSystem {
 
     public func GetSystems() -> Void {
         //DFProfile();
-        this.DynamicEntitySystem = GameInstance.GetDynamicEntitySystem();
+        this.dynamicEntitySystem = GameInstance.GetDynamicEntitySystem();
     }
 
     private func GetBlackboards(attachedPlayer: ref<PlayerPuppet>) -> Void {}
@@ -109,7 +109,7 @@ public final class DFRandomEncounterSystem extends DFSystem {
 
     private func RegisterListeners() -> Void {
         //DFProfile();
-        this.DynamicEntitySystem.RegisterListener(n"DarkFuture.SpawnedNPC", this, n"OnPuppetUpdate");
+        this.dynamicEntitySystem.RegisterListener(n"DarkFuture.SpawnedNPC", this, n"OnPuppetUpdate");
     }
 
     private func RegisterAllRequiredDelayCallbacks() -> Void {}
@@ -117,7 +117,7 @@ public final class DFRandomEncounterSystem extends DFSystem {
 
     private func UnregisterListeners() -> Void {
         //DFProfile();
-        this.DynamicEntitySystem.UnregisterListener(n"DarkFuture.SpawnedNPC", this, n"OnPuppetUpdate");
+        this.dynamicEntitySystem.UnregisterListener(n"DarkFuture.SpawnedNPC", this, n"OnPuppetUpdate");
     }
 
     public func UnregisterAllDelayCallbacks() -> Void {}
@@ -134,7 +134,7 @@ public final class DFRandomEncounterSystem extends DFSystem {
         let id: EntityID = event.GetEntityID();
 
         if Equals(type, DynamicEntityEventType.Spawned) {
-            let puppet: ref<NPCPuppet> = this.DynamicEntitySystem.GetEntity(id) as NPCPuppet;
+            let puppet: ref<NPCPuppet> = this.dynamicEntitySystem.GetEntity(id) as NPCPuppet;
             if puppet.HasTag(n"DarkFuture.SpawnedNPCHostile") {
                 StimBroadcasterComponent.SendStimDirectly(this.player, gamedataStimType.CombatHit, puppet);
             }
@@ -533,7 +533,7 @@ public final class DFRandomEncounterSystem extends DFSystem {
                 ArrayPush(npcSpec.tags, n"DarkFuture.SpawnedNPCHostile");
             }
 
-            this.DynamicEntitySystem.CreateEntity(npcSpec);
+            this.dynamicEntitySystem.CreateEntity(npcSpec);
         }
     }
 

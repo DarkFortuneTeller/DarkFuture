@@ -93,7 +93,7 @@ public abstract class DFSystem extends ScriptableSystem {
     public let debugEnabled: Bool = false;
     public let player: ref<PlayerPuppet>;
     public let Settings: ref<DFSettings>;
-    public let DelaySystem: ref<DelaySystem>;
+    public let delaySystem: ref<DelaySystem>;
 
     public func Init(attachedPlayer: ref<PlayerPuppet>) -> Void {
         //DFProfile();
@@ -163,7 +163,7 @@ public abstract class DFSystem extends ScriptableSystem {
         //DFProfile();
         let gameInstance: GameInstance = GetGameInstance();
         this.Settings = DFSettings.GetInstance(gameInstance);
-        this.DelaySystem = GameInstance.GetDelaySystem(gameInstance);
+        this.delaySystem = GameInstance.GetDelaySystem(gameInstance);
     }
 
     public func OnSettingChanged(changedSettings: array<String>) -> Void {

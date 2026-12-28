@@ -50,13 +50,13 @@ class DFModCompatSystemEventListener extends DFSystemEventListener {
 }
 
 public final class DFModCompatSystem extends DFSystem {
-    private let QuestsSystem: ref<QuestsSystem>;
+    private let questsSystem: ref<QuestsSystem>;
     private let MainSystem: ref<DFMainSystem>;
     private let HydrationSystem: ref<DFHydrationSystem>;
     private let NutritionSystem: ref<DFNutritionSystem>;
 
     //#IF FEATURE:NERVE
-    private let TransactionSystem: ref<TransactionSystem>;
+    private let transactionSystem: ref<TransactionSystem>;
     private let InteractionSystem: ref<DFInteractionSystem>;
     private let PlayerStateService: ref<DFPlayerStateService>;
     private let GameStateService: ref<DFGameStateService>;
@@ -130,13 +130,13 @@ public final class DFModCompatSystem extends DFSystem {
     public func GetSystems() -> Void {
         //DFProfile();
         let gameInstance: GameInstance = GetGameInstance();
-        this.QuestsSystem = GameInstance.GetQuestsSystem(gameInstance);
+        this.questsSystem = GameInstance.GetQuestsSystem(gameInstance);
         this.MainSystem = DFMainSystem.GetInstance(gameInstance);
         this.HydrationSystem = DFHydrationSystem.GetInstance(gameInstance);
         this.NutritionSystem = DFNutritionSystem.GetInstance(gameInstance);
 
         //#IF FEATURE:NERVE
-        this.TransactionSystem = GameInstance.GetTransactionSystem(gameInstance);
+        this.transactionSystem = GameInstance.GetTransactionSystem(gameInstance);
         this.InteractionSystem = DFInteractionSystem.GetInstance(gameInstance);
         this.PlayerStateService = DFPlayerStateService.GetInstance(gameInstance);
         this.GameStateService = DFGameStateService.GetInstance(gameInstance);
@@ -147,41 +147,41 @@ public final class DFModCompatSystem extends DFSystem {
 
     public func SetupData() -> Void {
         //DFProfile();
-        this.IAEatFactLastValue = this.QuestsSystem.GetFact(n"dec_dark_food");
-        this.IADrinkFactLastValue = this.QuestsSystem.GetFact(n"dec_dark_drink");
+        this.IAEatFactLastValue = this.questsSystem.GetFact(n"dec_dark_food");
+        this.IADrinkFactLastValue = this.questsSystem.GetFact(n"dec_dark_drink");
 
         //#IF FEATURE:ADDICTIONS
-        this.IAAlcoholFactLastValue = this.QuestsSystem.GetFact(n"dec_dark_alco");
+        this.IAAlcoholFactLastValue = this.questsSystem.GetFact(n"dec_dark_alco");
         //#ENDIF FEATURE:ADDICTIONS
 
         //#IF FEATURE:NERVE
-        this.IASmokeFactLastValue = this.QuestsSystem.GetFact(n"dec_dark_smoke");
+        this.IASmokeFactLastValue = this.questsSystem.GetFact(n"dec_dark_smoke");
         //#ENDIF FEATURE:NERVE
 
-        this.IATriggerFactLastValue = this.QuestsSystem.GetFact(n"deceptious_idle");
-        this.IFVEatDrinkFactLastValue = this.QuestsSystem.GetFact(n"dec_dark_foodvendor");
-        this.IBTDrinkFactLastValue = this.QuestsSystem.GetFact(n"dec_dark_bartender");
+        this.IATriggerFactLastValue = this.questsSystem.GetFact(n"deceptious_idle");
+        this.IFVEatDrinkFactLastValue = this.questsSystem.GetFact(n"dec_dark_foodvendor");
+        this.IBTDrinkFactLastValue = this.questsSystem.GetFact(n"dec_dark_bartender");
     }
 
     private func RegisterListeners() -> Void {
         //DFProfile();
         // Idle Anywhere
-        this.IAEatFactListener = this.QuestsSystem.RegisterListener(n"dec_dark_food", this, n"OnIAEatFactChanged");
-        this.IADrinkFactListener = this.QuestsSystem.RegisterListener(n"dec_dark_drink", this, n"OnIADrinkFactChanged");
+        this.IAEatFactListener = this.questsSystem.RegisterListener(n"dec_dark_food", this, n"OnIAEatFactChanged");
+        this.IADrinkFactListener = this.questsSystem.RegisterListener(n"dec_dark_drink", this, n"OnIADrinkFactChanged");
 
         //#IF FEATURE:ADDICTIONS
-        this.IAAlcoholFactListener = this.QuestsSystem.RegisterListener(n"dec_dark_alco", this, n"OnIAAlcoholFactChanged");
+        this.IAAlcoholFactListener = this.questsSystem.RegisterListener(n"dec_dark_alco", this, n"OnIAAlcoholFactChanged");
         //#ENDIF FEATURE:ADDICTIONS
 
         //#IF FEATURE:NERVE
-        this.IASmokeFactListener = this.QuestsSystem.RegisterListener(n"dec_dark_smoke", this, n"OnIASmokeFactChanged");
+        this.IASmokeFactListener = this.questsSystem.RegisterListener(n"dec_dark_smoke", this, n"OnIASmokeFactChanged");
         //#ENDIF FEATURE:NERVE
 
         // Immersive Food Vendors
-        this.IFVEatDrinkFactListener = this.QuestsSystem.RegisterListener(n"dec_dark_foodvendor", this, n"OnIFVEatDrinkFactChanged");
+        this.IFVEatDrinkFactListener = this.questsSystem.RegisterListener(n"dec_dark_foodvendor", this, n"OnIFVEatDrinkFactChanged");
 
         // Immersive Bartenders
-        this.IBTDrinkFactListener = this.QuestsSystem.RegisterListener(n"dec_dark_bartender", this, n"OnIBTDrinkFactChanged");
+        this.IBTDrinkFactListener = this.questsSystem.RegisterListener(n"dec_dark_bartender", this, n"OnIBTDrinkFactChanged");
     }
 
     private func RegisterAllRequiredDelayCallbacks() -> Void {}
@@ -196,26 +196,26 @@ public final class DFModCompatSystem extends DFSystem {
 
     private func UnregisterListeners() -> Void {
         //DFProfile();
-        this.QuestsSystem.UnregisterListener(n"dec_dark_food", this.IAEatFactListener);
+        this.questsSystem.UnregisterListener(n"dec_dark_food", this.IAEatFactListener);
         this.IAEatFactListener = 0u;
 
-        this.QuestsSystem.UnregisterListener(n"dec_dark_drink", this.IADrinkFactListener);
+        this.questsSystem.UnregisterListener(n"dec_dark_drink", this.IADrinkFactListener);
         this.IADrinkFactListener = 0u;
 
         //#IF FEATURE:ADDICTIONS
-        this.QuestsSystem.UnregisterListener(n"dec_dark_alco", this.IAAlcoholFactListener);
+        this.questsSystem.UnregisterListener(n"dec_dark_alco", this.IAAlcoholFactListener);
         this.IAAlcoholFactListener = 0u;
         //#ENDIF FEATURE:ADDICTIONS
 
         //#IF FEATURE:NERVE
-        this.QuestsSystem.UnregisterListener(n"dec_dark_smoke", this.IASmokeFactListener);
+        this.questsSystem.UnregisterListener(n"dec_dark_smoke", this.IASmokeFactListener);
         this.IASmokeFactListener = 0u;
         //#ENDIF FEATURE:NERVE
 
-        this.QuestsSystem.UnregisterListener(n"dec_dark_foodvendor", this.IFVEatDrinkFactListener);
+        this.questsSystem.UnregisterListener(n"dec_dark_foodvendor", this.IFVEatDrinkFactListener);
         this.IFVEatDrinkFactListener = 0u;
 
-        this.QuestsSystem.UnregisterListener(n"dec_dark_bartender", this.IBTDrinkFactListener);
+        this.questsSystem.UnregisterListener(n"dec_dark_bartender", this.IBTDrinkFactListener);
         this.IBTDrinkFactListener = 0u;
     }
 
@@ -232,7 +232,7 @@ public final class DFModCompatSystem extends DFSystem {
 
         //#IF FEATURE:CRASH
         if DFGetHasNausea() {
-            this.QuestsSystem.SetFact(n"df_fact_crash_override_notification", 1);
+            this.questsSystem.SetFact(n"df_fact_crash_override_notification", 1);
             DFAnimationService.Get().TryToQueueCrashAnimation(DFCrashAnimMode.ForceVomit);
             return;
         }
@@ -413,9 +413,9 @@ public final class DFModCompatSystem extends DFSystem {
         if Equals(this.IASmokeFactLastValue, -1) && Equals(value, 1) { // -1 == Ready, 1 == Smoked
             // The Interaction System handles all appropriate effects from the choice prompt.
             // If the player has any cigarettes, remove a pack.
-            let cigaretteType1Count: Int32 = this.TransactionSystem.GetItemQuantity(this.player, ItemID.FromTDBID(t"Items.GenericJunkItem23"));
-            let cigaretteType2Count: Int32 = this.TransactionSystem.GetItemQuantity(this.player, ItemID.FromTDBID(t"Items.GenericJunkItem24"));
-            let cigaretteType3Count: Int32 = this.TransactionSystem.GetItemQuantity(this.player, ItemID.FromTDBID(t"DarkFutureItem.CigarettePackC"));
+            let cigaretteType1Count: Int32 = this.transactionSystem.GetItemQuantity(this.player, ItemID.FromTDBID(t"Items.GenericJunkItem23"));
+            let cigaretteType2Count: Int32 = this.transactionSystem.GetItemQuantity(this.player, ItemID.FromTDBID(t"Items.GenericJunkItem24"));
+            let cigaretteType3Count: Int32 = this.transactionSystem.GetItemQuantity(this.player, ItemID.FromTDBID(t"DarkFutureItem.CigarettePackC"));
 
             let itemToRemove: TweakDBID = t"";
             if cigaretteType1Count > 0 {
@@ -429,7 +429,7 @@ public final class DFModCompatSystem extends DFSystem {
             }
 
             if NotEquals(itemToRemove, t"") {
-                this.TransactionSystem.RemoveItemByTDBID(this.player, itemToRemove, 1);
+                this.transactionSystem.RemoveItemByTDBID(this.player, itemToRemove, 1);
             }
 
             if this.GameStateService.IsValidGameState(this, true) && !this.InteractionSystem.IsWithinSmokePromptDebounceWindow() {

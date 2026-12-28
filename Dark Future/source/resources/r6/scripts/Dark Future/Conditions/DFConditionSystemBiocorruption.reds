@@ -212,7 +212,7 @@ public class DFBiocorruptionConditionSystem extends DFConditionSystemBase {
     private const let maxCrashStackCount: Uint32 = 16u;
     public const let crashStackVomitThreshold: Uint32 = 8u;
 
-    private let QuestsSystem: ref<QuestsSystem>;
+    private let questsSystem: ref<QuestsSystem>;
     private let EnergySystem: ref<DFEnergySystem>;
     private let NerveSystem: ref<DFNerveSystem>;
     private let HydrationSystem: ref<DFHydrationSystem>;
@@ -282,7 +282,7 @@ public class DFBiocorruptionConditionSystem extends DFConditionSystemBase {
         super.GetSystems();
 
         let gameInstance: GameInstance = GetGameInstance();
-        this.QuestsSystem = GameInstance.GetQuestsSystem(gameInstance);
+        this.questsSystem = GameInstance.GetQuestsSystem(gameInstance);
         this.EnergySystem = DFEnergySystem.GetInstance(gameInstance);
         this.NerveSystem = DFNerveSystem.GetInstance(gameInstance);
         this.HydrationSystem = DFHydrationSystem.GetInstance(gameInstance);
@@ -579,8 +579,8 @@ public class DFBiocorruptionConditionSystem extends DFConditionSystemBase {
     public final func CheckTutorial() -> Void {
         //DFProfile();
         // Start the text message chain with Dino instead of displaying a tutorial immediately.
-        if this.QuestsSystem.GetFact(n"df_fact_start_biocorruption_dino_text") == 0 {
-            this.QuestsSystem.SetFact(n"df_fact_start_biocorruption_dino_text", 1);
+        if this.questsSystem.GetFact(n"df_fact_start_biocorruption_dino_text") == 0 {
+            this.questsSystem.SetFact(n"df_fact_start_biocorruption_dino_text", 1);
         }
     }
 
@@ -593,7 +593,7 @@ public class DFBiocorruptionConditionSystem extends DFConditionSystemBase {
         //DFProfile();
         if value == 1 {
             this.CheckBiocorruptionTutorial();
-            this.QuestsSystem.SetFact(this.GetShowBiocorruptionTutorialActionFact(), 0);
+            this.questsSystem.SetFact(this.GetShowBiocorruptionTutorialActionFact(), 0);
 
         }
     }
@@ -602,7 +602,7 @@ public class DFBiocorruptionConditionSystem extends DFConditionSystemBase {
         //DFProfile();
         if value == 1 {
             this.ShowBiocorruptionCrashTutorial();
-            this.QuestsSystem.SetFact(this.GetShowCrashTutorialActionFact(), 0);
+            this.questsSystem.SetFact(this.GetShowCrashTutorialActionFact(), 0);
         }
     }
 
@@ -977,7 +977,7 @@ public class DFBiocorruptionConditionSystem extends DFConditionSystemBase {
             this.RefreshRestlessStatusEffect();
 
             // Set a fact to track having been Euphoric. (Changes text message options.)
-            this.QuestsSystem.SetFact(n"df_fact_has_ever_been_euphoric", 1);
+            this.questsSystem.SetFact(n"df_fact_has_ever_been_euphoric", 1);
 
             // Convert all Vice status effects into the Lasting variant.
             this.PlayerStateService.SwitchManagedEffectModeOfType(DFManagedEffectMode.Lasting, DFManagedEffectType.Alcohol);
@@ -1251,11 +1251,11 @@ public class DFBiocorruptionConditionSystem extends DFConditionSystemBase {
             this.AnimationService.TryToQueueCrashAnimation(DFCrashAnimMode.FromCrash);
         }
 
-        this.QuestsSystem.SetFact(this.GetOnCrashEventFact(), 0);
+        this.questsSystem.SetFact(this.GetOnCrashEventFact(), 0);
 
         // Allow the Crash tutorial text.
-        if this.QuestsSystem.GetFact(n"df_fact_start_biocorruptioncrash_dino_text") == 0 {
-            this.QuestsSystem.SetFact(n"df_fact_start_biocorruptioncrash_dino_text", 1);
+        if this.questsSystem.GetFact(n"df_fact_start_biocorruptioncrash_dino_text") == 0 {
+            this.questsSystem.SetFact(n"df_fact_start_biocorruptioncrash_dino_text", 1);
         }
     }
 
@@ -1264,12 +1264,12 @@ public class DFBiocorruptionConditionSystem extends DFConditionSystemBase {
     //
     private final func RegisterBiocorruptionDurationUpdateCallback() -> Void {
         //DFProfile();
-        RegisterDFDelayCallback(this.DelaySystem, BiocorruptionDurationUpdateDelayCallback.Create(), this.biocorruptionDurationUpdateDelayID, this.biocorruptionDurationUpdateIntervalInGameTimeSeconds / this.Settings.timescale);
+        RegisterDFDelayCallback(this.delaySystem, BiocorruptionDurationUpdateDelayCallback.Create(), this.biocorruptionDurationUpdateDelayID, this.biocorruptionDurationUpdateIntervalInGameTimeSeconds / this.Settings.timescale);
     }
 
     private final func UnregisterBiocorruptionDurationUpdateCallback() -> Void {
         //DFProfile();
-        UnregisterDFDelayCallback(this.DelaySystem, this.biocorruptionDurationUpdateDelayID);
+        UnregisterDFDelayCallback(this.delaySystem, this.biocorruptionDurationUpdateDelayID);
     }
 
     public final func OnBiocorruptionDurationUpdate(gameTimeSecondsToReduce: Float) -> Void {

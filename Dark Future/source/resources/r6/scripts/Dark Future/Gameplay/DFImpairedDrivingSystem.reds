@@ -216,8 +216,8 @@ public final class DFImpairedDrivingSystem extends DFSystem {
     public let controlLossBehaviorInProgress: Bool = false;
     public let controlLossHappeningNow: Bool = false;
 
-    private let AutoDriveSystem: ref<AutoDriveSystem>;
-    private let QuestsSystem: ref<QuestsSystem>;
+    private let autoDriveSystem: ref<AutoDriveSystem>;
+    private let questsSystem: ref<QuestsSystem>;
     private let EnergySystem: ref<DFEnergySystem>;
     private let GameStateService: ref<DFGameStateService>;
     private let NotificationService: ref<DFNotificationService>;
@@ -293,8 +293,8 @@ public final class DFImpairedDrivingSystem extends DFSystem {
         //DFProfile();
         let gameInstance: GameInstance = GetGameInstance();
 
-        this.AutoDriveSystem = GameInstance.GetScriptableSystemsContainer(gameInstance).Get(NameOf<AutoDriveSystem>()) as AutoDriveSystem;
-        this.QuestsSystem = GameInstance.GetQuestsSystem(gameInstance);
+        this.autoDriveSystem = GameInstance.GetScriptableSystemsContainer(gameInstance).Get(NameOf<AutoDriveSystem>()) as AutoDriveSystem;
+        this.questsSystem = GameInstance.GetQuestsSystem(gameInstance);
         this.EnergySystem = DFEnergySystem.GetInstance(gameInstance);
         this.GameStateService = DFGameStateService.GetInstance(gameInstance);
         this.NotificationService = DFNotificationService.GetInstance(gameInstance);
@@ -454,7 +454,7 @@ public final class DFImpairedDrivingSystem extends DFSystem {
         //DFProfile();
         DFLog(this, "~~~~~~~~~   APPLY CONTROL LOSS");
         this.controlLossHappeningNow = true;
-        this.QuestsSystem.SetFact(this.GetImpairedDrivingActionFact(), EnumInt(DFImpairedDrivingAction.EnableControlLoss));
+        this.questsSystem.SetFact(this.GetImpairedDrivingActionFact(), EnumInt(DFImpairedDrivingAction.EnableControlLoss));
     }
 
     private final func ApplyControlLossVFX(intensity: DFImpairedDrivingVFXCommand) -> Void {
@@ -463,14 +463,14 @@ public final class DFImpairedDrivingSystem extends DFSystem {
         notification.needsUI = DFBarUIDisplay(DFHUDBarType.Energy, true, false, false, false);
         this.NotificationService.QueueNotification(notification);
 
-        this.QuestsSystem.SetFact(this.GetImpairedDrivingVFXCommandFact(), EnumInt<DFImpairedDrivingVFXCommand>(intensity));
+        this.questsSystem.SetFact(this.GetImpairedDrivingVFXCommandFact(), EnumInt<DFImpairedDrivingVFXCommand>(intensity));
     }
 
     private final func RestoreControl() -> Void {
         //DFProfile();
         DFLog(this, "~~~~~~~~~   RESTORE CONTROL");
         this.controlLossHappeningNow = false;
-        this.QuestsSystem.SetFact(this.GetImpairedDrivingActionFact(), EnumInt(DFImpairedDrivingAction.DisableControlLoss));
+        this.questsSystem.SetFact(this.GetImpairedDrivingActionFact(), EnumInt(DFImpairedDrivingAction.DisableControlLoss));
     }
 
     private final func StartControlLossBehavior() -> Void {
@@ -481,7 +481,7 @@ public final class DFImpairedDrivingSystem extends DFSystem {
         this.RegisterForControlLossInitialDelay(initialDelay);
 
         // Start the VFX Scene.
-        this.QuestsSystem.SetFact(this.GetImpairedDrivingActionFact(), EnumInt(DFImpairedDrivingAction.StartVFXScene));
+        this.questsSystem.SetFact(this.GetImpairedDrivingActionFact(), EnumInt(DFImpairedDrivingAction.StartVFXScene));
     }
 
     private final func StopControlLossBehavior() -> Void {
@@ -611,7 +611,7 @@ public final class DFImpairedDrivingSystem extends DFSystem {
             return DFImpairedDrivingMode.Off;
         }
 
-        if this.AutoDriveSystem.GetAutodriveEnabled() {
+        if this.autoDriveSystem.GetAutodriveEnabled() {
             return DFImpairedDrivingMode.Off;
         }
 
@@ -628,42 +628,42 @@ public final class DFImpairedDrivingSystem extends DFSystem {
 
     private final func RegisterForControlLossInitialDelay(delay: Float) -> Void {
         //DFProfile();
-        RegisterDFDelayCallback(this.DelaySystem, ControlLossInitialDelay.Create(this), this.controlLossInitialDelayID, delay);
+        RegisterDFDelayCallback(this.delaySystem, ControlLossInitialDelay.Create(this), this.controlLossInitialDelayID, delay);
     }
 
     private final func RegisterForControlLossPreStart(delay: Float) -> Void {
         //DFProfile();
-        RegisterDFDelayCallback(this.DelaySystem, ControlLossPreStartDelay.Create(this), this.controlLossPreStartDelayID, delay);
+        RegisterDFDelayCallback(this.delaySystem, ControlLossPreStartDelay.Create(this), this.controlLossPreStartDelayID, delay);
     }
 
     private final func RegisterForControlLossStart(controlLossDuration: Float) -> Void {
         //DFProfile();
-        RegisterDFDelayCallback(this.DelaySystem, ControlLossStartDelay.Create(this, controlLossDuration), this.controlLossStartDelayID, this.controlLossPreStartDuration);
+        RegisterDFDelayCallback(this.delaySystem, ControlLossStartDelay.Create(this, controlLossDuration), this.controlLossStartDelayID, this.controlLossPreStartDuration);
     }
 
     private final func RegisterForControlLossFinish(delay: Float) -> Void {
         //DFProfile();
-        RegisterDFDelayCallback(this.DelaySystem, ControlLossFinishDelay.Create(this), this.controlLossFinishDelayID, delay);
+        RegisterDFDelayCallback(this.delaySystem, ControlLossFinishDelay.Create(this), this.controlLossFinishDelayID, delay);
     }
 
     private final func UnregisterForControlLossInitialDelay() -> Void {
         //DFProfile();
-        UnregisterDFDelayCallback(this.DelaySystem, this.controlLossInitialDelayID);
+        UnregisterDFDelayCallback(this.delaySystem, this.controlLossInitialDelayID);
     }
 
     private final func UnregisterForControlLossPreStart() -> Void {
         //DFProfile();
-        UnregisterDFDelayCallback(this.DelaySystem, this.controlLossPreStartDelayID);
+        UnregisterDFDelayCallback(this.delaySystem, this.controlLossPreStartDelayID);
     }
 
     private final func UnregisterForControlLossStart() -> Void {
         //DFProfile();
-        UnregisterDFDelayCallback(this.DelaySystem, this.controlLossStartDelayID);
+        UnregisterDFDelayCallback(this.delaySystem, this.controlLossStartDelayID);
     }
 
     private final func UnregisterForControlLossFinish() -> Void {
         //DFProfile();
-        UnregisterDFDelayCallback(this.DelaySystem, this.controlLossFinishDelayID);
+        UnregisterDFDelayCallback(this.delaySystem, this.controlLossFinishDelayID);
     }
 
     //

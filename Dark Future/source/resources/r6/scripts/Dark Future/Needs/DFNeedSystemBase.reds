@@ -1486,19 +1486,19 @@ public abstract class DFNeedSystemBase extends DFSystem {
     //
     public final func RegisterUpdateCallback() -> Void {
         //DFProfile();
-        RegisterDFDelayCallback(this.DelaySystem, NeedUpdateDelayCallback.Create(this), this.updateDelayID, this.updateIntervalInGameTimeSeconds / this.Settings.timescale);
+        RegisterDFDelayCallback(this.delaySystem, NeedUpdateDelayCallback.Create(this), this.updateDelayID, this.updateIntervalInGameTimeSeconds / this.Settings.timescale);
     }
 
     private final func RegisterNeedStageChangeFXStartCallback(needStage: Int32, suppressRecoveryNotification: Bool) -> Void {
         //DFProfile();
-        RegisterDFDelayCallback(this.DelaySystem, NeedStageChangeFXStartDelayCallback.Create(this, needStage, suppressRecoveryNotification), this.needStageChangeFXStartDelayID, this.needStageChangeFXStartDelayInterval);
+        RegisterDFDelayCallback(this.delaySystem, NeedStageChangeFXStartDelayCallback.Create(this, needStage, suppressRecoveryNotification), this.needStageChangeFXStartDelayID, this.needStageChangeFXStartDelayInterval);
     }
 
     private final func RegisterInsufficientNeedFXRepeatStage3Callback() -> Void {
         //DFProfile();
         // Don't play this repeated FX if the value is capped and the player is idling at the current maximum.
         if this.GetNeedValue() < this.GetNeedMax() {
-            RegisterDFDelayCallback(this.DelaySystem, InsufficientNeedRepeatFXDelayCallback.Create(this), this.insufficientNeedRepeatFXDelayID, this.Settings.needNegativeEffectsRepeatFrequencyModerateInRealTimeSeconds + this.GetRandomRepeatCallbackOffsetTime());
+            RegisterDFDelayCallback(this.delaySystem, InsufficientNeedRepeatFXDelayCallback.Create(this), this.insufficientNeedRepeatFXDelayID, this.Settings.needNegativeEffectsRepeatFrequencyModerateInRealTimeSeconds + this.GetRandomRepeatCallbackOffsetTime());
         }
     }
 
@@ -1506,35 +1506,35 @@ public abstract class DFNeedSystemBase extends DFSystem {
         //DFProfile();
         // Don't play this repeated FX if the value is capped and the player is idling at the current maximum.
         if this.GetNeedValue() < this.GetNeedMax() {
-            RegisterDFDelayCallback(this.DelaySystem, InsufficientNeedRepeatFXDelayCallback.Create(this), this.insufficientNeedRepeatFXDelayID, this.Settings.needNegativeEffectsRepeatFrequencySevereInRealTimeSeconds + this.GetRandomRepeatCallbackOffsetTime());
+            RegisterDFDelayCallback(this.delaySystem, InsufficientNeedRepeatFXDelayCallback.Create(this), this.insufficientNeedRepeatFXDelayID, this.Settings.needNegativeEffectsRepeatFrequencySevereInRealTimeSeconds + this.GetRandomRepeatCallbackOffsetTime());
         }
     }
 
     private final func RegisterContextuallyDelayedNeedValueChange() -> Void {
         //DFProfile();
-        RegisterDFDelayCallback(this.DelaySystem, ContextuallyDelayedNeedValueChangeDelayCallback.Create(this), this.contextuallyDelayedNeedValueChangeDelayID, this.contextuallyDelayedNeedValueChangeDelayInterval);
+        RegisterDFDelayCallback(this.delaySystem, ContextuallyDelayedNeedValueChangeDelayCallback.Create(this), this.contextuallyDelayedNeedValueChangeDelayID, this.contextuallyDelayedNeedValueChangeDelayInterval);
     }
 
     private final func RegisterSceneTierChangedCheckFXCallback() -> Void {
         //DFProfile();
-        RegisterDFDelayCallback(this.DelaySystem, SceneTierChangedCheckFXCallback.Create(this), this.sceneTierChangedCheckFXDelayID, this.sceneTierChangedCheckFXDelayInterval);
+        RegisterDFDelayCallback(this.delaySystem, SceneTierChangedCheckFXCallback.Create(this), this.sceneTierChangedCheckFXDelayID, this.sceneTierChangedCheckFXDelayInterval);
     }
 
     public final func RegisterStatusEffectRefreshDebounceCallback() -> Void {
         //DFProfile();
         // Allow restart to cancel previous requests. Applying Status Effects is async to the rest of the system, this helps prevent these requests
         // from stacking up and resulting in multiple effects when only one should apply.
-        RegisterDFDelayCallback(this.DelaySystem, StatusEffectRefreshDebounceCallback.Create(this), this.statusEffectRefreshDebounceDelayID, this.statusEffectRefreshDebounceDelayInterval, true);
+        RegisterDFDelayCallback(this.delaySystem, StatusEffectRefreshDebounceCallback.Create(this), this.statusEffectRefreshDebounceDelayID, this.statusEffectRefreshDebounceDelayInterval, true);
     }
 
     public final func RegisterPlayerDeathCallback() -> Void {
         //DFProfile();
-        RegisterDFDelayCallback(this.DelaySystem, PlayerDeathCallback.Create(this), this.playerDeathDelayID, this.playerDeathDelayInterval);
+        RegisterDFDelayCallback(this.delaySystem, PlayerDeathCallback.Create(this), this.playerDeathDelayID, this.playerDeathDelayInterval);
     }
 
     public final func RegisterPostPlayerDeathCallback() -> Void {
         //DFProfile();
-        RegisterDFDelayCallback(this.DelaySystem, PostPlayerDeathCallback.Create(this), this.postPlayerDeathDelayID, this.postPlayerDeathDelayInterval);
+        RegisterDFDelayCallback(this.delaySystem, PostPlayerDeathCallback.Create(this), this.postPlayerDeathDelayID, this.postPlayerDeathDelayInterval);
     }
 
     //
@@ -1542,7 +1542,7 @@ public abstract class DFNeedSystemBase extends DFSystem {
     //
     public final func UnregisterUpdateCallback() -> Void {
         //DFProfile();
-        UnregisterDFDelayCallback(this.DelaySystem, this.updateDelayID);
+        UnregisterDFDelayCallback(this.delaySystem, this.updateDelayID);
     }
 
     public final func UnregisterAllNeedFXCallbacks() -> Void {
@@ -1555,32 +1555,32 @@ public abstract class DFNeedSystemBase extends DFSystem {
 
     private final func UnregisterNeedStageChangeFXStartCallback() -> Void {
         //DFProfile();
-        UnregisterDFDelayCallback(this.DelaySystem, this.needStageChangeFXStartDelayID);
+        UnregisterDFDelayCallback(this.delaySystem, this.needStageChangeFXStartDelayID);
     }
 
     private final func UnregisterInsufficientNeedRepeatFXCallback() -> Void {
         //DFProfile();
-        UnregisterDFDelayCallback(this.DelaySystem, this.insufficientNeedRepeatFXDelayID);
+        UnregisterDFDelayCallback(this.delaySystem, this.insufficientNeedRepeatFXDelayID);
     }
 
     private final func UnregisterContextuallyDelayedNeedValueChange() -> Void {
         //DFProfile();
-        UnregisterDFDelayCallback(this.DelaySystem, this.contextuallyDelayedNeedValueChangeDelayID);
+        UnregisterDFDelayCallback(this.delaySystem, this.contextuallyDelayedNeedValueChangeDelayID);
     }
 
     private final func UnregisterSceneTierChangedCheckFXCallback() -> Void {
         //DFProfile();
-        UnregisterDFDelayCallback(this.DelaySystem, this.sceneTierChangedCheckFXDelayID);
+        UnregisterDFDelayCallback(this.delaySystem, this.sceneTierChangedCheckFXDelayID);
     }
 
     public final func UnregisterStatusEffectRefreshDebounceCallback() -> Void {
         //DFProfile();
-        UnregisterDFDelayCallback(this.DelaySystem, this.statusEffectRefreshDebounceDelayID);
+        UnregisterDFDelayCallback(this.delaySystem, this.statusEffectRefreshDebounceDelayID);
     }
 
     private final func UnregisterPlayerDeathCallback() -> Void {
         //DFProfile();
-        UnregisterDFDelayCallback(this.DelaySystem, this.playerDeathDelayID);
+        UnregisterDFDelayCallback(this.delaySystem, this.playerDeathDelayID);
     }
 
     //  Callback Handlers

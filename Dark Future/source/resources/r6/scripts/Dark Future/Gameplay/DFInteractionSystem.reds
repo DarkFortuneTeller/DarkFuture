@@ -218,8 +218,8 @@ public final class DFInteractionSystem extends DFSystem {
     private let RelaxActionSystem: ref<DFRelaxActionSystem>;
     //#ENDIF FEATURE:RELAX
 
-    private let QuestsSystem: ref<QuestsSystem>;
-    private let BlackboardSystem: ref<BlackboardSystem>;
+    private let questsSystem: ref<QuestsSystem>;
+    private let blackboardSystem: ref<BlackboardSystem>;
     private let UIInteractionsBlackboard: ref<IBlackboard>;
 
     // Choice Detection
@@ -452,13 +452,13 @@ public final class DFInteractionSystem extends DFSystem {
         this.RelaxActionSystem = DFRelaxActionSystem.GetInstance(gameInstance);
         //#ENDIF FEATURE:RELAX
 
-        this.BlackboardSystem = GameInstance.GetBlackboardSystem(gameInstance);
-        this.QuestsSystem = GameInstance.GetQuestsSystem(gameInstance);
+        this.blackboardSystem = GameInstance.GetBlackboardSystem(gameInstance);
+        this.questsSystem = GameInstance.GetQuestsSystem(gameInstance);
     }
 
     private final func GetBlackboards(attachedPlayer: ref<PlayerPuppet>) -> Void {
         //DFProfile();
-        this.UIInteractionsBlackboard = this.BlackboardSystem.Get(GetAllBlackboardDefs().UIInteractions);
+        this.UIInteractionsBlackboard = this.blackboardSystem.Get(GetAllBlackboardDefs().UIInteractions);
     }
 
     public final func UnregisterAllDelayCallbacks() -> Void {
@@ -1366,7 +1366,7 @@ public final class DFInteractionSystem extends DFSystem {
     //  Humanity Loss - Interactions and Quest Updates
     //
     private final func HandleIsHumanityLossRestoreChoice(captionParts: array<ref<InteractionChoiceCaptionPart>>, choiceCaption: String, choiceIconName: CName) -> Void {
-        let onMetro: Bool = this.QuestsSystem.GetFact(this.questFact_MetroSelectedTrack) > 0;
+        let onMetro: Bool = this.questsSystem.GetFact(this.questFact_MetroSelectedTrack) > 0;
 
         // Meditation
         if Equals(choiceIconName, n"Sit") && Equals(choiceCaption, GetLocalizedTextByKey(this.locKey_Interaction_Meditate)) {
@@ -1426,9 +1426,9 @@ public final class DFInteractionSystem extends DFSystem {
             this.HumanityLossConditionSystem.IncreaseHumanityLoss(DFHumanityLossCostType.OneTimeEventPivotal);
 
         } else if this.JournalEntryUpdateEquals(journalEntryUpdate, this.journalEntryUpdate_Cross_sq023) {
-            if this.QuestsSystem.GetFact(n"sq023_telem_bd_not_nailing") == 1 {
+            if this.questsSystem.GetFact(n"sq023_telem_bd_not_nailing") == 1 {
                 this.HumanityLossConditionSystem.IncreaseHumanityLoss(DFHumanityLossCostType.OneTimeEventMinor);
-            } else if this.QuestsSystem.GetFact(n"sq023_telem_bd_yes_nailing") == 1 {
+            } else if this.questsSystem.GetFact(n"sq023_telem_bd_yes_nailing") == 1 {
                 this.HumanityLossConditionSystem.IncreaseHumanityLoss(DFHumanityLossCostType.OneTimeEventMajor);
             }
 
@@ -1487,13 +1487,13 @@ public final class DFInteractionSystem extends DFSystem {
 
     private final func RegisterClearLastAttemptedChoiceForFXCheckCallback() -> Void {
         //DFProfile();
-        RegisterDFDelayCallback(this.DelaySystem, DFInteractionSystemClearLastAttemptedChoiceForFXCheckCallback.Create(), this.clearLastAttemptedChoiceForFXCheckDelayID, this.clearLastAttemptedChoiceForFXCheckDelayInterval);
+        RegisterDFDelayCallback(this.delaySystem, DFInteractionSystemClearLastAttemptedChoiceForFXCheckCallback.Create(), this.clearLastAttemptedChoiceForFXCheckDelayID, this.clearLastAttemptedChoiceForFXCheckDelayInterval);
     }
 
     //#IF FEATURE:NERVE
     private final func RegisterSmokePromptDebounceCallback() -> Void {
         //DFProfile();
-        RegisterDFDelayCallback(this.DelaySystem, DFInteractionSystemSmokeChoiceDebounceCallback.Create(), this.smokePromptDebounceDelayID, this.smokePromptDebounceDelayInterval);
+        RegisterDFDelayCallback(this.delaySystem, DFInteractionSystemSmokeChoiceDebounceCallback.Create(), this.smokePromptDebounceDelayID, this.smokePromptDebounceDelayInterval);
     }
     //#ENDIF FEATURE:NERVE
 
@@ -1512,13 +1512,13 @@ public final class DFInteractionSystem extends DFSystem {
 
     private final func UnregisterClearLastAttemptedChoiceForFXCheckCallback() -> Void {
         //DFProfile();
-        UnregisterDFDelayCallback(this.DelaySystem, this.clearLastAttemptedChoiceForFXCheckDelayID);
+        UnregisterDFDelayCallback(this.delaySystem, this.clearLastAttemptedChoiceForFXCheckDelayID);
     }
 
     //#IF FEATURE:NERVE
     private final func UnregisterSmokePromptDebounceCallback() -> Void {
         //DFProfile();
-        UnregisterDFDelayCallback(this.DelaySystem, this.smokePromptDebounceDelayID);
+        UnregisterDFDelayCallback(this.delaySystem, this.smokePromptDebounceDelayID);
     }
     //#ENDIF FEATURE:NERVE
 }

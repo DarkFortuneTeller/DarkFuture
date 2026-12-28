@@ -1138,23 +1138,23 @@ public final func DFBarProgressAnim(animatingObject: inkWidgetRef, barStartSize:
 }
 
 public class DFProgressionNotificationBarAnimFinishDelay extends DFDelayCallback {
-    public let ProgressionNotification: wref<ProgressionNotification>;
+    public let progressionNotification: wref<ProgressionNotification>;
 
-    public static func Create(ProgressionNotification: wref<ProgressionNotification>) -> ref<DFDelayCallback> {
+    public static func Create(progressionNotification: wref<ProgressionNotification>) -> ref<DFDelayCallback> {
         //DFProfile();
         let self: ref<DFProgressionNotificationBarAnimFinishDelay> = new DFProgressionNotificationBarAnimFinishDelay();
-        self.ProgressionNotification = ProgressionNotification;
+        self.progressionNotification = progressionNotification;
         return self;
     }
 
     public func InvalidateDelayID() -> Void {
         //DFProfile();
-        this.ProgressionNotification.DFProgressionNotificationBarAnimFinishDelayID = GetInvalidDelayID();
+        this.progressionNotification.DFProgressionNotificationBarAnimFinishDelayID = GetInvalidDelayID();
     }
 
     public func Callback() -> Void {
         //DFProfile();
-        this.ProgressionNotification.PlayAnim(n"outro");
+        this.progressionNotification.PlayAnim(n"outro");
     }
 }
 

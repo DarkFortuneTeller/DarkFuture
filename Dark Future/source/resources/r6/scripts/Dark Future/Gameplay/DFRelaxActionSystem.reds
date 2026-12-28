@@ -376,9 +376,9 @@ class DFRelaxActionSystemEventListener extends DFSystemEventListener {
 }
 
 public final class DFRelaxActionSystem extends DFSystem {
-    private let QuestsSystem: ref<QuestsSystem>;
+    private let questsSystem: ref<QuestsSystem>;
     private let UIInventorySystem: ref<UIInventoryScriptableSystem>;
-    private let TransactionSystem: ref<TransactionSystem>;
+    private let transactionSystem: ref<TransactionSystem>;
     private let AnimationService: ref<DFAnimationService>;
     private let GameStateService: ref<DFGameStateService>;
     private let BiocorruptionCondition: ref<DFBiocorruptionConditionSystem>;
@@ -447,8 +447,8 @@ public final class DFRelaxActionSystem extends DFSystem {
         //DFProfile();
         let gameInstance: GameInstance = GetGameInstance();
         this.UIInventorySystem = GameInstance.GetScriptableSystemsContainer(gameInstance).Get(NameOf<UIInventoryScriptableSystem>()) as UIInventoryScriptableSystem;
-        this.QuestsSystem = GameInstance.GetQuestsSystem(gameInstance);
-        this.TransactionSystem = GameInstance.GetTransactionSystem(gameInstance);
+        this.questsSystem = GameInstance.GetQuestsSystem(gameInstance);
+        this.transactionSystem = GameInstance.GetTransactionSystem(gameInstance);
         this.AnimationService = DFAnimationService.GetInstance(gameInstance);
         this.GameStateService = DFGameStateService.GetInstance(gameInstance);
         this.BiocorruptionCondition = DFBiocorruptionConditionSystem.GetInstance(gameInstance);
@@ -554,7 +554,7 @@ public final class DFRelaxActionSystem extends DFSystem {
     public final func ForceStopRelaxActionMode() -> Void {
         //DFProfile();
         // Call when an interrupting event should gracefully shut down the Relax Action scene and choice prompts.
-        this.QuestsSystem.SetFact(this.GetForceShutdownActionFact(), 1);
+        this.questsSystem.SetFact(this.GetForceShutdownActionFact(), 1);
     }
 
     //
@@ -945,7 +945,7 @@ public final class DFRelaxActionSystem extends DFSystem {
             this.EvaluateInventory();
 
             // Allow the scene to continue.
-            this.QuestsSystem.SetFact(this.GetEvaluateInventoryFact(), 0);
+            this.questsSystem.SetFact(this.GetEvaluateInventoryFact(), 0);
         }
     }
 
@@ -953,15 +953,15 @@ public final class DFRelaxActionSystem extends DFSystem {
         //DFProfile();
         let outList: array<wref<gameItemData>>;
         let cachedItem: DFRelaxActionItemUseCachedItem;
-        this.TransactionSystem.GetItemListByTag(this.player, tag, outList);
+        this.transactionSystem.GetItemListByTag(this.player, tag, outList);
 
         if ArraySize(outList) > 0 {
             // TODO - Sort by best, worst
-            this.QuestsSystem.SetFact(hasItemTypeFact, 1);
-            this.QuestsSystem.SetFact(this.GetHasAnyItemFact(), 1);
-            this.QuestsSystem.SetFact(hasItemTypeCategoryFact, 1);
+            this.questsSystem.SetFact(hasItemTypeFact, 1);
+            this.questsSystem.SetFact(this.GetHasAnyItemFact(), 1);
+            this.questsSystem.SetFact(hasItemTypeCategoryFact, 1);
             if NotEquals(hasItemTypeSubcategoryFact, n"") {
-                this.QuestsSystem.SetFact(hasItemTypeSubcategoryFact, 1);
+                this.questsSystem.SetFact(hasItemTypeSubcategoryFact, 1);
             }
 
             cachedItem.tdbid = outList[0].GetID().GetTDBID();
@@ -987,10 +987,10 @@ public final class DFRelaxActionSystem extends DFSystem {
         //DFProfile();
         if value > 0 {
             this.animPlaybackCountRemaining = 1;
-            this.QuestsSystem.SetFact(this.GetAnimPlaybackCountRemainingFact(), 1);
+            this.questsSystem.SetFact(this.GetAnimPlaybackCountRemainingFact(), 1);
 
             // Allow the graph to continue.
-            this.QuestsSystem.SetFact(this.GetSetForceLastPlaybackActionFact(), 0);
+            this.questsSystem.SetFact(this.GetSetForceLastPlaybackActionFact(), 0);
         }
     }
 
@@ -998,10 +998,10 @@ public final class DFRelaxActionSystem extends DFSystem {
         //DFProfile();
         if value > 0 {
             this.animPlaybackCountRemaining = 0;
-            this.QuestsSystem.SetFact(this.GetAnimPlaybackCountRemainingFact(), 0);
+            this.questsSystem.SetFact(this.GetAnimPlaybackCountRemainingFact(), 0);
 
             // Allow the graph to continue.
-            this.QuestsSystem.SetFact(this.GetClearPlaybackCountActionFact(), 0);
+            this.questsSystem.SetFact(this.GetClearPlaybackCountActionFact(), 0);
         }
     }
 
@@ -1016,7 +1016,7 @@ public final class DFRelaxActionSystem extends DFSystem {
 
             GameInstance.GetUISystem(GetGameInstance()).QueueEvent(notificationEvent);
 
-            this.QuestsSystem.SetFact(this.GetDisplayNoItemMessageActionFact(), 0);
+            this.questsSystem.SetFact(this.GetDisplayNoItemMessageActionFact(), 0);
         }
     }
 
@@ -1124,7 +1124,7 @@ public final class DFRelaxActionSystem extends DFSystem {
 
         if cannotPlay {
             // Failsafe
-            this.QuestsSystem.SetFact(this.GetConsumeItemFact(), 0);
+            this.questsSystem.SetFact(this.GetConsumeItemFact(), 0);
             // TODO - Show warning
             let invalidAnim: DFAnimDatum;
             return invalidAnim;
@@ -1136,7 +1136,7 @@ public final class DFRelaxActionSystem extends DFSystem {
     private final func SetUpDataAndQueueAnimForItem(itemTDBID: TweakDBID) {
         //DFProfile();
         if !ItemID.IsValid(ItemID.FromTDBID(itemTDBID)) {
-            this.QuestsSystem.SetFact(this.GetConsumeItemFact(), 0);
+            this.questsSystem.SetFact(this.GetConsumeItemFact(), 0);
             return;
         }
 
@@ -1150,7 +1150,7 @@ public final class DFRelaxActionSystem extends DFSystem {
             } else {
                 // This is a new item, start from the beginning.
                 this.animPlaybackCountRemaining = anim.consumableAnimData.maxPlaybackCount;
-                this.QuestsSystem.SetFact(this.GetAnimPlaybackCountRemainingFact(), this.animPlaybackCountRemaining);
+                this.questsSystem.SetFact(this.GetAnimPlaybackCountRemainingFact(), this.animPlaybackCountRemaining);
             }
 
             this.lastConsumedTDBID = itemTDBID;
@@ -1166,7 +1166,7 @@ public final class DFRelaxActionSystem extends DFSystem {
 
         if !this.Settings.relaxActionEnableMultiStepConsumption {
             this.animPlaybackCountRemaining = 1;
-            this.QuestsSystem.SetFact(this.GetAnimPlaybackCountRemainingFact(), 1);
+            this.questsSystem.SetFact(this.GetAnimPlaybackCountRemainingFact(), 1);
         }
 
         if this.animPlaybackCountRemaining > 0 {
@@ -1198,7 +1198,7 @@ public final class DFRelaxActionSystem extends DFSystem {
         }
 
         // Allow the scene graph to continue.
-        this.QuestsSystem.SetFact(n"df_fact_immersive_item_consume", 0);
+        this.questsSystem.SetFact(n"df_fact_immersive_item_consume", 0);
     }
 
     private final func OnDanceFactSet(value: Int32) -> Void {
@@ -1220,7 +1220,7 @@ public final class DFRelaxActionSystem extends DFSystem {
 
             //this.player.GetStimBroadcasterComponent().CreateStimRequest(gamedataStimType.SpreadFear, 5.0, 10.0);
 
-            this.QuestsSystem.SetFact(this.GetDanceStartFact(), 0);
+            this.questsSystem.SetFact(this.GetDanceStartFact(), 0);
         }
     }
 
@@ -1228,7 +1228,7 @@ public final class DFRelaxActionSystem extends DFSystem {
         //DFProfile();
         if value == 1 {
             ItemActionsHelper.ConsumeItem(this.player, ItemID.FromTDBID(t"Items.braindances_LizziesBDs"), true);
-            this.QuestsSystem.SetFact(this.GetPlayBraindanceFact(), 0);
+            this.questsSystem.SetFact(this.GetPlayBraindanceFact(), 0);
         }
     }
 
@@ -1237,18 +1237,18 @@ public final class DFRelaxActionSystem extends DFSystem {
         if value == 1 {
             // Dance
             if this.BiocorruptionCondition.GetHasEuphoria() && !this.player.m_pocketRadio.IsRestricted() && !this.danceAllowedSetThisSession {
-                this.QuestsSystem.SetFact(this.GetCanDanceFact(), 1);
+                this.questsSystem.SetFact(this.GetCanDanceFact(), 1);
                 this.danceAllowedSetThisSession = true;
             } else {
-                this.QuestsSystem.SetFact(this.GetCanDanceFact(), 0);
+                this.questsSystem.SetFact(this.GetCanDanceFact(), 0);
                 this.danceAllowedSetThisSession = true;
             }
 
             // Lizzie's Braindances
             if this.IsLizziesBDsInstalled() {
-                this.QuestsSystem.SetFact(this.GetCanPlayBraindanceFact(), 1);
+                this.questsSystem.SetFact(this.GetCanPlayBraindanceFact(), 1);
             } else {
-                this.QuestsSystem.SetFact(this.GetCanPlayBraindanceFact(), 0);
+                this.questsSystem.SetFact(this.GetCanPlayBraindanceFact(), 0);
             }
 
             this.EvaluateInventory();
@@ -1256,7 +1256,7 @@ public final class DFRelaxActionSystem extends DFSystem {
             this.player.m_pocketRadio.DFSetRestrictionOverride(true);
 
             // Allow the graph to continue.
-            this.QuestsSystem.SetFact(this.GetRelaxActionEvaluateOptionsFact(), 0);
+            this.questsSystem.SetFact(this.GetRelaxActionEvaluateOptionsFact(), 0);
         }
     }
 
@@ -1280,12 +1280,12 @@ public final class DFRelaxActionSystem extends DFSystem {
     public final func DecrementAnimPlaybackCountRemaining() -> Void {
         //DFProfile();
         this.animPlaybackCountRemaining -= 1;
-        this.QuestsSystem.SetFact(this.GetAnimPlaybackCountRemainingFact(), this.animPlaybackCountRemaining);
+        this.questsSystem.SetFact(this.GetAnimPlaybackCountRemainingFact(), this.animPlaybackCountRemaining);
     }
 
     public final func GetInRelaxActionMode() -> Bool {
         //DFProfile();
-        return this.QuestsSystem.GetFact(this.GetRelaxActionModeFact()) > 0;
+        return this.questsSystem.GetFact(this.GetRelaxActionModeFact()) > 0;
     }
 
     private final func IsPlayerInAllowedStateForRelaxActionModeEnterAndShowMessage() -> Bool {
@@ -1353,10 +1353,10 @@ public final class DFRelaxActionSystem extends DFSystem {
             isUploadingQuickhacks ||
             isPlayerPursuedByNCPD {
                 // Show message
-                let UISystem: ref<UISystem> = GameInstance.GetUISystem(GetGameInstance());
+                let uiSystem: ref<UISystem> = GameInstance.GetUISystem(GetGameInstance());
                 let notificationEvent: ref<UIInGameNotificationEvent> = new UIInGameNotificationEvent();
                 notificationEvent.m_notificationType = UIInGameNotificationType.ActionRestriction;
-                UISystem.QueueEvent(notificationEvent);
+                uiSystem.QueueEvent(notificationEvent);
         }
 
         if validGameState &&
@@ -1428,62 +1428,62 @@ public final class DFRelaxActionSystem extends DFSystem {
         DFLog(this, "[~][~][~][~][~][~][~][~][~][~]");
 
         if this.IsPlayerInAllowedStateForRelaxActionModeEnterAndShowMessage() {
-            this.QuestsSystem.SetFact(this.GetRelaxActionModeFact(), 1);
+            this.questsSystem.SetFact(this.GetRelaxActionModeFact(), 1);
         }
     }
 
     private final func InvalidateAllItemFlagFacts() -> Void {
         //DFProfile();
-        this.QuestsSystem.SetFact(this.GetHasAnyItemFact(), 0);
+        this.questsSystem.SetFact(this.GetHasAnyItemFact(), 0);
 
-        this.QuestsSystem.SetFact(this.GetHasAnyFoodFact(), 0);
-        this.QuestsSystem.SetFact(this.GetHasAnyDrinkFact(), 0);
-        this.QuestsSystem.SetFact(this.GetHasAnyViceFact(), 0);
-        this.QuestsSystem.SetFact(this.GetHasAnyAlcoholFact(), 0);
-        this.QuestsSystem.SetFact(this.GetHasAnyNarcoticFact(), 0);
-        this.QuestsSystem.SetFact(this.GetHasAnyBoosterFact(), 0);
-        this.QuestsSystem.SetFact(this.GetHasAnyMedicationFact(), 0);
+        this.questsSystem.SetFact(this.GetHasAnyFoodFact(), 0);
+        this.questsSystem.SetFact(this.GetHasAnyDrinkFact(), 0);
+        this.questsSystem.SetFact(this.GetHasAnyViceFact(), 0);
+        this.questsSystem.SetFact(this.GetHasAnyAlcoholFact(), 0);
+        this.questsSystem.SetFact(this.GetHasAnyNarcoticFact(), 0);
+        this.questsSystem.SetFact(this.GetHasAnyBoosterFact(), 0);
+        this.questsSystem.SetFact(this.GetHasAnyMedicationFact(), 0);
 
-        this.QuestsSystem.SetFact(this.GetHasSpecialFoodFact(), 0);
-        this.QuestsSystem.SetFact(this.GetHasMealFact(), 0);
-        this.QuestsSystem.SetFact(this.GetHasSnackFact(), 0);
-        this.QuestsSystem.SetFact(this.GetHasJunkFoodFact(), 0);
+        this.questsSystem.SetFact(this.GetHasSpecialFoodFact(), 0);
+        this.questsSystem.SetFact(this.GetHasMealFact(), 0);
+        this.questsSystem.SetFact(this.GetHasSnackFact(), 0);
+        this.questsSystem.SetFact(this.GetHasJunkFoodFact(), 0);
 
-        this.QuestsSystem.SetFact(this.GetHasSpecialDrinkFact(), 0);
-        this.QuestsSystem.SetFact(this.GetHasWaterFact(), 0);
-        this.QuestsSystem.SetFact(this.GetHasTeaDecafFact(), 0);
-        this.QuestsSystem.SetFact(this.GetHasCoffeeFact(), 0);
-        this.QuestsSystem.SetFact(this.GetHasEnergyDrinkFact(), 0);
-        this.QuestsSystem.SetFact(this.GetHasSodaFact(), 0);
+        this.questsSystem.SetFact(this.GetHasSpecialDrinkFact(), 0);
+        this.questsSystem.SetFact(this.GetHasWaterFact(), 0);
+        this.questsSystem.SetFact(this.GetHasTeaDecafFact(), 0);
+        this.questsSystem.SetFact(this.GetHasCoffeeFact(), 0);
+        this.questsSystem.SetFact(this.GetHasEnergyDrinkFact(), 0);
+        this.questsSystem.SetFact(this.GetHasSodaFact(), 0);
 
-        this.QuestsSystem.SetFact(this.GetHasCigaretteFact(), 0);
+        this.questsSystem.SetFact(this.GetHasCigaretteFact(), 0);
 
-        this.QuestsSystem.SetFact(this.GetHasSpecialAlcoholFact(), 0);
-        this.QuestsSystem.SetFact(this.GetHasLiquorFact(), 0);
-        this.QuestsSystem.SetFact(this.GetHasWineFact(), 0);
-        this.QuestsSystem.SetFact(this.GetHasCocktailFact(), 0);
-        this.QuestsSystem.SetFact(this.GetHasBeerFact(), 0);
+        this.questsSystem.SetFact(this.GetHasSpecialAlcoholFact(), 0);
+        this.questsSystem.SetFact(this.GetHasLiquorFact(), 0);
+        this.questsSystem.SetFact(this.GetHasWineFact(), 0);
+        this.questsSystem.SetFact(this.GetHasCocktailFact(), 0);
+        this.questsSystem.SetFact(this.GetHasBeerFact(), 0);
 
-        this.QuestsSystem.SetFact(this.GetHasMrWhiteyFact(), 0);
-        this.QuestsSystem.SetFact(this.GetHasBlackLaceFact(), 0);
-        this.QuestsSystem.SetFact(this.GetHasGlitterFact(), 0);
-        this.QuestsSystem.SetFact(this.GetHasVanitolFact(), 0);
-        this.QuestsSystem.SetFact(this.Compatibility_GetHasJuiceFact(), 0);
+        this.questsSystem.SetFact(this.GetHasMrWhiteyFact(), 0);
+        this.questsSystem.SetFact(this.GetHasBlackLaceFact(), 0);
+        this.questsSystem.SetFact(this.GetHasGlitterFact(), 0);
+        this.questsSystem.SetFact(this.GetHasVanitolFact(), 0);
+        this.questsSystem.SetFact(this.Compatibility_GetHasJuiceFact(), 0);
 
-        this.QuestsSystem.SetFact(this.GetHasOlDonkeyFact(), 0);
-        this.QuestsSystem.SetFact(this.GetHasAssKickFact(), 0);
-        this.QuestsSystem.SetFact(this.GetHasJellytricityFact(), 0);
-        this.QuestsSystem.SetFact(this.GetHasRAMNugsFact(), 0);
-        this.QuestsSystem.SetFact(this.GetHasCapacityBoosterFact(), 0);
-        this.QuestsSystem.SetFact(this.GetHasStaminaBoosterFact(), 0);
-        this.QuestsSystem.SetFact(this.GetHasMemoryBoosterFact(), 0);
+        this.questsSystem.SetFact(this.GetHasOlDonkeyFact(), 0);
+        this.questsSystem.SetFact(this.GetHasAssKickFact(), 0);
+        this.questsSystem.SetFact(this.GetHasJellytricityFact(), 0);
+        this.questsSystem.SetFact(this.GetHasRAMNugsFact(), 0);
+        this.questsSystem.SetFact(this.GetHasCapacityBoosterFact(), 0);
+        this.questsSystem.SetFact(this.GetHasStaminaBoosterFact(), 0);
+        this.questsSystem.SetFact(this.GetHasMemoryBoosterFact(), 0);
 
-        this.QuestsSystem.SetFact(this.GetHasTraumaKitFact(), 0);
-        this.QuestsSystem.SetFact(this.GetHasImmunosuppressantFact(), 0);
-        this.QuestsSystem.SetFact(this.GetHasEmergencyCardioregulatorFact(), 0);
-        this.QuestsSystem.SetFact(this.GetHasExcelafinFact(), 0);
-        this.QuestsSystem.SetFact(this.GetHasAddiquitFact(), 0);
-        this.QuestsSystem.SetFact(this.GetHasEndotrisineFact(), 0);
+        this.questsSystem.SetFact(this.GetHasTraumaKitFact(), 0);
+        this.questsSystem.SetFact(this.GetHasImmunosuppressantFact(), 0);
+        this.questsSystem.SetFact(this.GetHasEmergencyCardioregulatorFact(), 0);
+        this.questsSystem.SetFact(this.GetHasExcelafinFact(), 0);
+        this.questsSystem.SetFact(this.GetHasAddiquitFact(), 0);
+        this.questsSystem.SetFact(this.GetHasEndotrisineFact(), 0);
     }
 
     //

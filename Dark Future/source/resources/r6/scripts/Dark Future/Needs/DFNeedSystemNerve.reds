@@ -233,7 +233,7 @@ class DFNerveSystemEventListener extends DFNeedSystemEventListener {
 }
 
 public final class DFNerveSystem extends DFNeedSystemBase {
-    private let StatPoolsSystem: ref<StatPoolsSystem>;
+    private let statPoolsSystem: ref<StatPoolsSystem>;
     private let HydrationSystem: ref<DFHydrationSystem>;
     private let NutritionSystem: ref<DFNutritionSystem>;
     private let EnergySystem: ref<DFEnergySystem>;
@@ -316,7 +316,7 @@ public final class DFNerveSystem extends DFNeedSystemBase {
         super.GetSystems();
 
         let gameInstance: GameInstance = GetGameInstance();
-        this.StatPoolsSystem = GameInstance.GetStatPoolsSystem(gameInstance);
+        this.statPoolsSystem = GameInstance.GetStatPoolsSystem(gameInstance);
         this.HydrationSystem = DFHydrationSystem.GetInstance(gameInstance);
         this.NutritionSystem = DFNutritionSystem.GetInstance(gameInstance);
         this.EnergySystem = DFEnergySystem.GetInstance(gameInstance);
@@ -1476,22 +1476,22 @@ public final class DFNerveSystem extends DFNeedSystemBase {
     //
     private final func RegisterDangerUpdateCallback() -> Void {
         //DFProfile();
-        RegisterDFDelayCallback(this.DelaySystem, DangerUpdateDelayCallback.Create(), this.dangerUpdateDelayID, this.dangerUpdateDelayInterval);
+        RegisterDFDelayCallback(this.delaySystem, DangerUpdateDelayCallback.Create(), this.dangerUpdateDelayID, this.dangerUpdateDelayInterval);
     }
 
     private final func RegisterNerveBreathingDangerTransitionCallback() -> Void {
         //DFProfile();
-        RegisterDFDelayCallback(this.DelaySystem, NerveBreathingDangerTransitionCallback.Create(), this.nerveBreathingDangerTransitionDelayID, this.nerveBreathingDangerTransitionDelayInterval);
+        RegisterDFDelayCallback(this.delaySystem, NerveBreathingDangerTransitionCallback.Create(), this.nerveBreathingDangerTransitionDelayID, this.nerveBreathingDangerTransitionDelayInterval);
     }
 
     private final func RegisterNerveRegenCallback() -> Void {
         //DFProfile();
-        RegisterDFDelayCallback(this.DelaySystem, NerveRegenCallback.Create(), this.nerveRegenDelayID, this.nerveRegenDelayInterval);
+        RegisterDFDelayCallback(this.delaySystem, NerveRegenCallback.Create(), this.nerveRegenDelayID, this.nerveRegenDelayInterval);
     }
 
     private final func RegisterRemoveNarcoticFXInitialCallback() -> Void {
         //DFProfile();
-        RegisterDFDelayCallback(this.DelaySystem, RemoveNarcoticFXCallback.Create(), this.removeNarcoticFXDelayID, this.removeNarcoticFXDelayInterval);
+        RegisterDFDelayCallback(this.delaySystem, RemoveNarcoticFXCallback.Create(), this.removeNarcoticFXDelayID, this.removeNarcoticFXDelayInterval);
     }
 
     //
@@ -1499,21 +1499,21 @@ public final class DFNerveSystem extends DFNeedSystemBase {
     //
     private final func UnregisterDangerUpdateCallback() -> Void {
         //DFProfile();
-        UnregisterDFDelayCallback(this.DelaySystem, this.dangerUpdateDelayID);
+        UnregisterDFDelayCallback(this.delaySystem, this.dangerUpdateDelayID);
     }
 
     private final func UnregisterNerveBreathingDangerTransitionCallback() -> Void {
         //DFProfile();
-        UnregisterDFDelayCallback(this.DelaySystem, this.nerveBreathingDangerTransitionDelayID);
+        UnregisterDFDelayCallback(this.delaySystem, this.nerveBreathingDangerTransitionDelayID);
     }
 
     private final func UnregisterNerveRegenCallback() -> Void {
         //DFProfile();
-        UnregisterDFDelayCallback(this.DelaySystem, this.nerveRegenDelayID);
+        UnregisterDFDelayCallback(this.delaySystem, this.nerveRegenDelayID);
     }
 
     private final func UnregisterRemoveNarcoticFXCallbacks() -> Void {
         //DFProfile();
-        UnregisterDFDelayCallback(this.DelaySystem, this.removeNarcoticFXDelayID);
+        UnregisterDFDelayCallback(this.delaySystem, this.removeNarcoticFXDelayID);
     }
 }

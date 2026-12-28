@@ -137,8 +137,8 @@ public final class DFBlackoutSystem extends DFSystem {
     private let AnimationService: ref<DFAnimationService>;
     private let GameStateService: ref<DFGameStateService>;
     private let NotificationService: ref<DFNotificationService>;
-    private let QuestsSystem: ref<QuestsSystem>;
-    private let AutoDriveSystem: ref<AutoDriveSystem>;
+    private let questsSystem: ref<QuestsSystem>;
+    private let autoDriveSystem: ref<AutoDriveSystem>;
     private let EnergySystem: ref<DFEnergySystem>;
     private let ImpairedDrivingSystem: ref<DFImpairedDrivingSystem>;
     private let blackoutMotorcycleSequenceFailsafeCounter: Int32 = 0;
@@ -195,8 +195,8 @@ public final class DFBlackoutSystem extends DFSystem {
         this.AnimationService = DFAnimationService.GetInstance(gameInstance);
         this.GameStateService = DFGameStateService.GetInstance(gameInstance);
         this.NotificationService = DFNotificationService.GetInstance(gameInstance);
-        this.QuestsSystem = gameInstance.GetQuestsSystem();
-        this.AutoDriveSystem = GameInstance.GetScriptableSystemsContainer(gameInstance).Get(NameOf<AutoDriveSystem>()) as AutoDriveSystem;
+        this.questsSystem = gameInstance.GetQuestsSystem();
+        this.autoDriveSystem = GameInstance.GetScriptableSystemsContainer(gameInstance).Get(NameOf<AutoDriveSystem>()) as AutoDriveSystem;
         this.EnergySystem = DFEnergySystem.GetInstance(gameInstance);
         this.ImpairedDrivingSystem = DFImpairedDrivingSystem.GetInstance(gameInstance);
     }
@@ -207,12 +207,12 @@ public final class DFBlackoutSystem extends DFSystem {
 
     private func RegisterListeners() -> Void {
         //DFProfile();
-        this.factListenerPlayBlackoutAnim = this.QuestsSystem.RegisterListener(this.GetStartBlackoutFactAction(), this, n"OnPlayBlackoutAnimFactChanged");
+        this.factListenerPlayBlackoutAnim = this.questsSystem.RegisterListener(this.GetStartBlackoutFactAction(), this, n"OnPlayBlackoutAnimFactChanged");
     }
 
     private func UnregisterListeners() -> Void {
         //DFProfile();
-        this.QuestsSystem.UnregisterListener(this.GetStartBlackoutFactAction(), this.factListenerPlayBlackoutAnim);
+        this.questsSystem.UnregisterListener(this.GetStartBlackoutFactAction(), this.factListenerPlayBlackoutAnim);
         this.factListenerPlayBlackoutAnim = 0u;
     }
 
@@ -256,12 +256,12 @@ public final class DFBlackoutSystem extends DFSystem {
         // we'll get that data back after the event and can re-queue it at that time.
         // TODO - Check Crash stack count
         if NotEquals(biocorruption.GetCrashQueued(), DFQueuedCrashType.None) && biocorruption.GetConditionLevel() > 1u {
-            this.QuestsSystem.SetFact(this.AnimationService.GetNextBlackoutShouldIncludeCrashFact(), 1);
+            this.questsSystem.SetFact(this.AnimationService.GetNextBlackoutShouldIncludeCrashFact(), 1);
 
             // If a Crash animation is already queued, unqueue it.
             this.AnimationService.UnqueuePendingCrashAnim();
         } else {
-            this.QuestsSystem.SetFact(this.AnimationService.GetNextBlackoutShouldIncludeCrashFact(), 0);
+            this.questsSystem.SetFact(this.AnimationService.GetNextBlackoutShouldIncludeCrashFact(), 0);
         }
         //#ELSE
         //this.QuestsSystem.SetFact(this.AnimationService.GetNextBlackoutShouldIncludeCrashFact(), 0);
@@ -375,13 +375,13 @@ public final class DFBlackoutSystem extends DFSystem {
                     return;
                 }
             } else if VehicleComponent.IsDriver(gameInstance, this.player) {
-                if this.AutoDriveSystem.GetAutodriveEnabled() {
-                    if this.AutoDriveSystem.GetAutodriveIsDelamain() {
+                if this.autoDriveSystem.GetAutodriveEnabled() {
+                    if this.autoDriveSystem.GetAutodriveIsDelamain() {
                         DFLog(this, "    In a Delamain! Checking again.");
                         this.RegisterContextuallyDelayedBlackoutAnimation();
                     } else {
                         DFLog(this, "    In a vehicle (moving) with AutoDrive; stopping vehicle and starting sequence!");
-                        this.AutoDriveSystem.SetAutodriveEnabled(false);
+                        this.autoDriveSystem.SetAutodriveEnabled(false);
                         vehicleObj.ForceBrakesUntilStoppedOrFor(4.0);
                         blackoutAnim.type = DFBlackoutAnimType.AutoDrive;
                         this.AnimationService.QueueBlackoutAnim(blackoutAnim);
@@ -447,7 +447,7 @@ public final class DFBlackoutSystem extends DFSystem {
             let calculatedFutureHours: DFFutureHoursData = DFInteractionSystem.Get().GetCalculatedValuesForFutureHours(DFTimeSkipType.Blackout, GameTime.Hours(GameInstance.GetTimeSystem(GetGameInstance()).GetGameTime()));
 
             // "Sleep"
-            let hoursSlept: Int32 = this.QuestsSystem.GetFact(this.GetLastBlackoutHoursSleptFact());
+            let hoursSlept: Int32 = this.questsSystem.GetFact(this.GetLastBlackoutHoursSleptFact());
             let tsd: DFTimeSkipData;
             tsd.hoursSkipped = hoursSlept;
             tsd.targetNeedValues = calculatedFutureHours.futureNeedsData[hoursSlept - 1];
@@ -484,15 +484,15 @@ public final class DFBlackoutSystem extends DFSystem {
 
         if !this.IsPlayerInAllowedStateForForcedBikeDismountBlackoutAnimation() {
             DFLog(this, "    Player in invalid state after dismount (such as swimming); playing alternative anim!");
-            this.QuestsSystem.SetFact(this.GetBlackoutForceBikeDismountAnimValidityStateFact(), EnumInt<DFBlackoutBikeDismountAnimType>(DFBlackoutBikeDismountAnimType.Limited));
+            this.questsSystem.SetFact(this.GetBlackoutForceBikeDismountAnimValidityStateFact(), EnumInt<DFBlackoutBikeDismountAnimType>(DFBlackoutBikeDismountAnimType.Limited));
 
         } else if this.AnimationService.IsFloorTooSteep() || !this.PlayerHasSpaceBehind(0.90, 1.50, 1.25) || this.IsCliffBehind() {
             DFLog(this, "    Floor too steep or no room behind; playing blocked anim!");
-            this.QuestsSystem.SetFact(this.GetBlackoutForceBikeDismountAnimValidityStateFact(), EnumInt<DFBlackoutBikeDismountAnimType>(DFBlackoutBikeDismountAnimType.Blocked));
+            this.questsSystem.SetFact(this.GetBlackoutForceBikeDismountAnimValidityStateFact(), EnumInt<DFBlackoutBikeDismountAnimType>(DFBlackoutBikeDismountAnimType.Blocked));
 
         } else {
             DFLog(this, "    Playing full anim!");
-            this.QuestsSystem.SetFact(this.GetBlackoutForceBikeDismountAnimValidityStateFact(), EnumInt<DFBlackoutBikeDismountAnimType>(DFBlackoutBikeDismountAnimType.Full));
+            this.questsSystem.SetFact(this.GetBlackoutForceBikeDismountAnimValidityStateFact(), EnumInt<DFBlackoutBikeDismountAnimType>(DFBlackoutBikeDismountAnimType.Full));
         }
 
         let blackoutAnim: DFBlackoutAnimDatum;
@@ -719,8 +719,8 @@ public final class DFBlackoutSystem extends DFSystem {
 
     public final func Play(anim: DFBlackoutAnimDatum) -> Void {
         //DFProfile();
-        this.QuestsSystem.SetFact(this.GetFullBlackoutAnimSubtypeFactAction(), EnumInt<DFBlackoutAnimFullSubtype>(anim.subType));
-        this.QuestsSystem.SetFact(this.GetStartBlackoutFactAction(), EnumInt<DFBlackoutAnimType>(anim.type));
+        this.questsSystem.SetFact(this.GetFullBlackoutAnimSubtypeFactAction(), EnumInt<DFBlackoutAnimFullSubtype>(anim.subType));
+        this.questsSystem.SetFact(this.GetStartBlackoutFactAction(), EnumInt<DFBlackoutAnimType>(anim.type));
     }
 
     private final func GetFullBlackoutAnimSubtypeFactAction() -> CName {
@@ -745,21 +745,21 @@ public final class DFBlackoutSystem extends DFSystem {
 
     private final func RegisterContextuallyDelayedBlackoutAnimation() -> Void {
         //DFProfile();
-        RegisterDFDelayCallback(this.DelaySystem, ContextuallyDelayedBlackoutAnimationDelayCallback.Create(), this.contextuallyDelayedBlackoutAnimationDelayID, this.contextuallyDelayedBlackoutAnimationDelayInterval);
+        RegisterDFDelayCallback(this.delaySystem, ContextuallyDelayedBlackoutAnimationDelayCallback.Create(), this.contextuallyDelayedBlackoutAnimationDelayID, this.contextuallyDelayedBlackoutAnimationDelayInterval);
     }
 
     private final func RegisterBlackoutForceBikeDismountCheckAnimValidity() -> Void {
         //DFProfile();
-        RegisterDFDelayCallback(this.DelaySystem, BlackoutForceBikeDismountRecheckAnimValidityDelayCallback.Create(), this.blackoutForceBikeDismountRecheckAnimValidityDelayID, this.blackoutForceBikeDismountRecheckAnimValidityDelayInterval);
+        RegisterDFDelayCallback(this.delaySystem, BlackoutForceBikeDismountRecheckAnimValidityDelayCallback.Create(), this.blackoutForceBikeDismountRecheckAnimValidityDelayID, this.blackoutForceBikeDismountRecheckAnimValidityDelayInterval);
     }
 
     private final func UnregisterContextuallyDelayedBlackoutAnimation() -> Void {
         //DFProfile();
-        UnregisterDFDelayCallback(this.DelaySystem, this.contextuallyDelayedBlackoutAnimationDelayID);
+        UnregisterDFDelayCallback(this.delaySystem, this.contextuallyDelayedBlackoutAnimationDelayID);
     }
 
     private final func UnregisterBlackoutForceBikeDismountRecheckAnimValidity() -> Void {
         //DFProfile();
-        UnregisterDFDelayCallback(this.DelaySystem, this.blackoutForceBikeDismountRecheckAnimValidityDelayID);
+        UnregisterDFDelayCallback(this.delaySystem, this.blackoutForceBikeDismountRecheckAnimValidityDelayID);
     }
 }

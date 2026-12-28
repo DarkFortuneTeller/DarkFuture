@@ -586,10 +586,10 @@ public final class DFPlayerStateService extends DFSystem {
     private let isReconcilingStatusEffects: Bool;
     private let repeatStatusEffectReconciliationOnComplete: Bool;
 
-    private let BlackboardSystem: ref<BlackboardSystem>;
-    private let PreventionSystem: ref<PreventionSystem>;
-    private let StatPoolsSystem: ref<StatPoolsSystem>;
-    private let QuestsSystem: ref<QuestsSystem>;
+    private let blackboardSystem: ref<BlackboardSystem>;
+    private let preventionSystem: ref<PreventionSystem>;
+    private let statPoolsSystem: ref<StatPoolsSystem>;
+    private let questsSystem: ref<QuestsSystem>;
     private let MainSystem: ref<DFMainSystem>;
     private let HydrationSystem: ref<DFHydrationSystem>;
     private let NutritionSystem: ref<DFNutritionSystem>;
@@ -598,7 +598,7 @@ public final class DFPlayerStateService extends DFSystem {
 
     //#IF FEATURE:NERVE
     private let NerveSystem: ref<DFNerveSystem>;
-    private let AudioSystem: ref<AudioSystem>;
+    private let audioSystem: ref<AudioSystem>;
     //#ENDIF FEATURE:NERVE
 
     //#IF FEATURE:ADDICTIONS
@@ -700,8 +700,8 @@ public final class DFPlayerStateService extends DFSystem {
     private func GetBlackboards(attachedPlayer: ref<PlayerPuppet>) -> Void {
         //DFProfile();
         this.BlackboardDefs = GetAllBlackboardDefs();
-        this.PSMBlackboard = this.BlackboardSystem.GetLocalInstanced(attachedPlayer.GetEntityID(), this.BlackboardDefs.PlayerStateMachine);
-        this.HUDProgressBarBlackboard = this.BlackboardSystem.Get(this.BlackboardDefs.UI_HUDProgressBar);
+        this.PSMBlackboard = this.blackboardSystem.GetLocalInstanced(attachedPlayer.GetEntityID(), this.BlackboardDefs.PlayerStateMachine);
+        this.HUDProgressBarBlackboard = this.blackboardSystem.Get(this.BlackboardDefs.UI_HUDProgressBar);
     }
 
     public func SetupData() -> Void {
@@ -795,11 +795,11 @@ public final class DFPlayerStateService extends DFSystem {
     public func GetSystems() -> Void {
         //DFProfile();
         let gameInstance: GameInstance = GetGameInstance();
-        this.BlackboardSystem = GameInstance.GetBlackboardSystem(gameInstance);
-        this.PreventionSystem = this.player.GetPreventionSystem();
-        this.DelaySystem = GameInstance.GetDelaySystem(gameInstance);
-        this.StatPoolsSystem = GameInstance.GetStatPoolsSystem(gameInstance);
-        this.QuestsSystem = GameInstance.GetQuestsSystem(gameInstance);
+        this.blackboardSystem = GameInstance.GetBlackboardSystem(gameInstance);
+        this.preventionSystem = this.player.GetPreventionSystem();
+        this.delaySystem = GameInstance.GetDelaySystem(gameInstance);
+        this.statPoolsSystem = GameInstance.GetStatPoolsSystem(gameInstance);
+        this.questsSystem = GameInstance.GetQuestsSystem(gameInstance);
         this.MainSystem = DFMainSystem.GetInstance(gameInstance);
         this.HydrationSystem = DFHydrationSystem.GetInstance(gameInstance);
         this.NutritionSystem = DFNutritionSystem.GetInstance(gameInstance);
@@ -809,7 +809,7 @@ public final class DFPlayerStateService extends DFSystem {
 
         //#IF FEATURE:NERVE
         this.NerveSystem = DFNerveSystem.GetInstance(gameInstance);
-        this.AudioSystem = GameInstance.GetAudioSystem(gameInstance);
+        this.audioSystem = GameInstance.GetAudioSystem(gameInstance);
         //#ENDIF FEATURE:NERVE
 
         //#IF FEATURE:ADDICTIONS
@@ -2197,7 +2197,7 @@ public final class DFPlayerStateService extends DFSystem {
         //DFProfile();
         if !this.playingCriticalNeedFX {
             this.playingCriticalNeedFX = true;
-            this.AudioSystem.NotifyGameTone(n"InLowHealth");
+            this.audioSystem.NotifyGameTone(n"InLowHealth");
             this.PlayCriticalNeedVFX();
         }
     }
@@ -2206,7 +2206,7 @@ public final class DFPlayerStateService extends DFSystem {
         //DFProfile();
         if this.playingCriticalNeedFX || force {
             this.playingCriticalNeedFX = false;
-            this.AudioSystem.NotifyGameTone(n"InNormalHealth");
+            this.audioSystem.NotifyGameTone(n"InNormalHealth");
             this.StopCriticalNeedVFX();
         }
     }
@@ -2951,22 +2951,22 @@ public final class DFPlayerStateService extends DFSystem {
     //
     private final func RegisterOutOfBreathStopCallback() -> Void {
         //DFProfile();
-        RegisterDFDelayCallback(this.DelaySystem, OutOfBreathStopCallback.Create(), this.outOfBreathStopDelayID, this.outOfBreathStopDelayInterval);
+        RegisterDFDelayCallback(this.delaySystem, OutOfBreathStopCallback.Create(), this.outOfBreathStopDelayID, this.outOfBreathStopDelayInterval);
     }
 
     private final func RegisterOutOfBreathRecheckSprintCallback() -> Void {
         //DFProfile();
-        RegisterDFDelayCallback(this.DelaySystem, OutOfBreathRecheckSprintingCallback.Create(), this.outOfBreathRecheckSprintingDelayID, this.outOfBreathRecheckSprintingDelayInterval);
+        RegisterDFDelayCallback(this.delaySystem, OutOfBreathRecheckSprintingCallback.Create(), this.outOfBreathRecheckSprintingDelayID, this.outOfBreathRecheckSprintingDelayInterval);
     }
 
     private final func RegisterOutOfBreathRecheckDefaultCallback() -> Void {
         //DFProfile();
-        RegisterDFDelayCallback(this.DelaySystem, OutOfBreathRecheckDefaultCallback.Create(), this.outOfBreathRecheckDefaultDelayID, this.outOfBreathRecheckDefaultDelayInterval);
+        RegisterDFDelayCallback(this.delaySystem, OutOfBreathRecheckDefaultCallback.Create(), this.outOfBreathRecheckDefaultDelayID, this.outOfBreathRecheckDefaultDelayInterval);
     }
 
     private final func RegisterManagedEffectReconciliationDebounceDelayCallback() -> Void {
         //DFProfile();
-        RegisterDFDelayCallback(this.DelaySystem, ManagedEffectReconciliationDebounceDelayCallback.Create(), this.managedEffectReconciliationDebounceDelayID, this.managedEffectReconciliationDebounceDelayInterval);
+        RegisterDFDelayCallback(this.delaySystem, ManagedEffectReconciliationDebounceDelayCallback.Create(), this.managedEffectReconciliationDebounceDelayID, this.managedEffectReconciliationDebounceDelayInterval);
     }
 
     //#IF FEATURE:ADDICTIONS
@@ -2995,17 +2995,17 @@ public final class DFPlayerStateService extends DFSystem {
         }
         DFLog(this, "    Registering for an interval of " + ToString(interval) + "sec");
 
-        RegisterDFDelayCallback(this.DelaySystem, ManagedEffectVFXRecheckDelayCallback.Create(), this.managedEffectVFXRecheckDelayID, interval, true);
+        RegisterDFDelayCallback(this.delaySystem, ManagedEffectVFXRecheckDelayCallback.Create(), this.managedEffectVFXRecheckDelayID, interval, true);
     }
 
     private final func RegisterPlayerStateEffectsDurationUpdateCallback() -> Void {
         //DFProfile();
-        RegisterDFDelayCallback(this.DelaySystem, PlayerStateEffectsDurationUpdateDelayCallback.Create(), this.playerStateEffectsDurationUpdateDelayID, this.playerStateEffectsDurationUpdateIntervalInGameTimeSeconds / this.Settings.timescale);
+        RegisterDFDelayCallback(this.delaySystem, PlayerStateEffectsDurationUpdateDelayCallback.Create(), this.playerStateEffectsDurationUpdateDelayID, this.playerStateEffectsDurationUpdateIntervalInGameTimeSeconds / this.Settings.timescale);
     }
 
     private final func RegisterWithdrawalFeedback(addictionData: DFAddictionDatum, timeSkipType: DFTimeSkipType) -> Void {
         //DFProfile();
-        RegisterDFDelayCallback(this.DelaySystem, WithdrawalFeedbackDelayCallback.Create(addictionData, timeSkipType), this.withdrawalFeedbackDelayID, this.withdrawalFeedbackDelayInterval);
+        RegisterDFDelayCallback(this.delaySystem, WithdrawalFeedbackDelayCallback.Create(addictionData, timeSkipType), this.withdrawalFeedbackDelayID, this.withdrawalFeedbackDelayInterval);
     }
     //#ENDIF FEATURE:ADDICTIONS
 
@@ -3014,38 +3014,38 @@ public final class DFPlayerStateService extends DFSystem {
     //
     private final func UnregisterOutOfBreathStopCallback() -> Void {
         //DFProfile();
-        UnregisterDFDelayCallback(this.DelaySystem, this.outOfBreathStopDelayID);
+        UnregisterDFDelayCallback(this.delaySystem, this.outOfBreathStopDelayID);
     }
 
     private final func UnregisterOutOfBreathRecheckDefaultCallback() -> Void {
         //DFProfile();
-        UnregisterDFDelayCallback(this.DelaySystem, this.outOfBreathRecheckDefaultDelayID);
+        UnregisterDFDelayCallback(this.delaySystem, this.outOfBreathRecheckDefaultDelayID);
     }
 
     private final func UnregisterOutOfBreathRecheckSprintCallback() -> Void {
         //DFProfile();
-        UnregisterDFDelayCallback(this.DelaySystem, this.outOfBreathRecheckSprintingDelayID);
+        UnregisterDFDelayCallback(this.delaySystem, this.outOfBreathRecheckSprintingDelayID);
     }
 
     private final func UnregisterManagedEffectReconciliationDebounceDelayCallback() -> Void {
         //DFProfile();
-        UnregisterDFDelayCallback(this.DelaySystem, this.managedEffectReconciliationDebounceDelayID);
+        UnregisterDFDelayCallback(this.delaySystem, this.managedEffectReconciliationDebounceDelayID);
     }
 
     //#IF FEATURE:ADDICTIONS
     private final func UnregisterManagedEffectVFXRecheckDelayCallback() -> Void {
         //DFProfile();
-        UnregisterDFDelayCallback(this.DelaySystem, this.managedEffectVFXRecheckDelayID);
+        UnregisterDFDelayCallback(this.delaySystem, this.managedEffectVFXRecheckDelayID);
     }
 
     private final func UnregisterPlayerStateEffectsDurationUpdateCallback() -> Void {
         //DFProfile();
-        UnregisterDFDelayCallback(this.DelaySystem, this.playerStateEffectsDurationUpdateDelayID);
+        UnregisterDFDelayCallback(this.delaySystem, this.playerStateEffectsDurationUpdateDelayID);
     }
 
     public final func UnregisterWithdrawalFeedback() -> Void {
         //DFProfile();
-        UnregisterDFDelayCallback(this.DelaySystem, this.withdrawalFeedbackDelayID);
+        UnregisterDFDelayCallback(this.delaySystem, this.withdrawalFeedbackDelayID);
     }
     //#ENDIF FEATURE:ADDICTIONS
 }

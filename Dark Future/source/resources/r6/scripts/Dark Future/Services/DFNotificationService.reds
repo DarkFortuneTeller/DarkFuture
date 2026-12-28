@@ -277,9 +277,9 @@ class DFNotificationServiceEventListener extends DFSystemEventListener {
 }
 
 public final class DFNotificationService extends DFSystem {
-    private let BlackboardSystem: ref<BlackboardSystem>;
-    private let ItemsNotificationQueue: ref<ItemsNotificationQueue>;
-    private let QuestsSystem: ref<QuestsSystem>;
+    private let blackboardSystem: ref<BlackboardSystem>;
+    private let itemsNotificationQueue: ref<ItemsNotificationQueue>;
+    private let questsSystem: ref<QuestsSystem>;
     private let EnergySystem: ref<DFEnergySystem>;
     private let GameStateService: ref<DFGameStateService>;
     private let PlayerStateService: ref<DFPlayerStateService>;
@@ -359,8 +359,8 @@ public final class DFNotificationService extends DFSystem {
     public func GetSystems() -> Void {
         //DFProfile();
         let gameInstance: GameInstance = GetGameInstance();
-        this.BlackboardSystem = GameInstance.GetBlackboardSystem(gameInstance);
-        this.QuestsSystem = GameInstance.GetQuestsSystem(gameInstance);
+        this.blackboardSystem = GameInstance.GetBlackboardSystem(gameInstance);
+        this.questsSystem = GameInstance.GetQuestsSystem(gameInstance);
         this.EnergySystem = DFEnergySystem.GetInstance(gameInstance);
         this.GameStateService = DFGameStateService.GetInstance(gameInstance);
         this.PlayerStateService = DFPlayerStateService.GetInstance(gameInstance);
@@ -595,7 +595,7 @@ public final class DFNotificationService extends DFSystem {
 
         // Set any facts.
         for fact in nps.factsToSet {
-            this.QuestsSystem.SetFact(fact.name, fact.value);
+            this.questsSystem.SetFact(fact.name, fact.value);
         }
 
         // Make any persistent effect callbacks.
@@ -686,7 +686,7 @@ public final class DFNotificationService extends DFSystem {
             if this.GameStateService.IsValidGameState(this) && !this.player.IsInCombat() {
                 let tutorial: DFTutorial = ArrayPop(this.tutorialQueue);
 
-                let blackboardDef: ref<IBlackboard> = this.BlackboardSystem.Get(GetAllBlackboardDefs().UIGameData);
+                let blackboardDef: ref<IBlackboard> = this.blackboardSystem.Get(GetAllBlackboardDefs().UIGameData);
                 let myMargin: inkMargin = inkMargin(0.0, 0.0, 0.0, 0.0);
                 let popupSettingsDatum: PopupSettings;
                 popupSettingsDatum.closeAtInput = true;
@@ -730,7 +730,7 @@ public final class DFNotificationService extends DFSystem {
     public final func SetItemsNotificationQueue(controller: ref<ItemsNotificationQueue>) -> Void {
         //DFProfile();
         if IsDefined(controller) {
-            this.ItemsNotificationQueue = controller;
+            this.itemsNotificationQueue = controller;
         }
     }
 
@@ -824,10 +824,10 @@ public final class DFNotificationService extends DFSystem {
             return;
         }
 
-        if IsDefined(this.ItemsNotificationQueue) {
+        if IsDefined(this.itemsNotificationQueue) {
             DFLog(this, "Progression Notification: " + ToString(notification));
             let colorTheme: CName = notification.actualDelta > 0 ? n"DarkFuture" : n"Skills";
-            this.ItemsNotificationQueue.PushDarkFutureProgressNotification(notification.value, notification.remainingPointsToLevelUp, notification.barDelta, notification.actualDelta, colorTheme, GetLocalizedTextByKey(notification.titleKey), notification.type, notification.currentLevel, notification.isLevelMaxed);
+            this.itemsNotificationQueue.PushDarkFutureProgressNotification(notification.value, notification.remainingPointsToLevelUp, notification.barDelta, notification.actualDelta, colorTheme, GetLocalizedTextByKey(notification.titleKey), notification.type, notification.currentLevel, notification.isLevelMaxed);
         }
 
         if IsDefined(notification.source) {
@@ -867,22 +867,22 @@ public final class DFNotificationService extends DFSystem {
     //
     private final func RegisterProcessOutOfCombatNotificationQueueCallback(allowLimitedGameplay: Bool) -> Void {
         //DFProfile();
-        RegisterDFDelayCallback(this.DelaySystem, ProcessOutOfCombatNotificationQueueDelayCallback.Create(this, allowLimitedGameplay), this.processOutOfCombatNotificationQueueDelayID, this.processNotificationQueueDelayInterval);
+        RegisterDFDelayCallback(this.delaySystem, ProcessOutOfCombatNotificationQueueDelayCallback.Create(this, allowLimitedGameplay), this.processOutOfCombatNotificationQueueDelayID, this.processNotificationQueueDelayInterval);
     }
 
     private final func RegisterProcessInCombatNotificationQueueCallback() -> Void {
         //DFProfile();
-        RegisterDFDelayCallback(this.DelaySystem, ProcessInCombatNotificationQueueDelayCallback.Create(this), this.processInCombatNotificationQueueDelayID, this.processNotificationQueueDelayInterval);
+        RegisterDFDelayCallback(this.delaySystem, ProcessInCombatNotificationQueueDelayCallback.Create(this), this.processInCombatNotificationQueueDelayID, this.processNotificationQueueDelayInterval);
     }
 
     private final func RegisterDisplayNextMessageCallback(interval: Float) -> Void {
         //DFProfile();
-        RegisterDFDelayCallback(this.DelaySystem, DisplayNextMessageDelayCallback.Create(this), this.displayNextMessageDelayID, interval);
+        RegisterDFDelayCallback(this.delaySystem, DisplayNextMessageDelayCallback.Create(this), this.displayNextMessageDelayID, interval);
     }
 
     private final func RegisterDisplayNextTutorialCallback(interval: Float) -> Void {
         //DFProfile();
-        RegisterDFDelayCallback(this.DelaySystem, DisplayNextTutorialDelayCallback.Create(this), this.displayNextTutorialDelayID, interval);
+        RegisterDFDelayCallback(this.delaySystem, DisplayNextTutorialDelayCallback.Create(this), this.displayNextTutorialDelayID, interval);
     }
 
     //
@@ -890,21 +890,21 @@ public final class DFNotificationService extends DFSystem {
     //
     private final func UnregisterProcessOutOfCombatNotificationQueueCallback() -> Void {
         //DFProfile();
-        UnregisterDFDelayCallback(this.DelaySystem, this.processOutOfCombatNotificationQueueDelayID);
+        UnregisterDFDelayCallback(this.delaySystem, this.processOutOfCombatNotificationQueueDelayID);
     }
 
     private final func UnregisterProcessInCombatNotificationQueueCallback() -> Void {
         //DFProfile();
-        UnregisterDFDelayCallback(this.DelaySystem, this.processInCombatNotificationQueueDelayID);
+        UnregisterDFDelayCallback(this.delaySystem, this.processInCombatNotificationQueueDelayID);
     }
 
     private final func UnregisterDisplayNextMessageCallback() -> Void {
         //DFProfile();
-        UnregisterDFDelayCallback(this.DelaySystem, this.displayNextMessageDelayID);
+        UnregisterDFDelayCallback(this.delaySystem, this.displayNextMessageDelayID);
     }
 
     private final func UnregisterDisplayNextTutorialCallback() -> Void {
         //DFProfile();
-        UnregisterDFDelayCallback(this.DelaySystem, this.displayNextTutorialDelayID);
+        UnregisterDFDelayCallback(this.delaySystem, this.displayNextTutorialDelayID);
     }
 }

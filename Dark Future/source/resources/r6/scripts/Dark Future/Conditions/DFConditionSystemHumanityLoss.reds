@@ -305,7 +305,7 @@ public final class DFCyberpsychosisVFXStopCallback extends DFNotificationCallbac
     public final func Callback() -> Void {
         //DFProfile();
         let HumanityLossSystem: wref<DFHumanityLossConditionSystem> = DFHumanityLossConditionSystem.Get();
-        RegisterDFDelayCallback(HumanityLossSystem.DelaySystem, CyberpsychosisFXStopDelayCallback.Create(HumanityLossSystem), HumanityLossSystem.cyberpsychosisFXStopDelayID, this.delay);
+        RegisterDFDelayCallback(HumanityLossSystem.delaySystem, CyberpsychosisFXStopDelayCallback.Create(HumanityLossSystem), HumanityLossSystem.cyberpsychosisFXStopDelayID, this.delay);
     }
 }
 
@@ -337,9 +337,9 @@ class DFHumanityLossConditionSystemEventListener extends DFConditionSystemEventL
 }
 
 public class DFHumanityLossConditionSystem extends DFConditionSystemBase {
-    private let QuestsSystem: ref<QuestsSystem>;
-    private let AutoDriveSystem: ref<AutoDriveSystem>;
-    private let StatusEffectSystem: ref<StatusEffectSystem>;
+    private let questsSystem: ref<QuestsSystem>;
+    private let autoDriveSystem: ref<AutoDriveSystem>;
+    private let statusEffectSystem: ref<StatusEffectSystem>;
     private let CyberwareService: ref<DFCyberwareService>;
     private let NerveSystem: ref<DFNerveSystem>;
     private let PlayerStateService: ref<DFPlayerStateService>;
@@ -499,9 +499,9 @@ public class DFHumanityLossConditionSystem extends DFConditionSystemBase {
         //DFProfile();
         super.GetSystems();
         let gameInstance: GameInstance = GetGameInstance();
-        this.QuestsSystem = GameInstance.GetQuestsSystem(gameInstance);
-        this.AutoDriveSystem = GameInstance.GetScriptableSystemsContainer(gameInstance).Get(NameOf<AutoDriveSystem>()) as AutoDriveSystem;
-        this.StatusEffectSystem = GameInstance.GetStatusEffectSystem(gameInstance);
+        this.questsSystem = GameInstance.GetQuestsSystem(gameInstance);
+        this.autoDriveSystem = GameInstance.GetScriptableSystemsContainer(gameInstance).Get(NameOf<AutoDriveSystem>()) as AutoDriveSystem;
+        this.statusEffectSystem = GameInstance.GetStatusEffectSystem(gameInstance);
         this.CyberwareService = DFCyberwareService.GetInstance(gameInstance);
         this.NerveSystem = DFNerveSystem.GetInstance(gameInstance);
         this.PlayerStateService = DFPlayerStateService.GetInstance(gameInstance);
@@ -597,29 +597,29 @@ public class DFHumanityLossConditionSystem extends DFConditionSystemBase {
 
     private func RegisterListeners() -> Void {
         //DFProfile();
-        this.setTherapyCyberpsychosisEnabledActionFactListener = CreateDFActionFactListener(this.QuestsSystem, this, this.factListenerRegistry, n"df_fact_action_set_therapy_cyberpsychosis_enabled", n"OnSetTherapyCyberpsychosisEnabledActionFactChanged");
-        this.showHumanityLossTutorialActionFactListener = CreateDFActionFactListener(this.QuestsSystem, this, this.factListenerRegistry, n"df_fact_action_show_humanity_loss_tutorial", n"OnTherapyShowHumanityLossTutorialActionFactChanged");
-        this.humanityLossRestoreChoiceActivatedActionFactListener = CreateDFActionFactListener(this.QuestsSystem, this, this.factListenerRegistry, n"df_fact_humanityloss_restore_choice_activated", n"OnHumanityLossRestoreChoiceActivatedFactChanged");
-        this.speedVoicelineGetInBadlandsActionFactListener = CreateDFActionFactListener(this.QuestsSystem, this, this.factListenerRegistry, n"df_fact_action_speed_voiceline_get_in_badlands", n"OnSpeedVoicelineGetInBadlandsFactChanged");
-        this.unsetRadioRestrictionOverrideActionFactListener = CreateDFActionFactListener(this.QuestsSystem, this, this.factListenerRegistry, n"df_fact_action_unset_radio_restriction_override", n"OnUnsetRadioRestrictionOverrideFactChanged");
+        this.setTherapyCyberpsychosisEnabledActionFactListener = CreateDFActionFactListener(this.questsSystem, this, this.factListenerRegistry, n"df_fact_action_set_therapy_cyberpsychosis_enabled", n"OnSetTherapyCyberpsychosisEnabledActionFactChanged");
+        this.showHumanityLossTutorialActionFactListener = CreateDFActionFactListener(this.questsSystem, this, this.factListenerRegistry, n"df_fact_action_show_humanity_loss_tutorial", n"OnTherapyShowHumanityLossTutorialActionFactChanged");
+        this.humanityLossRestoreChoiceActivatedActionFactListener = CreateDFActionFactListener(this.questsSystem, this, this.factListenerRegistry, n"df_fact_humanityloss_restore_choice_activated", n"OnHumanityLossRestoreChoiceActivatedFactChanged");
+        this.speedVoicelineGetInBadlandsActionFactListener = CreateDFActionFactListener(this.questsSystem, this, this.factListenerRegistry, n"df_fact_action_speed_voiceline_get_in_badlands", n"OnSpeedVoicelineGetInBadlandsFactChanged");
+        this.unsetRadioRestrictionOverrideActionFactListener = CreateDFActionFactListener(this.questsSystem, this, this.factListenerRegistry, n"df_fact_action_unset_radio_restriction_override", n"OnUnsetRadioRestrictionOverrideFactChanged");
 
-        CreateDFFactListener(this.QuestsSystem, this, this.factListenerRegistry, n"ue_metro_player_stand_door", n"OnMetroPlayerStandDoorFactChanged");          // Stand near door of Metro (Repeatable)
-        CreateDFFactListener(this.QuestsSystem, this, this.factListenerRegistry, n"ue_metro_player_window_left", n"OnMetroPlayerWindowLeftFactChanged");        // Look out window of Metro (Repeatable)
-        CreateDFFactListener(this.QuestsSystem, this, this.factListenerRegistry, n"ue_metro_player_window_right", n"OnMetroPlayerWindowRightFactChanged");      // Look out window of Metro (Repeatable)
-        CreateDFFactListener(this.QuestsSystem, this, this.factListenerRegistry, n"homeless_paid", n"OnHomelessPaidFactChanged");                               // Charity to Homeless (Repeatable)
-        CreateDFFactListener(this.QuestsSystem, this, this.factListenerRegistry, n"misty_default_cards_on_table", n"OnMistyTarotReadingFactChanged");           // Misty read Tarot (Repeatable)
+        CreateDFFactListener(this.questsSystem, this, this.factListenerRegistry, n"ue_metro_player_stand_door", n"OnMetroPlayerStandDoorFactChanged");          // Stand near door of Metro (Repeatable)
+        CreateDFFactListener(this.questsSystem, this, this.factListenerRegistry, n"ue_metro_player_window_left", n"OnMetroPlayerWindowLeftFactChanged");        // Look out window of Metro (Repeatable)
+        CreateDFFactListener(this.questsSystem, this, this.factListenerRegistry, n"ue_metro_player_window_right", n"OnMetroPlayerWindowRightFactChanged");      // Look out window of Metro (Repeatable)
+        CreateDFFactListener(this.questsSystem, this, this.factListenerRegistry, n"homeless_paid", n"OnHomelessPaidFactChanged");                               // Charity to Homeless (Repeatable)
+        CreateDFFactListener(this.questsSystem, this, this.factListenerRegistry, n"misty_default_cards_on_table", n"OnMistyTarotReadingFactChanged");           // Misty read Tarot (Repeatable)
 
-        CreateDFFactListener(this.QuestsSystem, this, this.factListenerRegistry, n"q101_enable_activities_flat", n"OnAct2StartFactChanged", true);              // Start of Act 2
-        CreateDFFactListener(this.QuestsSystem, this, this.factListenerRegistry, n"sq021_randy_saved", n"OnSQ021RandySavedFactChanged", true);                  // The Hunt (Randy Saved)
-        CreateDFFactListener(this.QuestsSystem, this, this.factListenerRegistry, n"sq021_randy_kaputt", n"OnSQ021RandyKaputtFactChanged", true);                // The Hunt (Randy Dead)
-        CreateDFFactListener(this.QuestsSystem, this, this.factListenerRegistry, n"sq027_done", n"OnSQ027DoneFactChanged", true);                               // Queen of the Highway Complete
-        CreateDFFactListener(this.QuestsSystem, this, this.factListenerRegistry, n"sq028_kerry_relationship", n"OnSQ028KerryRelationshipFactChanged", true);    // Boat Drinks (Started Relationship)
-        CreateDFFactListener(this.QuestsSystem, this, this.factListenerRegistry, n"sq028_kerry_friend", n"OnSQ028KerryFriendFactChanged", true);                // Boat Drinks (Started Friendship)
-        CreateDFFactListener(this.QuestsSystem, this, this.factListenerRegistry, n"sq030_romance", n"OnSQ030RomanceFactChanged", true);                         // Pyramid Song (Started Relationship)
-        CreateDFFactListener(this.QuestsSystem, this, this.factListenerRegistry, n"sq030_friendship", n"OnSQ030FriendshipFactChanged", true);                   // Pyramid Song (Started Relationship)
-        CreateDFFactListener(this.QuestsSystem, this, this.factListenerRegistry, n"default_jackie_phone_dead", n"OnQ005VCallsJackieDeadFactChanged", true);     // V calls Jackie after his death
-        CreateDFFactListener(this.QuestsSystem, this, this.factListenerRegistry, n"q105_03a_lie_down", n"OnQ105DollLieDownFactChanged", true);                  // Automatic Love (Lied Down With Doll)
-        CreateDFFactListener(this.QuestsSystem, this, this.factListenerRegistry, n"q305_medal_given_away", n"OnQ305MedalGivenAwayFactChanged", true);           // Gave away NUSA Medal to homeless person
+        CreateDFFactListener(this.questsSystem, this, this.factListenerRegistry, n"q101_enable_activities_flat", n"OnAct2StartFactChanged", true);              // Start of Act 2
+        CreateDFFactListener(this.questsSystem, this, this.factListenerRegistry, n"sq021_randy_saved", n"OnSQ021RandySavedFactChanged", true);                  // The Hunt (Randy Saved)
+        CreateDFFactListener(this.questsSystem, this, this.factListenerRegistry, n"sq021_randy_kaputt", n"OnSQ021RandyKaputtFactChanged", true);                // The Hunt (Randy Dead)
+        CreateDFFactListener(this.questsSystem, this, this.factListenerRegistry, n"sq027_done", n"OnSQ027DoneFactChanged", true);                               // Queen of the Highway Complete
+        CreateDFFactListener(this.questsSystem, this, this.factListenerRegistry, n"sq028_kerry_relationship", n"OnSQ028KerryRelationshipFactChanged", true);    // Boat Drinks (Started Relationship)
+        CreateDFFactListener(this.questsSystem, this, this.factListenerRegistry, n"sq028_kerry_friend", n"OnSQ028KerryFriendFactChanged", true);                // Boat Drinks (Started Friendship)
+        CreateDFFactListener(this.questsSystem, this, this.factListenerRegistry, n"sq030_romance", n"OnSQ030RomanceFactChanged", true);                         // Pyramid Song (Started Relationship)
+        CreateDFFactListener(this.questsSystem, this, this.factListenerRegistry, n"sq030_friendship", n"OnSQ030FriendshipFactChanged", true);                   // Pyramid Song (Started Relationship)
+        CreateDFFactListener(this.questsSystem, this, this.factListenerRegistry, n"default_jackie_phone_dead", n"OnQ005VCallsJackieDeadFactChanged", true);     // V calls Jackie after his death
+        CreateDFFactListener(this.questsSystem, this, this.factListenerRegistry, n"q105_03a_lie_down", n"OnQ105DollLieDownFactChanged", true);                  // Automatic Love (Lied Down With Doll)
+        CreateDFFactListener(this.questsSystem, this, this.factListenerRegistry, n"q305_medal_given_away", n"OnQ305MedalGivenAwayFactChanged", true);           // Gave away NUSA Medal to homeless person
 
 
         this.UINotificationsBlackboardDef = GetAllBlackboardDefs().UI_Notifications;
@@ -629,7 +629,7 @@ public class DFHumanityLossConditionSystem extends DFConditionSystemBase {
 
     private func UnregisterListeners() -> Void {
         //DFProfile();
-        UnregisterAllDFFactListeners(this.QuestsSystem, this.factListenerRegistry);
+        UnregisterAllDFFactListeners(this.questsSystem, this.factListenerRegistry);
 
         if IsDefined(this.UINotificationsBlackboard) {
             this.UINotificationsBlackboard.UnregisterDelayedListener(this.UINotificationsBlackboardDef.WarningMessage, this.warningMessageListener);
@@ -918,8 +918,8 @@ public class DFHumanityLossConditionSystem extends DFConditionSystemBase {
     public final func CheckTutorial() -> Void {
         //DFProfile();
         // Start the therapy text questphase instead of displaying a tutorial immediately.
-        if this.QuestsSystem.GetFact(n"df_fact_start_therapy_text") == 0 {
-            this.QuestsSystem.SetFact(n"df_fact_start_therapy_text", 1);
+        if this.questsSystem.GetFact(n"df_fact_start_therapy_text") == 0 {
+            this.questsSystem.SetFact(n"df_fact_start_therapy_text", 1);
         }
     }
 
@@ -953,7 +953,7 @@ public class DFHumanityLossConditionSystem extends DFConditionSystemBase {
     private final func UpdateSettingsFacts() -> Void {
         //DFProfile();
         let factValue: Int32 = this.Settings.cyberpsychosisSFXEnabled ? 1 : 0;
-        this.QuestsSystem.SetFact(n"df_fact_setting_cyberpsychosis_sfx_enabled", factValue);
+        this.questsSystem.SetFact(n"df_fact_setting_cyberpsychosis_sfx_enabled", factValue);
     }
 
     private final func UpdateEdgerunnerPerkDescription() -> Void {
@@ -1270,7 +1270,7 @@ public class DFHumanityLossConditionSystem extends DFConditionSystemBase {
     private final func GetCyberpsychosisNCPDBonusStackValue() -> Uint32 {
         //DFProfile();
         let bonusStacks: Uint32 = 0u;
-        let wantedLevel: Int32 = this.QuestsSystem.GetFact(n"wanted_level");
+        let wantedLevel: Int32 = this.questsSystem.GetFact(n"wanted_level");
         if wantedLevel >= this.cyberpsychosisWantedLevelBonusThreshold {
             bonusStacks += 1u;
         }
@@ -1409,43 +1409,43 @@ public class DFHumanityLossConditionSystem extends DFConditionSystemBase {
     //
     private final func RegisterHumanityLossDurationUpdateCallback() -> Void {
         //DFProfile();
-        RegisterDFDelayCallback(this.DelaySystem, HumanityLossDurationUpdateDelayCallback.Create(), this.humanityLossDurationUpdateDelayID, this.humanityLossDurationUpdateIntervalInGameTimeSeconds / this.Settings.timescale);
+        RegisterDFDelayCallback(this.delaySystem, HumanityLossDurationUpdateDelayCallback.Create(), this.humanityLossDurationUpdateDelayID, this.humanityLossDurationUpdateIntervalInGameTimeSeconds / this.Settings.timescale);
     }
 
     private final func UnregisterHumanityLossDurationUpdateCallback() -> Void {
         //DFProfile();
-        UnregisterDFDelayCallback(this.DelaySystem, this.humanityLossDurationUpdateDelayID);
+        UnregisterDFDelayCallback(this.delaySystem, this.humanityLossDurationUpdateDelayID);
     }
 
     // See: DFBaseGameUIOverrides
     public final func RegisterForRelicMalfunctionHumanityLoss() -> Void {
         //DFProfile();
-        RegisterDFDelayCallback(this.DelaySystem, RelicMalfunctionHumanityLossDelayCallback.Create(), this.relicMalfunctionHumanityLossDelayID, this.relicMalfunctionHumanityLossInterval);
+        RegisterDFDelayCallback(this.delaySystem, RelicMalfunctionHumanityLossDelayCallback.Create(), this.relicMalfunctionHumanityLossDelayID, this.relicMalfunctionHumanityLossInterval);
     }
 
     private final func UnregisterForRelicMalfunctionHumanityLoss() -> Void {
         //DFProfile();
-        UnregisterDFDelayCallback(this.DelaySystem, this.relicMalfunctionHumanityLossDelayID);
+        UnregisterDFDelayCallback(this.delaySystem, this.relicMalfunctionHumanityLossDelayID);
     }
 
     private final func RegisterForRadioTrackRecheck(opt firstIteration: Bool) -> Void {
         //DFProfile();
-        RegisterDFDelayCallback(this.DelaySystem, RadioTrackRecheckHumanityLossDelayCallback.Create(), this.radioTrackRecheckDelayID, firstIteration ? this.radioTrackRecheckDelayIntervalFast : this.radioTrackRecheckDelayInterval);
+        RegisterDFDelayCallback(this.delaySystem, RadioTrackRecheckHumanityLossDelayCallback.Create(), this.radioTrackRecheckDelayID, firstIteration ? this.radioTrackRecheckDelayIntervalFast : this.radioTrackRecheckDelayInterval);
     }
 
     private final func UnregisterForRadioTrackRecheck() -> Void {
         //DFProfile();
-        UnregisterDFDelayCallback(this.DelaySystem, this.radioTrackRecheckDelayID);
+        UnregisterDFDelayCallback(this.delaySystem, this.radioTrackRecheckDelayID);
     }
 
     private final func RegisterForDelayedUnsetRadioRestrictionOverride() -> Void {
         //DFProfile();
-        RegisterDFDelayCallback(this.DelaySystem, DelayedUnsetRadioRestrictionOverride.Create(), this.delayedUnsetRadioRestrictionOverrideDelayID, this.delayedUnsetRadioRestrictionOverrideDelayInterval);
+        RegisterDFDelayCallback(this.delaySystem, DelayedUnsetRadioRestrictionOverride.Create(), this.delayedUnsetRadioRestrictionOverrideDelayID, this.delayedUnsetRadioRestrictionOverrideDelayInterval);
     }
 
     private final func UnregisterForDelayedUnsetRadioRestrictionOverride() -> Void {
         //DFProfile();
-        UnregisterDFDelayCallback(this.DelaySystem, this.delayedUnsetRadioRestrictionOverrideDelayID);
+        UnregisterDFDelayCallback(this.delaySystem, this.delayedUnsetRadioRestrictionOverrideDelayID);
     }
 
     public final func GetTimeUntilNextCyberpsychosisAllowed() -> Float {
@@ -1638,27 +1638,27 @@ public class DFHumanityLossConditionSystem extends DFConditionSystemBase {
         //DFProfile();
         if Equals(type, DFHumanityLossRestorationActivityType.LifePathStreetKid) && this.CanRestoreHumanityLossFromActivity(DFHumanityLossRestorationActivityType.LifePathStreetKid) {
             this.lastHumanityLossRestorationChoiceType = EnumInt(DFHumanityLossRestoreChoiceType.StreetKid);
-            this.QuestsSystem.SetFact(this.GetShowTimedHumanityLossRestoreChoiceFactAction(), EnumInt(DFHumanityLossRestoreChoiceType.StreetKid));
+            this.questsSystem.SetFact(this.GetShowTimedHumanityLossRestoreChoiceFactAction(), EnumInt(DFHumanityLossRestoreChoiceType.StreetKid));
 
         } else if Equals(type, DFHumanityLossRestorationActivityType.LifePathNomad) && this.CanRestoreHumanityLossFromActivity(DFHumanityLossRestorationActivityType.LifePathNomad) {
             this.lastHumanityLossRestorationChoiceType = EnumInt(DFHumanityLossRestoreChoiceType.Nomad);
-            this.QuestsSystem.SetFact(this.GetShowTimedHumanityLossRestoreChoiceFactAction(), EnumInt(DFHumanityLossRestoreChoiceType.Nomad));
+            this.questsSystem.SetFact(this.GetShowTimedHumanityLossRestoreChoiceFactAction(), EnumInt(DFHumanityLossRestoreChoiceType.Nomad));
 
         } else if Equals(type, DFHumanityLossRestorationActivityType.LifePathCorpoFreshStart) && this.CanRestoreHumanityLossFromActivity(DFHumanityLossRestorationActivityType.LifePathCorpoFreshStart) {
             this.lastHumanityLossRestorationChoiceType = EnumInt(DFHumanityLossRestoreChoiceType.CorpoFreshStart);
-            this.QuestsSystem.SetFact(this.GetShowTimedHumanityLossRestoreChoiceFactAction(), EnumInt(DFHumanityLossRestoreChoiceType.CorpoFreshStart));
+            this.questsSystem.SetFact(this.GetShowTimedHumanityLossRestoreChoiceFactAction(), EnumInt(DFHumanityLossRestoreChoiceType.CorpoFreshStart));
 
         } else if Equals(type, DFHumanityLossRestorationActivityType.Speed) && this.CanRestoreHumanityLossFromActivity(DFHumanityLossRestorationActivityType.Speed) {
             this.lastHumanityLossRestorationChoiceType = EnumInt(DFHumanityLossRestoreChoiceType.Speed);
-            this.QuestsSystem.SetFact(this.GetShowTimedHumanityLossRestoreChoiceFactAction(), EnumInt(DFHumanityLossRestoreChoiceType.Speed));
+            this.questsSystem.SetFact(this.GetShowTimedHumanityLossRestoreChoiceFactAction(), EnumInt(DFHumanityLossRestoreChoiceType.Speed));
 
         } else if Equals(type, DFHumanityLossRestorationActivityType.ConfessionBooth) && this.CanRestoreHumanityLossFromActivity(DFHumanityLossRestorationActivityType.ConfessionBooth) {
             this.lastHumanityLossRestorationChoiceType = EnumInt(DFHumanityLossRestoreChoiceType.ConfessionBooth);
-            this.QuestsSystem.SetFact(this.GetShowTimedHumanityLossRestoreChoiceFactAction(), EnumInt(DFHumanityLossRestoreChoiceType.ConfessionBooth));
+            this.questsSystem.SetFact(this.GetShowTimedHumanityLossRestoreChoiceFactAction(), EnumInt(DFHumanityLossRestoreChoiceType.ConfessionBooth));
 
         } else if Equals(type, DFHumanityLossRestorationActivityType.Radio) && this.CanRestoreHumanityLossFromActivity(DFHumanityLossRestorationActivityType.Radio) {
             this.lastHumanityLossRestorationChoiceType = EnumInt(DFHumanityLossRestoreChoiceType.Radio);
-            this.QuestsSystem.SetFact(this.GetShowTimedHumanityLossRestoreChoiceFactAction(), EnumInt(DFHumanityLossRestoreChoiceType.Radio));
+            this.questsSystem.SetFact(this.GetShowTimedHumanityLossRestoreChoiceFactAction(), EnumInt(DFHumanityLossRestoreChoiceType.Radio));
         }
     }
 
@@ -1704,7 +1704,7 @@ public class DFHumanityLossConditionSystem extends DFConditionSystemBase {
         // Corpo / Fresh Start
         if Equals(lifePath, gamedataLifePath.Corporate) || (NotEquals(FreshStartLifePathType, gamedataLifePath.Invalid) && Equals(lifePath, FreshStartLifePathType)) {
             // AutoDrive
-            if this.AutoDriveSystem.GetAutodriveEnabled() { // Dark Future 3.0 - Delamain Taxi allowed
+            if this.autoDriveSystem.GetAutodriveEnabled() { // Dark Future 3.0 - Delamain Taxi allowed
                 // City Center
 
                 let thisDistrict: String = this.player.GetPreventionSystem().GetCurrentDistrict().GetDistrictRecord().ParentDistrict().EnumName();
@@ -1764,7 +1764,7 @@ public class DFHumanityLossConditionSystem extends DFConditionSystemBase {
         //DFProfile();
         if this.CanRestoreHumanityLossFromActivity(DFHumanityLossRestorationActivityType.ConfessionBooth) {
             if this.Settings.humanityLossRegenerationSFXEnabled {
-                this.QuestsSystem.SetFact(n"df_fact_play_voice_line", EnumInt(DFGeneralVoiceLine.HumanityLossRestoreConfessionBooth));
+                this.questsSystem.SetFact(n"df_fact_play_voice_line", EnumInt(DFGeneralVoiceLine.HumanityLossRestoreConfessionBooth));
             }
             this.RestoreHumanityLoss(DFHumanityLossRestorationType.RepeatableMinor);
             this.lastDayRestored_ConfessionBooth = GetGameInstance().GetGameTime().Days();
@@ -1787,8 +1787,8 @@ public class DFHumanityLossConditionSystem extends DFConditionSystemBase {
         //DFProfile();
         if DFFactListenerCanRun(value, this.factListenerRegistry, this.onceOnlyDFFactListenersFired) {
             let cyberpsychosisSettingValue: Int32 = this.Settings.humanityLossCyberpsychosisEnabled ? 1 : 0;
-            this.QuestsSystem.SetFact(n"df_fact_therapy_cyberpsychosis_enabled", cyberpsychosisSettingValue);
-            this.QuestsSystem.SetFact(this.setTherapyCyberpsychosisEnabledActionFactListener.fact, 0);
+            this.questsSystem.SetFact(n"df_fact_therapy_cyberpsychosis_enabled", cyberpsychosisSettingValue);
+            this.questsSystem.SetFact(this.setTherapyCyberpsychosisEnabledActionFactListener.fact, 0);
         }
     }
 
@@ -1796,7 +1796,7 @@ public class DFHumanityLossConditionSystem extends DFConditionSystemBase {
         //DFProfile();
         if DFFactListenerCanRun(value, this.factListenerRegistry, this.onceOnlyDFFactListenersFired) {
             this.CheckHumanityLossTutorial();
-            this.QuestsSystem.SetFact(this.showHumanityLossTutorialActionFactListener.fact, 0);
+            this.questsSystem.SetFact(this.showHumanityLossTutorialActionFactListener.fact, 0);
         }
     }
 
@@ -1807,13 +1807,13 @@ public class DFHumanityLossConditionSystem extends DFConditionSystemBase {
             if this.lastHumanityLossRestorationChoiceType == EnumInt(DFHumanityLossRestoreChoiceType.StreetKid) {
                 if Equals(value, 1) {
                     if this.Settings.humanityLossRegenerationSFXEnabled {
-                        this.QuestsSystem.SetFact(n"df_fact_play_voice_line", EnumInt(DFGeneralVoiceLine.HumanityLossRestoreStreetKid));
+                        this.questsSystem.SetFact(n"df_fact_play_voice_line", EnumInt(DFGeneralVoiceLine.HumanityLossRestoreStreetKid));
                     }
                     this.RestoreHumanityLoss(DFHumanityLossRestorationType.RepeatablePivotal);
                     this.lastDayRestored_LifePath = GetGameInstance().GetGameTime().Days();
                 } else if Equals(value, 2) {
                     if this.Settings.humanityLossRegenerationSFXEnabled {
-                        this.QuestsSystem.SetFact(n"df_fact_play_voice_line", EnumInt(DFGeneralVoiceLine.HumanityLossRestoreCancel));
+                        this.questsSystem.SetFact(n"df_fact_play_voice_line", EnumInt(DFGeneralVoiceLine.HumanityLossRestoreCancel));
                     }
                     this.lastDayRestored_LifePath = GetGameInstance().GetGameTime().Days();
                 }
@@ -1822,13 +1822,13 @@ public class DFHumanityLossConditionSystem extends DFConditionSystemBase {
             } else if this.lastHumanityLossRestorationChoiceType == EnumInt(DFHumanityLossRestoreChoiceType.Nomad) {
                 if Equals(value, 1) {
                     if this.Settings.humanityLossRegenerationSFXEnabled {
-                        this.QuestsSystem.SetFact(n"df_fact_play_voice_line", EnumInt(DFGeneralVoiceLine.HumanityLossRestoreNomad));
+                        this.questsSystem.SetFact(n"df_fact_play_voice_line", EnumInt(DFGeneralVoiceLine.HumanityLossRestoreNomad));
                     }
                     this.RestoreHumanityLoss(DFHumanityLossRestorationType.RepeatablePivotal);
                     this.lastDayRestored_LifePath = GetGameInstance().GetGameTime().Days();
                 } else if Equals(value, 2) {
                     if this.Settings.humanityLossRegenerationSFXEnabled {
-                        this.QuestsSystem.SetFact(n"df_fact_play_voice_line", EnumInt(DFGeneralVoiceLine.HumanityLossRestoreCancel));
+                        this.questsSystem.SetFact(n"df_fact_play_voice_line", EnumInt(DFGeneralVoiceLine.HumanityLossRestoreCancel));
                     }
                     this.lastDayRestored_LifePath = GetGameInstance().GetGameTime().Days();
                 }
@@ -1837,13 +1837,13 @@ public class DFHumanityLossConditionSystem extends DFConditionSystemBase {
             } else if this.lastHumanityLossRestorationChoiceType == EnumInt(DFHumanityLossRestoreChoiceType.CorpoFreshStart) {
                 if Equals(value, 1) {
                     if this.Settings.humanityLossRegenerationSFXEnabled {
-                        this.QuestsSystem.SetFact(n"df_fact_play_voice_line", EnumInt(DFGeneralVoiceLine.HumanityLossRestoreCorpoFreshStart));
+                        this.questsSystem.SetFact(n"df_fact_play_voice_line", EnumInt(DFGeneralVoiceLine.HumanityLossRestoreCorpoFreshStart));
                     }
                     this.RestoreHumanityLoss(DFHumanityLossRestorationType.RepeatablePivotal);
                     this.lastDayRestored_LifePath = GetGameInstance().GetGameTime().Days();
                 } else if Equals(value, 2) {
                     if this.Settings.humanityLossRegenerationSFXEnabled {
-                        this.QuestsSystem.SetFact(n"df_fact_play_voice_line", EnumInt(DFGeneralVoiceLine.HumanityLossRestoreCancel));
+                        this.questsSystem.SetFact(n"df_fact_play_voice_line", EnumInt(DFGeneralVoiceLine.HumanityLossRestoreCancel));
                     }
                     this.lastDayRestored_LifePath = GetGameInstance().GetGameTime().Days();
                 }
@@ -1852,13 +1852,13 @@ public class DFHumanityLossConditionSystem extends DFConditionSystemBase {
             } else if this.lastHumanityLossRestorationChoiceType == EnumInt(DFHumanityLossRestoreChoiceType.Speed) {
                 if Equals(value, 1) {
                     if this.Settings.humanityLossRegenerationSFXEnabled {
-                        this.QuestsSystem.SetFact(n"df_fact_play_voice_line", EnumInt(DFGeneralVoiceLine.HumanityLossRestoreSpeed));
+                        this.questsSystem.SetFact(n"df_fact_play_voice_line", EnumInt(DFGeneralVoiceLine.HumanityLossRestoreSpeed));
                     }
                     this.RestoreHumanityLoss(DFHumanityLossRestorationType.RepeatableMajor);
                     this.lastDayRestored_Speed = GetGameInstance().GetGameTime().Days();
                 } else if Equals(value, 2) {
                     if this.Settings.humanityLossRegenerationSFXEnabled {
-                        this.QuestsSystem.SetFact(n"df_fact_play_voice_line", EnumInt(DFGeneralVoiceLine.HumanityLossRestoreCancel));
+                        this.questsSystem.SetFact(n"df_fact_play_voice_line", EnumInt(DFGeneralVoiceLine.HumanityLossRestoreCancel));
                     }
                     this.lastDayRestored_Speed = GetGameInstance().GetGameTime().Days();
                 }
@@ -1871,7 +1871,7 @@ public class DFHumanityLossConditionSystem extends DFConditionSystemBase {
                         DFLog(this, "!!!!!!@@@@@@@     Setting radio restriction override.");
                         this.player.m_pocketRadio.DFSetRestrictionOverride(true);
 
-                        this.QuestsSystem.SetFact(n"df_fact_play_voice_line", EnumInt(DFGeneralVoiceLine.HumanityLossRestoreRadio));
+                        this.questsSystem.SetFact(n"df_fact_play_voice_line", EnumInt(DFGeneralVoiceLine.HumanityLossRestoreRadio));
                     }
                     this.RestoreHumanityLoss(DFHumanityLossRestorationType.RepeatableMinor);
                     this.lastDayRestored_Radio = GetGameInstance().GetGameTime().Days();
@@ -1882,7 +1882,7 @@ public class DFHumanityLossConditionSystem extends DFConditionSystemBase {
                         DFLog(this, "!!!!!!@@@@@@@     Setting radio restriction override.");
                         this.player.m_pocketRadio.DFSetRestrictionOverride(true);
 
-                        this.QuestsSystem.SetFact(n"df_fact_play_voice_line", EnumInt(DFGeneralVoiceLine.HumanityLossRestoreCancel));
+                        this.questsSystem.SetFact(n"df_fact_play_voice_line", EnumInt(DFGeneralVoiceLine.HumanityLossRestoreCancel));
                     }
                     this.lastDayRestored_Radio = GetGameInstance().GetGameTime().Days();
                 }
@@ -1904,7 +1904,7 @@ public class DFHumanityLossConditionSystem extends DFConditionSystemBase {
             */
             }
 
-            this.QuestsSystem.SetFact(this.humanityLossRestoreChoiceActivatedActionFactListener.fact, 0);
+            this.questsSystem.SetFact(this.humanityLossRestoreChoiceActivatedActionFactListener.fact, 0);
         }
     }
 
@@ -1912,7 +1912,7 @@ public class DFHumanityLossConditionSystem extends DFConditionSystemBase {
         //DFProfile();
         if DFFactListenerCanRun(value, this.factListenerRegistry, this.onceOnlyDFFactListenersFired) {
             this.RegisterForDelayedUnsetRadioRestrictionOverride();
-            this.QuestsSystem.SetFact(this.unsetRadioRestrictionOverrideActionFactListener.fact, 0);
+            this.questsSystem.SetFact(this.unsetRadioRestrictionOverrideActionFactListener.fact, 0);
         }
     }
 
@@ -1920,12 +1920,12 @@ public class DFHumanityLossConditionSystem extends DFConditionSystemBase {
         //DFProfile();
         if DFFactListenerCanRun(value, this.factListenerRegistry, this.onceOnlyDFFactListenersFired) {
             if IsPlayerInBadlands(this.player) {
-                this.QuestsSystem.SetFact(n"df_fact_speed_voiceline_is_in_badlands", 1);
+                this.questsSystem.SetFact(n"df_fact_speed_voiceline_is_in_badlands", 1);
             } else {
-                this.QuestsSystem.SetFact(n"df_fact_speed_voiceline_is_in_badlands", 0);
+                this.questsSystem.SetFact(n"df_fact_speed_voiceline_is_in_badlands", 0);
             }
 
-            this.QuestsSystem.SetFact(this.speedVoicelineGetInBadlandsActionFactListener.fact, 0);
+            this.questsSystem.SetFact(this.speedVoicelineGetInBadlandsActionFactListener.fact, 0);
         }
     }
 

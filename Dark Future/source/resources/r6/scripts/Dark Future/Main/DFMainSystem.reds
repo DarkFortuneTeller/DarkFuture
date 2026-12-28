@@ -164,8 +164,8 @@ protected cb func OnInitialize() -> Bool {
     //DFProfile();
     wrappedMethod();
 
-    let DFMainSystem: ref<DFMainSystem> = DFMainSystem.Get();
-    DFMainSystem.DispatchPlayerDeathEvent();
+    let mainSystem: ref<DFMainSystem> = DFMainSystem.Get();
+    mainSystem.DispatchPlayerDeathEvent();
 }
 
 public class MainSystemPlayerDeathEvent extends CallbackSystemEvent {

@@ -315,44 +315,44 @@ protected func ResolveState() -> Void {
 // Registration
 //
 public class VehicleSummonCooldownDelayCallback extends DFDelayCallback {
-    public let DFVehicleSummonSystem: wref<DFVehicleSummonSystem>;
+    public let dfVehicleSummonSystem: wref<DFVehicleSummonSystem>;
 
-    public static func Create(DFVehicleSummonSystem: wref<DFVehicleSummonSystem>) -> ref<DFDelayCallback> {
+    public static func Create(dfVehicleSummonSystem: wref<DFVehicleSummonSystem>) -> ref<DFDelayCallback> {
         //DFProfile();
         let self: ref<VehicleSummonCooldownDelayCallback> = new VehicleSummonCooldownDelayCallback();
-        self.DFVehicleSummonSystem = DFVehicleSummonSystem;
+        self.dfVehicleSummonSystem = dfVehicleSummonSystem;
         return self;
     }
 
     public func InvalidateDelayID() -> Void {
         //DFProfile();
-        this.DFVehicleSummonSystem.summonCreditCooldownDelayID = GetInvalidDelayID();
+        this.dfVehicleSummonSystem.summonCreditCooldownDelayID = GetInvalidDelayID();
     }
 
     public func Callback() -> Void {
         //DFProfile();
-        this.DFVehicleSummonSystem.OnSummonCooldownCallback();
+        this.dfVehicleSummonSystem.OnSummonCooldownCallback();
     }
 }
 
 public class VehicleSummonCreditChangeDelayCallback extends DFDelayCallback {
-    public let DFVehicleSummonSystem: wref<DFVehicleSummonSystem>;
+    public let dfVehicleSummonSystem: wref<DFVehicleSummonSystem>;
 
-    public static func Create(DFVehicleSummonSystem: wref<DFVehicleSummonSystem>) -> ref<DFDelayCallback> {
+    public static func Create(dfVehicleSummonSystem: wref<DFVehicleSummonSystem>) -> ref<DFDelayCallback> {
         //DFProfile();
         let self: ref<VehicleSummonCreditChangeDelayCallback> = new VehicleSummonCreditChangeDelayCallback();
-        self.DFVehicleSummonSystem = DFVehicleSummonSystem;
+        self.dfVehicleSummonSystem = dfVehicleSummonSystem;
         return self;
     }
 
     public func InvalidateDelayID() -> Void {
         //DFProfile();
-        this.DFVehicleSummonSystem.creditChangeDebounceDelayID = GetInvalidDelayID();
+        this.dfVehicleSummonSystem.creditChangeDebounceDelayID = GetInvalidDelayID();
     }
 
     public func Callback() -> Void {
         //DFProfile();
-        this.DFVehicleSummonSystem.OnVehicleSummonCreditChangeDelayCallback();
+        this.dfVehicleSummonSystem.OnVehicleSummonCreditChangeDelayCallback();
     }
 }
 
@@ -618,22 +618,22 @@ public final class DFVehicleSummonSystem extends DFSystem {
 
     private final func RegisterForSummonCooldown() -> Void {
         //DFProfile();
-        RegisterDFDelayCallback(this.DelaySystem, VehicleSummonCooldownDelayCallback.Create(this), this.summonCreditCooldownDelayID, this.summonCreditCooldownDelayIntervalGameTimeSeconds / this.Settings.timescale);
+        RegisterDFDelayCallback(this.delaySystem, VehicleSummonCooldownDelayCallback.Create(this), this.summonCreditCooldownDelayID, this.summonCreditCooldownDelayIntervalGameTimeSeconds / this.Settings.timescale);
     }
 
     public final func RegisterForVehicleSummonCreditChangeDelayCallback() -> Void {
         //DFProfile();
-        RegisterDFDelayCallback(this.DelaySystem, VehicleSummonCreditChangeDelayCallback.Create(this), this.creditChangeDebounceDelayID, this.creditChangeDebounceDelayInterval);
+        RegisterDFDelayCallback(this.delaySystem, VehicleSummonCreditChangeDelayCallback.Create(this), this.creditChangeDebounceDelayID, this.creditChangeDebounceDelayInterval);
     }
 
     private final func UnregisterForSummonCooldown() -> Void {
         //DFProfile();
-        UnregisterDFDelayCallback(this.DelaySystem, this.summonCreditCooldownDelayID);
+        UnregisterDFDelayCallback(this.delaySystem, this.summonCreditCooldownDelayID);
     }
 
     private final func UnregisterForVehicleSummonCreditChangeDelayCallback() -> Void {
         //DFProfile();
-        UnregisterDFDelayCallback(this.DelaySystem, this.creditChangeDebounceDelayID);
+        UnregisterDFDelayCallback(this.delaySystem, this.creditChangeDebounceDelayID);
     }
 
     public final func OnSummonCooldownCallback() -> Void {

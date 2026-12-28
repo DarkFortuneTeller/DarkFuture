@@ -69,7 +69,7 @@ class DFCrashAnimationServiceEventListener extends DFSystemEventListener {
 public final class DFCrashAnimationService extends DFSystem {
     private let AnimationService: ref<DFAnimationService>;
     private let GameStateService: ref<DFGameStateService>;
-    private let QuestsSystem: ref<QuestsSystem>;
+    private let questsSystem: ref<QuestsSystem>;
     private let PlayerStateService: ref<DFPlayerStateService>;
     private let BiocorruptionCondition: ref<DFBiocorruptionConditionSystem>;
     private let factListenerPlayCrashAnim: Uint32;
@@ -121,7 +121,7 @@ public final class DFCrashAnimationService extends DFSystem {
         let gameInstance: GameInstance = GetGameInstance();
         this.AnimationService = DFAnimationService.GetInstance(gameInstance);
         this.GameStateService = DFGameStateService.GetInstance(gameInstance);
-        this.QuestsSystem = gameInstance.GetQuestsSystem();
+        this.questsSystem = gameInstance.GetQuestsSystem();
         this.PlayerStateService = DFPlayerStateService.GetInstance(gameInstance);
         this.BiocorruptionCondition = DFBiocorruptionConditionSystem.GetInstance(gameInstance);
     }
@@ -132,12 +132,12 @@ public final class DFCrashAnimationService extends DFSystem {
 
     private func RegisterListeners() -> Void {
         //DFProfile();
-        this.factListenerPlayCrashAnim = this.QuestsSystem.RegisterListener(this.GetStartCrashFactAction(), this, n"OnPlayCrashAnimFactChanged");
+        this.factListenerPlayCrashAnim = this.questsSystem.RegisterListener(this.GetStartCrashFactAction(), this, n"OnPlayCrashAnimFactChanged");
     }
 
     private func UnregisterListeners() -> Void {
         //DFProfile();
-        this.QuestsSystem.UnregisterListener(this.GetStartCrashFactAction(), this.factListenerPlayCrashAnim);
+        this.questsSystem.UnregisterListener(this.GetStartCrashFactAction(), this.factListenerPlayCrashAnim);
         this.factListenerPlayCrashAnim = 0u;
     }
 
@@ -320,8 +320,8 @@ public final class DFCrashAnimationService extends DFSystem {
 
     public final func Play(anim: DFCrashAnimDatum) -> Void {
         //DFProfile();
-        this.QuestsSystem.SetFact(this.GetCrashAnimSeverityFact(), EnumInt<DFCrashAnimSeverity>(anim.severity));
-        this.QuestsSystem.SetFact(this.GetStartCrashFactAction(), 1);
+        this.questsSystem.SetFact(this.GetCrashAnimSeverityFact(), EnumInt<DFCrashAnimSeverity>(anim.severity));
+        this.questsSystem.SetFact(this.GetStartCrashFactAction(), 1);
     }
 
     // Allow an animation already playing to finish even if the setting changes.
@@ -336,9 +336,9 @@ public final class DFCrashAnimationService extends DFSystem {
     private final func SetVomitAllowedFact() -> Void {
         //DFProfile();
         if Equals(this.Settings.crashAnimationSetting, DFCrashAnimSetting.HeadacheOnly) || Equals(this.Settings.crashAnimationSetting, DFCrashAnimSetting.Off) {
-            this.QuestsSystem.SetFact(n"df_fact_crash_anim_no_vomit", 1);
+            this.questsSystem.SetFact(n"df_fact_crash_anim_no_vomit", 1);
         } else {
-            this.QuestsSystem.SetFact(n"df_fact_crash_anim_no_vomit", 0);
+            this.questsSystem.SetFact(n"df_fact_crash_anim_no_vomit", 0);
         }
     }
 
@@ -360,11 +360,11 @@ public final class DFCrashAnimationService extends DFSystem {
 
     private final func RegisterContextuallyDelayedCrashAnimation(mode: DFCrashAnimMode) -> Void {
         //DFProfile();
-        RegisterDFDelayCallback(this.DelaySystem, ContextuallyDelayedCrashAnimationDelayCallback.Create(mode), this.contextuallyDelayedCrashAnimationDelayID, this.contextuallyDelayedCrashAnimationDelayInterval);
+        RegisterDFDelayCallback(this.delaySystem, ContextuallyDelayedCrashAnimationDelayCallback.Create(mode), this.contextuallyDelayedCrashAnimationDelayID, this.contextuallyDelayedCrashAnimationDelayInterval);
     }
 
     private final func UnregisterContextuallyDelayedCrashAnimation() -> Void {
         //DFProfile();
-        UnregisterDFDelayCallback(this.DelaySystem, this.contextuallyDelayedCrashAnimationDelayID);
+        UnregisterDFDelayCallback(this.delaySystem, this.contextuallyDelayedCrashAnimationDelayID);
     }
 }

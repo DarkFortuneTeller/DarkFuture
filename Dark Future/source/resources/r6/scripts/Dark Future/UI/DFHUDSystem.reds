@@ -643,8 +643,8 @@ public final class DFHUDSystem extends DFSystem {
 
     public func InitSpecific(attachedPlayer: ref<PlayerPuppet>) -> Void {
         //DFProfile();
-        let inkSystem: ref<inkSystem> = GameInstance.GetInkSystem();
-        let inkHUD: ref<inkCompoundWidget> = inkSystem.GetLayer(n"inkHUDLayer").GetVirtualWindow();
+        let gameInkSystem: ref<inkSystem> = GameInstance.GetInkSystem();
+        let inkHUD: ref<inkCompoundWidget> = gameInkSystem.GetLayer(n"inkHUDLayer").GetVirtualWindow();
         let fullScreenSlot: ref<inkCompoundWidget> = inkHUD.GetWidgetByPathName(n"Root/DarkFutureFullScreenSlot") as inkCompoundWidget;
 
         if !IsDefined(fullScreenSlot) {
@@ -1370,7 +1370,7 @@ public final class DFHUDSystem extends DFSystem {
     //
     private final func RegisterForPhoneIconCheck(widget: ref<inkCompoundWidget>) -> Void {
         //DFProfile();
-        RegisterDFDelayCallback(this.DelaySystem, PhoneIconCheckDelayCallback.Create(widget), this.phoneIconCheckDelayID, this.phoneIconCheckDelayInterval);
+        RegisterDFDelayCallback(this.delaySystem, PhoneIconCheckDelayCallback.Create(widget), this.phoneIconCheckDelayID, this.phoneIconCheckDelayInterval);
     }
 
     //
@@ -1378,6 +1378,6 @@ public final class DFHUDSystem extends DFSystem {
     //
     private final func UnregisterForPhoneIconCheck() -> Void {
         //DFProfile();
-        UnregisterDFDelayCallback(this.DelaySystem, this.phoneIconCheckDelayID);
+        UnregisterDFDelayCallback(this.delaySystem, this.phoneIconCheckDelayID);
     }
 }

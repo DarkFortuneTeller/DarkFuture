@@ -344,7 +344,7 @@ class DFAnimationSystemEventListener extends DFSystemEventListener {
 }
 
 public final class DFAnimationService extends DFSystem {
-    private let QuestsSystem: ref<QuestsSystem>;
+    private let questsSystem: ref<QuestsSystem>;
     private let GameStateService: ref<DFGameStateService>;
 
     //#IF FEATURE:RELAX
@@ -416,7 +416,7 @@ public final class DFAnimationService extends DFSystem {
     public func GetSystems() -> Void {
         //DFProfile();
         let gameInstance: GameInstance = GetGameInstance();
-        this.QuestsSystem = gameInstance.GetQuestsSystem();
+        this.questsSystem = gameInstance.GetQuestsSystem();
         this.GameStateService = DFGameStateService.GetInstance(gameInstance);
 
         //#IF FEATURE:RELAX
@@ -432,18 +432,18 @@ public final class DFAnimationService extends DFSystem {
 
     private func RegisterListeners() -> Void {
         //DFProfile();
-        this.factListenerAnimQuestPhaseDebugMessageID = this.QuestsSystem.RegisterListener(this.GetAnimDebugQuestPhaseGraphMessageIDQuestFact(), this, n"OnAnimDebugMessage");
-        this.factListenerPlayQueuedAnimByID = this.QuestsSystem.RegisterListener(this.GetPlayQueuedAnimByIDActionQuestFact(), this, n"OnPlayQueuedAnimByID");
+        this.factListenerAnimQuestPhaseDebugMessageID = this.questsSystem.RegisterListener(this.GetAnimDebugQuestPhaseGraphMessageIDQuestFact(), this, n"OnAnimDebugMessage");
+        this.factListenerPlayQueuedAnimByID = this.questsSystem.RegisterListener(this.GetPlayQueuedAnimByIDActionQuestFact(), this, n"OnPlayQueuedAnimByID");
     }
 
     private func RegisterAllRequiredDelayCallbacks() -> Void {}
 
     private func UnregisterListeners() -> Void {
         //DFProfile();
-        this.QuestsSystem.UnregisterListener(this.GetAnimDebugQuestPhaseGraphMessageIDQuestFact(), this.factListenerAnimQuestPhaseDebugMessageID);
+        this.questsSystem.UnregisterListener(this.GetAnimDebugQuestPhaseGraphMessageIDQuestFact(), this.factListenerAnimQuestPhaseDebugMessageID);
         this.factListenerAnimQuestPhaseDebugMessageID = 0u;
 
-        this.QuestsSystem.UnregisterListener(this.GetPlayQueuedAnimByIDActionQuestFact(), this.factListenerPlayQueuedAnimByID);
+        this.questsSystem.UnregisterListener(this.GetPlayQueuedAnimByIDActionQuestFact(), this.factListenerPlayQueuedAnimByID);
         this.factListenerPlayQueuedAnimByID = 0u;
     }
 
@@ -684,7 +684,7 @@ public final class DFAnimationService extends DFSystem {
                 DFLog(this, "[[[[[[Quest Phase]]]]]] Failed condition check!");
                 break;
             case DFAnimQuestPhaseGraphDebugMessageID.SelectedAnimTypeAndID:
-                DFLog(this, "[[[[[[Quest Phase]]]]]] Selected Type and ID: Type = " + ToString(IntEnum<DFConsumableAnimType>(this.QuestsSystem.GetFact(this.GetQueuedAnimTypeQuestFact()))) + ", ID = " + ToString(this.QuestsSystem.GetFact(this.GetPlayQueuedAnimByIDActionQuestFact())));
+                DFLog(this, "[[[[[[Quest Phase]]]]]] Selected Type and ID: Type = " + ToString(IntEnum<DFConsumableAnimType>(this.questsSystem.GetFact(this.GetQueuedAnimTypeQuestFact()))) + ", ID = " + ToString(this.questsSystem.GetFact(this.GetPlayQueuedAnimByIDActionQuestFact())));
                 break;
             default:
                 break;
@@ -1390,8 +1390,8 @@ public final class DFAnimationService extends DFSystem {
             // MISMATCH
             // TODO: ??? ^
             this.currentlyPlayingAnimType = DFAnimType.Consumable;
-            this.QuestsSystem.SetFact(this.GetQueuedAnimTypeQuestFact(), EnumInt<DFConsumableAnimType>(anim.consumableAnimData.type));
-            this.QuestsSystem.SetFact(this.GetPlayQueuedAnimByIDActionQuestFact(), anim.consumableAnimData.id);
+            this.questsSystem.SetFact(this.GetQueuedAnimTypeQuestFact(), EnumInt<DFConsumableAnimType>(anim.consumableAnimData.type));
+            this.questsSystem.SetFact(this.GetPlayQueuedAnimByIDActionQuestFact(), anim.consumableAnimData.id);
             return;
         }
 
@@ -1529,17 +1529,17 @@ public final class DFAnimationService extends DFSystem {
     //
     private final func RegisterProcessAnimQueueCallback(debounce: Bool) -> Void {
         //DFProfile();
-        RegisterDFDelayCallback(this.DelaySystem, ProcessAnimQueueDelayCallback.Create(), this.processAnimQueueDelayID, debounce ? this.processAnimQueueDelayIntervalSlow : this.processAnimQueueDelayInterval);
+        RegisterDFDelayCallback(this.delaySystem, ProcessAnimQueueDelayCallback.Create(), this.processAnimQueueDelayID, debounce ? this.processAnimQueueDelayIntervalSlow : this.processAnimQueueDelayInterval);
     }
 
     private final func RegisterProcessFallbackFXQueueCallback() -> Void {
         //DFProfile();
-        RegisterDFDelayCallback(this.DelaySystem, ProcessFallbackFXQueueDelayCallback.Create(), this.processFallbackFXQueueDelayID, this.processFallbackFXQueueDelayInterval);
+        RegisterDFDelayCallback(this.delaySystem, ProcessFallbackFXQueueDelayCallback.Create(), this.processFallbackFXQueueDelayID, this.processFallbackFXQueueDelayInterval);
     }
 
     public final func RegisterUnsetRadioRestrictionOverrideCallback() -> Void {
         //DFProfile();
-        RegisterDFDelayCallback(this.DelaySystem, UnsetRadioRestrictionOverrideDelayCallback.Create(), this.unsetRadioRestrictionOverrideDelayID, this.unsetRadioRestrictionOverrideDelayInterval);
+        RegisterDFDelayCallback(this.delaySystem, UnsetRadioRestrictionOverrideDelayCallback.Create(), this.unsetRadioRestrictionOverrideDelayID, this.unsetRadioRestrictionOverrideDelayInterval);
     }
 
     //
@@ -1547,17 +1547,17 @@ public final class DFAnimationService extends DFSystem {
     //
     private final func UnregisterProcessAnimQueueCallback() -> Void {
         //DFProfile();
-        UnregisterDFDelayCallback(this.DelaySystem, this.processAnimQueueDelayID);
+        UnregisterDFDelayCallback(this.delaySystem, this.processAnimQueueDelayID);
     }
 
     private final func UnregisterProcessFallbackFXQueueCallback() -> Void {
         //DFProfile();
-        UnregisterDFDelayCallback(this.DelaySystem, this.processFallbackFXQueueDelayID);
+        UnregisterDFDelayCallback(this.delaySystem, this.processFallbackFXQueueDelayID);
     }
 
     private final func UnregisterUnsetRadioRestrictionOverrideCallback() -> Void {
         //DFProfile();
-        UnregisterDFDelayCallback(this.DelaySystem, this.unsetRadioRestrictionOverrideDelayID);
+        UnregisterDFDelayCallback(this.delaySystem, this.unsetRadioRestrictionOverrideDelayID);
     }
 }
 

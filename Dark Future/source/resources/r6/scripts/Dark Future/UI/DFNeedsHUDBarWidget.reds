@@ -37,67 +37,67 @@ public struct DFNeedsHUDBarSetupData {
 }
 
 public class DFNeedsHUDBarGroupFadeOutDelayCallback extends DFDelayCallback {
-    public let DFNeedsHUDBarGroup: wref<DFNeedsHUDBarGroup>;
+    public let dfNeedsHUDBarGroup: wref<DFNeedsHUDBarGroup>;
     public let fromParent: Bool;
 
     public static func Create(dfNeedsHUDBarGroup: wref<DFNeedsHUDBarGroup>, fromParent: Bool) -> ref<DFDelayCallback> {
         //DFProfile();
         let self: ref<DFNeedsHUDBarGroupFadeOutDelayCallback> = new DFNeedsHUDBarGroupFadeOutDelayCallback();
-        self.DFNeedsHUDBarGroup = dfNeedsHUDBarGroup;
+        self.dfNeedsHUDBarGroup = dfNeedsHUDBarGroup;
         self.fromParent = fromParent;
         return self;
     }
 
     public func InvalidateDelayID() -> Void {
         //DFProfile();
-        this.DFNeedsHUDBarGroup.m_fadeOutDelayID = GetInvalidDelayID();
+        this.dfNeedsHUDBarGroup.m_fadeOutDelayID = GetInvalidDelayID();
     }
 
     public func Callback() -> Void {
         //DFProfile();
-        this.DFNeedsHUDBarGroup.OnFadeOutStart(this.fromParent);
+        this.dfNeedsHUDBarGroup.OnFadeOutStart(this.fromParent);
     }
 }
 
 public class DFNeedsHUDBarPulseStopDelayCallback extends DFDelayCallback {
-    public let DFNeedsHUDBar: wref<DFNeedsHUDBar>;
+    public let dfNeedsHUDBar: wref<DFNeedsHUDBar>;
 
-    public static func Create(DFNeedsHUDBar: wref<DFNeedsHUDBar>) -> ref<DFDelayCallback> {
+    public static func Create(dfNeedsHUDBar: wref<DFNeedsHUDBar>) -> ref<DFDelayCallback> {
         //DFProfile();
         let self: ref<DFNeedsHUDBarPulseStopDelayCallback> = new DFNeedsHUDBarPulseStopDelayCallback();
-        self.DFNeedsHUDBar = DFNeedsHUDBar;
+        self.dfNeedsHUDBar = dfNeedsHUDBar;
         return self;
     }
 
     public func InvalidateDelayID() -> Void {
         //DFProfile();
-        this.DFNeedsHUDBar.m_pulseStopDelayID = GetInvalidDelayID();
+        this.dfNeedsHUDBar.m_pulseStopDelayID = GetInvalidDelayID();
     }
 
     public func Callback() -> Void {
         //DFProfile();
-        this.DFNeedsHUDBar.OnPulseStop();
+        this.dfNeedsHUDBar.OnPulseStop();
     }
 }
 
 public class DFNeedsHUDBarGroupDisplayRecheckAfterForceBrightDelayCallback extends DFDelayCallback {
-    public let DFNeedsHUDBarGroup: wref<DFNeedsHUDBarGroup>;
+    public let dfNeedsHUDBarGroup: wref<DFNeedsHUDBarGroup>;
 
-    public static func Create(DFNeedsHUDBarGroup: wref<DFNeedsHUDBarGroup>) -> ref<DFDelayCallback> {
+    public static func Create(dfNeedsHUDBarGroup: wref<DFNeedsHUDBarGroup>) -> ref<DFDelayCallback> {
         //DFProfile();
         let self: ref<DFNeedsHUDBarGroupDisplayRecheckAfterForceBrightDelayCallback> = new DFNeedsHUDBarGroupDisplayRecheckAfterForceBrightDelayCallback();
-        self.DFNeedsHUDBarGroup = DFNeedsHUDBarGroup;
+        self.dfNeedsHUDBarGroup = dfNeedsHUDBarGroup;
         return self;
     }
 
     public func InvalidateDelayID() -> Void {
         //DFProfile();
-        this.DFNeedsHUDBarGroup.m_displayRecheckAfterForceBrightDelayID = GetInvalidDelayID();
+        this.dfNeedsHUDBarGroup.m_displayRecheckAfterForceBrightDelayID = GetInvalidDelayID();
     }
 
     public func Callback() -> Void {
         //DFProfile();
-        this.DFNeedsHUDBarGroup.OnDisplayRecheckAfterForceBright();
+        this.dfNeedsHUDBarGroup.OnDisplayRecheckAfterForceBright();
     }
 }
 
@@ -125,7 +125,7 @@ public class DFNeedsHUDBarGroup {
     private let visibleInDangerAtCriticalThreshold: Bool;
     public let GameStateService: ref<DFGameStateService>;
     public let HUDSystem: ref<DFHUDSystem>;
-    public let DelaySystem: ref<DelaySystem>;
+    public let delaySystem: ref<DelaySystem>;
     public let PlayerStateService: wref<DFPlayerStateService>;
     public let Settings: ref<DFSettings>;
 
@@ -144,7 +144,7 @@ public class DFNeedsHUDBarGroup {
         this.GameStateService = DFGameStateService.GetInstance(gameInstance);
         this.PlayerStateService = DFPlayerStateService.GetInstance(gameInstance);
         this.Settings = DFSettings.GetInstance(gameInstance);
-        this.DelaySystem = GameInstance.GetDelaySystem(gameInstance);
+        this.delaySystem = GameInstance.GetDelaySystem(gameInstance);
         this.alwaysVisibleInDanger = alwaysVisibleInDanger;
         this.alwaysVisibleDuringEuphoria = alwaysVisibleDuringEuphoria;
         this.visibleInDangerAtCriticalThreshold = visibleInDangerAtCriticalThreshold;
@@ -384,12 +384,12 @@ public class DFNeedsHUDBarGroup {
 
     public final func RegisterForFadeOut(opt fromParent: Bool) -> Void {
         //DFProfile();
-        RegisterDFDelayCallback(this.DelaySystem, DFNeedsHUDBarGroupFadeOutDelayCallback.Create(this, fromParent), this.m_fadeOutDelayID, this.m_fadeOutDelayInterval, true);
+        RegisterDFDelayCallback(this.delaySystem, DFNeedsHUDBarGroupFadeOutDelayCallback.Create(this, fromParent), this.m_fadeOutDelayID, this.m_fadeOutDelayInterval, true);
     }
 
     public final func UnregisterForFadeOut() -> Void {
         //DFProfile();
-        UnregisterDFDelayCallback(this.DelaySystem, this.m_fadeOutDelayID);
+        UnregisterDFDelayCallback(this.delaySystem, this.m_fadeOutDelayID);
     }
 
     // Typically, Force Bright is used to force the bar to display brightly when the player has taken an action that affects it (consuming something, using something).
@@ -400,9 +400,9 @@ public class DFNeedsHUDBarGroup {
         // Used for displaying only the Nerve bar when i.e. stepping out of the shower, even if hungry, thirsty, or tired.
 
         if this.displayManagedByParentGroup && IsDefined(this.needsBarGroupParent) {
-            RegisterDFDelayCallback(this.DelaySystem, DFNeedsHUDBarGroupDisplayRecheckAfterForceBrightDelayCallback.Create(this.needsBarGroupParent), this.m_displayRecheckAfterForceBrightDelayID, this.m_displayRecheckAfterForceBrightDelayInterval, true);
+            RegisterDFDelayCallback(this.delaySystem, DFNeedsHUDBarGroupDisplayRecheckAfterForceBrightDelayCallback.Create(this.needsBarGroupParent), this.m_displayRecheckAfterForceBrightDelayID, this.m_displayRecheckAfterForceBrightDelayInterval, true);
         } else {
-            RegisterDFDelayCallback(this.DelaySystem, DFNeedsHUDBarGroupDisplayRecheckAfterForceBrightDelayCallback.Create(this), this.m_displayRecheckAfterForceBrightDelayID, this.m_displayRecheckAfterForceBrightDelayInterval, true);
+            RegisterDFDelayCallback(this.delaySystem, DFNeedsHUDBarGroupDisplayRecheckAfterForceBrightDelayCallback.Create(this), this.m_displayRecheckAfterForceBrightDelayID, this.m_displayRecheckAfterForceBrightDelayInterval, true);
         }
     }
 
@@ -1046,7 +1046,7 @@ public class DFNeedsHUDBar extends inkCanvas {
 
     public final func RegisterForPulseStop() -> Void {
         //DFProfile();
-        RegisterDFDelayCallback(this.m_barGroup.DelaySystem, DFNeedsHUDBarPulseStopDelayCallback.Create(this), this.m_pulseStopDelayID, this.m_pulseStopDelayInterval);
+        RegisterDFDelayCallback(this.m_barGroup.delaySystem, DFNeedsHUDBarPulseStopDelayCallback.Create(this), this.m_pulseStopDelayID, this.m_pulseStopDelayInterval);
     }
 
     public final func HasLock() -> Bool {

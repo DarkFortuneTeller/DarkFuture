@@ -83,8 +83,8 @@ public final class DFRevisedBackpackUISystem extends DFSystem {
         //DFProfile();
         DFLog(this, "RevisedBackpack: OnRevisedBackpackOpened, opened: " + ToString(opened));
         if opened {
-            let inkSystem: ref<inkSystem> = GameInstance.GetInkSystem();
-            let inkHUD: ref<inkCompoundWidget> = inkSystem.GetLayer(n"inkMenuLayer").GetVirtualWindow();
+            let gameInkSystem: ref<inkSystem> = GameInstance.GetInkSystem();
+            let inkHUD: ref<inkCompoundWidget> = gameInkSystem.GetLayer(n"inkMenuLayer").GetVirtualWindow();
             let fullScreenSlot: ref<inkCompoundWidget> = inkHUD.GetWidgetByPathName(n"Root/RevisedBackpackNeedBarFullScreenSlot") as inkCompoundWidget;
 
             if !IsDefined(fullScreenSlot) {

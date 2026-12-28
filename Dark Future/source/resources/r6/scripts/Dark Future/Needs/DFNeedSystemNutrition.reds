@@ -63,7 +63,7 @@ public final class DFNutritionSystemVFXStopCallback extends DFNotificationCallba
     public final func Callback() -> Void {
         //DFProfile();
         let NutritionSystem: wref<DFNutritionSystem> = DFNutritionSystem.Get();
-        RegisterDFDelayCallback(NutritionSystem.DelaySystem, InsufficientNeedFXStopDelayCallback.Create(NutritionSystem), NutritionSystem.insufficientNeedFXStopDelayID, NutritionSystem.insufficientNeedFXStopDelayInterval);
+        RegisterDFDelayCallback(NutritionSystem.delaySystem, InsufficientNeedFXStopDelayCallback.Create(NutritionSystem), NutritionSystem.insufficientNeedFXStopDelayID, NutritionSystem.insufficientNeedFXStopDelayInterval);
     }
 }
 

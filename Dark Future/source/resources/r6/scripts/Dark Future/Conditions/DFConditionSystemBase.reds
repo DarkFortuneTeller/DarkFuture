@@ -582,7 +582,7 @@ public abstract class DFConditionSystemBase extends DFSystem {
 
     public final func RegisterConditionFXRepeatCallback() -> Void {
         //DFProfile();
-        RegisterDFDelayCallback(this.DelaySystem, ConditionRepeatFXDelayCallback.Create(this), this.conditionRepeatFXDelayID, this.Settings.cyberpsychosisEffectsRepeatFrequencyInRealTimeSeconds + this.GetRandomRepeatCallbackOffsetTime());
+        RegisterDFDelayCallback(this.delaySystem, ConditionRepeatFXDelayCallback.Create(this), this.conditionRepeatFXDelayID, this.Settings.cyberpsychosisEffectsRepeatFrequencyInRealTimeSeconds + this.GetRandomRepeatCallbackOffsetTime());
     }
 
     public final func UnregisterAllConditionFXCallbacks() -> Void {
@@ -592,7 +592,7 @@ public abstract class DFConditionSystemBase extends DFSystem {
 
     private final func UnregisterConditionRepeatFXCallback() -> Void {
         //DFProfile();
-        UnregisterDFDelayCallback(this.DelaySystem, this.conditionRepeatFXDelayID);
+        UnregisterDFDelayCallback(this.delaySystem, this.conditionRepeatFXDelayID);
     }
 
     //  UI

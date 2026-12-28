@@ -53,7 +53,7 @@ class DFInjuryConditionSystemEventListener extends DFConditionSystemEventListene
 }
 
 public class DFInjuryConditionSystem extends DFConditionSystemBase {
-    private let StatsSystem: ref<StatsSystem>;
+    private let statsSystem: ref<StatsSystem>;
 
     public const let armorInjuryMult: Float = 0.06;
 
@@ -92,7 +92,7 @@ public class DFInjuryConditionSystem extends DFConditionSystemBase {
         //DFProfile();
         super.GetSystems();
 
-        this.StatsSystem = GameInstance.GetStatsSystem(GetGameInstance());
+        this.statsSystem = GameInstance.GetStatsSystem(GetGameInstance());
     }
 
     public func SetupData() -> Void {
@@ -248,7 +248,7 @@ public class DFInjuryConditionSystem extends DFConditionSystemBase {
     //
     public final func GetCurrentPlayerArmorExact() -> Float {
         //DFProfile();
-        return this.StatsSystem.GetStatValue(Cast<StatsObjectID>(this.player.GetEntityID()), gamedataStatType.Armor);
+        return this.statsSystem.GetStatValue(Cast<StatsObjectID>(this.player.GetEntityID()), gamedataStatType.Armor);
     }
 
     public final func GetArmorInjuryMult() -> Float {

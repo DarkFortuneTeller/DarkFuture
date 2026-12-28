@@ -201,8 +201,8 @@ public abstract class DFAddictionSystemBase extends DFSystem {
 
     private let lastWithdrawalLevel: Int32 = 0;
 
-    private let TransactionSystem: ref<TransactionSystem>;
-    public let QuestsSystem: ref<QuestsSystem>;
+    private let transactionSystem: ref<TransactionSystem>;
+    public let questsSystem: ref<QuestsSystem>;
     private let MainSystem: ref<DFMainSystem>;
     public let GameStateService: ref<DFGameStateService>;
     public let PlayerStateService: ref<DFPlayerStateService>;
@@ -220,7 +220,7 @@ public abstract class DFAddictionSystemBase extends DFSystem {
 
     private func RegisterListeners() -> Void {
         //DFProfile();
-        this.therapySetAddictionStateIndexFactListener = this.QuestsSystem.RegisterListener(this.GetSetTherapyAddictionStateIndexFactAction(), this, n"OnSetTherapyAddictionStateIndexFactChanged");
+        this.therapySetAddictionStateIndexFactListener = this.questsSystem.RegisterListener(this.GetSetTherapyAddictionStateIndexFactAction(), this, n"OnSetTherapyAddictionStateIndexFactChanged");
 
         // Update at midnight each day.
         let now: GameTime = GetGameInstance().GetGameTime();
@@ -231,7 +231,7 @@ public abstract class DFAddictionSystemBase extends DFSystem {
 
     private func UnregisterListeners() -> Void {
         //DFProfile();
-        this.QuestsSystem.UnregisterListener(this.GetSetTherapyAddictionStateIndexFactAction(), this.therapySetAddictionStateIndexFactListener);
+        this.questsSystem.UnregisterListener(this.GetSetTherapyAddictionStateIndexFactAction(), this.therapySetAddictionStateIndexFactListener);
         this.therapySetAddictionStateIndexFactListener = 0u;
 
         GameInstance.GetTimeSystem(GetGameInstance()).UnregisterListener(this.dayTimeListener);
@@ -254,8 +254,8 @@ public abstract class DFAddictionSystemBase extends DFSystem {
     public func GetSystems() -> Void {
         //DFProfile();
         let gameInstance: GameInstance = GetGameInstance();
-        this.TransactionSystem = GameInstance.GetTransactionSystem(gameInstance);
-        this.QuestsSystem = GameInstance.GetQuestsSystem(gameInstance);
+        this.transactionSystem = GameInstance.GetTransactionSystem(gameInstance);
+        this.questsSystem = GameInstance.GetQuestsSystem(gameInstance);
         this.MainSystem = DFMainSystem.GetInstance(gameInstance);
         this.GameStateService = DFGameStateService.GetInstance(gameInstance);
         this.PlayerStateService = DFPlayerStateService.GetInstance(gameInstance);
@@ -557,7 +557,7 @@ public abstract class DFAddictionSystemBase extends DFSystem {
             this.hasEverBeenAddicted = true;
         }
 
-        this.QuestsSystem.SetFact(this.GetAddictionStageFact(), value);
+        this.questsSystem.SetFact(this.GetAddictionStageFact(), value);
     }
 
     public func ModAddictionStage(value: Int32) -> Int32 {
@@ -571,7 +571,7 @@ public abstract class DFAddictionSystemBase extends DFSystem {
             this.hasEverBeenAddicted = true;
         }
 
-        this.QuestsSystem.SetFact(this.GetAddictionStageFact(), this.currentAddictionStageRev2);
+        this.questsSystem.SetFact(this.GetAddictionStageFact(), this.currentAddictionStageRev2);
 
         return this.currentAddictionStageRev2;
     }
@@ -1194,31 +1194,31 @@ public abstract class DFAddictionSystemBase extends DFSystem {
         //DFProfile();
         if Equals(value, 1) {
             this.SetTherapyAddictionStateIndexForMessage();
-            this.QuestsSystem.SetFact(this.GetSetTherapyAddictionStateIndexFactAction(), 0);
+            this.questsSystem.SetFact(this.GetSetTherapyAddictionStateIndexFactAction(), 0);
         }
     }
 
     public final func SetTherapyAddictionStateIndexForMessage() -> Void {
         //DFProfile();
         if !IsSystemEnabledAndRunning(this) {
-            this.QuestsSystem.SetFact(this.GetAddictionTherapyResponseIndexFact(), -1);
+            this.questsSystem.SetFact(this.GetAddictionTherapyResponseIndexFact(), -1);
             return;
         }
 
         let stage: Int32 = this.GetAddictionStage();
         if stage == 5 || (stage >= 1 && this.PlayerStateService.GetRemainingAddictionTreatmentDurationInGameTimeSeconds() > 0.0) {
-            this.QuestsSystem.SetFact(this.GetAddictionTherapyResponseIndexFact(), 5);
+            this.questsSystem.SetFact(this.GetAddictionTherapyResponseIndexFact(), 5);
         } else if stage >= 3 {
-            this.QuestsSystem.SetFact(this.GetAddictionTherapyResponseIndexFact(), 4);
+            this.questsSystem.SetFact(this.GetAddictionTherapyResponseIndexFact(), 4);
         } else if stage >= 1 {
-            this.QuestsSystem.SetFact(this.GetAddictionTherapyResponseIndexFact(), 3);
+            this.questsSystem.SetFact(this.GetAddictionTherapyResponseIndexFact(), 3);
         } else if this.GetAddictionAmount() > 0.0 {
-            this.QuestsSystem.SetFact(this.GetAddictionTherapyResponseIndexFact(), 2);
+            this.questsSystem.SetFact(this.GetAddictionTherapyResponseIndexFact(), 2);
         } else {
             if this.hasEverBeenAddicted {
-                this.QuestsSystem.SetFact(this.GetAddictionTherapyResponseIndexFact(), 1);
+                this.questsSystem.SetFact(this.GetAddictionTherapyResponseIndexFact(), 1);
             } else {
-                this.QuestsSystem.SetFact(this.GetAddictionTherapyResponseIndexFact(), 0);
+                this.questsSystem.SetFact(this.GetAddictionTherapyResponseIndexFact(), 0);
             }
         }
     }

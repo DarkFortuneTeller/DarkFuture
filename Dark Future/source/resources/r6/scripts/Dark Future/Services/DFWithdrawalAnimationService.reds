@@ -52,7 +52,7 @@ public final class DFWithdrawalAnimationService extends DFSystem {
     private persistent let futureAllowedWithdrawalAnims: DFFutureAllowedWithdrawalAnims;
 
     private let AnimationService: ref<DFAnimationService>;
-    private let QuestsSystem: ref<QuestsSystem>;
+    private let questsSystem: ref<QuestsSystem>;
     private let NotificationService: ref<DFNotificationService>;
     private let NicotineAddictionSystem: ref<DFNicotineAddictionSystem>;
     private let AlcoholAddictionSystem: ref<DFAlcoholAddictionSystem>;
@@ -107,7 +107,7 @@ public final class DFWithdrawalAnimationService extends DFSystem {
         //DFProfile();
         let gameInstance: GameInstance = GetGameInstance();
         this.AnimationService = DFAnimationService.GetInstance(gameInstance);
-        this.QuestsSystem = gameInstance.GetQuestsSystem();
+        this.questsSystem = gameInstance.GetQuestsSystem();
         this.NotificationService = DFNotificationService.GetInstance(gameInstance);
         this.NicotineAddictionSystem = DFNicotineAddictionSystem.GetInstance(gameInstance);
         this.AlcoholAddictionSystem = DFAlcoholAddictionSystem.GetInstance(gameInstance);
@@ -370,9 +370,9 @@ public final class DFWithdrawalAnimationService extends DFSystem {
         // An animation already playing must release the shared queue even if the setting is turned off.
         this.RegisterPlaybackCompletionListener();
 
-        this.QuestsSystem.SetFact(this.GetAddictionWithdrawalAnimSeverityFact(), EnumInt<DFAddictionWithdrawalAnimSeverity>(anim.severity));
-        this.QuestsSystem.SetFact(this.GetAddictionWithdrawalAnimType(), EnumInt<DFAddictionType>(anim.type));
-        this.QuestsSystem.SetFact(this.GetStartWithdrawalAnimFactAction(), 1);
+        this.questsSystem.SetFact(this.GetAddictionWithdrawalAnimSeverityFact(), EnumInt<DFAddictionWithdrawalAnimSeverity>(anim.severity));
+        this.questsSystem.SetFact(this.GetAddictionWithdrawalAnimType(), EnumInt<DFAddictionType>(anim.type));
+        this.questsSystem.SetFact(this.GetStartWithdrawalAnimFactAction(), 1);
     }
 
     private final func OnPlayWithdrawalAnimFactChanged(value: Int32) -> Void {
@@ -405,7 +405,7 @@ public final class DFWithdrawalAnimationService extends DFSystem {
     //
     private final func RegisterPlaybackCompletionListener() -> Void {
         //DFProfile();
-        this.factListenerPlayWithdrawalAnim = this.QuestsSystem.RegisterListener(this.GetStartWithdrawalAnimFactAction(), this, n"OnPlayWithdrawalAnimFactChanged");
+        this.factListenerPlayWithdrawalAnim = this.questsSystem.RegisterListener(this.GetStartWithdrawalAnimFactAction(), this, n"OnPlayWithdrawalAnimFactChanged");
         this.awaitingPlaybackCompletion = true;
     }
 
@@ -416,7 +416,7 @@ public final class DFWithdrawalAnimationService extends DFSystem {
         //DFProfile();
         if !this.awaitingPlaybackCompletion { return; }
 
-        this.QuestsSystem.UnregisterListener(this.GetStartWithdrawalAnimFactAction(), this.factListenerPlayWithdrawalAnim);
+        this.questsSystem.UnregisterListener(this.GetStartWithdrawalAnimFactAction(), this.factListenerPlayWithdrawalAnim);
         this.factListenerPlayWithdrawalAnim = 0u;
         this.awaitingPlaybackCompletion = false;
     }

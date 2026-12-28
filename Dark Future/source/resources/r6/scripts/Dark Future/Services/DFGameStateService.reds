@@ -145,8 +145,8 @@ public final class DFGameStateService extends DFSystem {
     // DO NOT DELETE - Used for inferring Legacy 1.x to 2.0 Upgrade
     public persistent let hasShownActivationMessage: Bool = false;
 
-    private let BlackboardSystem: ref<BlackboardSystem>;
-    private let QuestsSystem: ref<QuestsSystem>;
+    private let blackboardSystem: ref<BlackboardSystem>;
+    private let questsSystem: ref<QuestsSystem>;
 
     private let UISystemBlackboard: ref<IBlackboard>;
     private let UISystemDef: ref<UI_SystemDef>;
@@ -228,10 +228,10 @@ public final class DFGameStateService extends DFSystem {
     public func DoPostResumeActions() -> Void {
         //DFProfile();
         this.OnSceneTierChange(this.player.GetPlayerStateMachineBlackboard().GetInt(GetAllBlackboardDefs().PlayerStateMachine.SceneTier));
-        this.OnBaseGameIntroMissionFactChanged(this.QuestsSystem.GetFact(n"q001_01_go_to_sleep_done"));
-        this.OnBaseGameQ101ShowerMissionFactChanged(this.QuestsSystem.GetFact(n"q101_enable_activities_flat"));
-        this.OnPhantomLibertyIntroFactChanged(this.QuestsSystem.GetFact(n"q301_00_done"));
-        this.OnPrologueAllowedStartFactChanged(this.QuestsSystem.GetFact(n"df_prologue_allowed_start"));
+        this.OnBaseGameIntroMissionFactChanged(this.questsSystem.GetFact(n"q001_01_go_to_sleep_done"));
+        this.OnBaseGameQ101ShowerMissionFactChanged(this.questsSystem.GetFact(n"q101_enable_activities_flat"));
+        this.OnPhantomLibertyIntroFactChanged(this.questsSystem.GetFact(n"q301_00_done"));
+        this.OnPrologueAllowedStartFactChanged(this.questsSystem.GetFact(n"df_prologue_allowed_start"));
         this.OnReplacerChanged(this.player.IsReplacer());
         this.OnFuryStateChanged(StatusEffectSystem.ObjectHasStatusEffectWithTag(this.player, n"InFury"), true);
         this.OnCyberspaceStateChanged(StatusEffectSystem.ObjectHasStatusEffectWithTag(this.player, n"CyberspacePresence"), true);
@@ -242,15 +242,15 @@ public final class DFGameStateService extends DFSystem {
     public func GetSystems() -> Void {
         //DFProfile();
         let gameInstance: GameInstance = GetGameInstance();
-        this.BlackboardSystem = GameInstance.GetBlackboardSystem(gameInstance);
-        this.QuestsSystem = GameInstance.GetQuestsSystem(gameInstance);
+        this.blackboardSystem = GameInstance.GetBlackboardSystem(gameInstance);
+        this.questsSystem = GameInstance.GetQuestsSystem(gameInstance);
     }
 
     private func GetBlackboards(attachedPlayer: ref<PlayerPuppet>) -> Void {
         //DFProfile();
         let allBlackboards: ref<AllBlackboardDefinitions> = GetAllBlackboardDefs();
-        this.playerStateMachineBlackboard = this.BlackboardSystem.GetLocalInstanced(attachedPlayer.GetEntityID(), allBlackboards.PlayerStateMachine);
-        this.UISystemBlackboard = this.BlackboardSystem.Get(allBlackboards.UI_System);
+        this.playerStateMachineBlackboard = this.blackboardSystem.GetLocalInstanced(attachedPlayer.GetEntityID(), allBlackboards.PlayerStateMachine);
+        this.UISystemBlackboard = this.blackboardSystem.Get(allBlackboards.UI_System);
         this.playerSMDef = allBlackboards.PlayerStateMachine;
         this.UISystemDef = allBlackboards.UI_System;
     }
@@ -259,11 +259,11 @@ public final class DFGameStateService extends DFSystem {
         //DFProfile();
         this.gameplayTierChangeListener = this.playerStateMachineBlackboard.RegisterListenerInt(this.playerSMDef.SceneTier, this, n"OnSceneTierChange", true);
         this.menuUpdateListener = this.UISystemBlackboard.RegisterListenerBool(this.UISystemDef.IsInMenu, this, n"OnMenuUpdate");
-        this.baseGameIntroMissionFactListener = this.QuestsSystem.RegisterListener(n"q001_01_go_to_sleep_done", this, n"OnBaseGameIntroMissionFactChanged");
-        this.baseGameQ101ShowerMissionFactListener = this.QuestsSystem.RegisterListener(n"q101_enable_activities_flat", this, n"OnBaseGameQ101ShowerMissionFactChanged");
-        this.baseGamePointOfNoReturnFactListener = this.QuestsSystem.RegisterListener(n"q115_point_of_no_return", this, n"OnBaseGamePointOfNoReturnFactChanged");
-        this.phantomLibertyIntroFactListener = this.QuestsSystem.RegisterListener(n"q301_00_done", this, n"OnPhantomLibertyIntroFactChanged");
-        this.prologueAllowedStartFactListener = this.QuestsSystem.RegisterListener(n"df_prologue_allowed_start", this, n"OnPrologueAllowedStartFactChanged");
+        this.baseGameIntroMissionFactListener = this.questsSystem.RegisterListener(n"q001_01_go_to_sleep_done", this, n"OnBaseGameIntroMissionFactChanged");
+        this.baseGameQ101ShowerMissionFactListener = this.questsSystem.RegisterListener(n"q101_enable_activities_flat", this, n"OnBaseGameQ101ShowerMissionFactChanged");
+        this.baseGamePointOfNoReturnFactListener = this.questsSystem.RegisterListener(n"q115_point_of_no_return", this, n"OnBaseGamePointOfNoReturnFactChanged");
+        this.phantomLibertyIntroFactListener = this.questsSystem.RegisterListener(n"q301_00_done", this, n"OnPhantomLibertyIntroFactChanged");
+        this.prologueAllowedStartFactListener = this.questsSystem.RegisterListener(n"df_prologue_allowed_start", this, n"OnPrologueAllowedStartFactChanged");
     }
 
     private func UnregisterListeners() -> Void {
@@ -274,28 +274,28 @@ public final class DFGameStateService extends DFSystem {
         this.UISystemBlackboard.UnregisterListenerBool(this.UISystemDef.IsInMenu, this.menuUpdateListener);
         this.menuUpdateListener = null;
 
-        this.QuestsSystem.UnregisterListener(n"q001_01_go_to_sleep_done", this.baseGameIntroMissionFactListener);
+        this.questsSystem.UnregisterListener(n"q001_01_go_to_sleep_done", this.baseGameIntroMissionFactListener);
         this.baseGameIntroMissionFactListener = 0u;
 
-        this.QuestsSystem.UnregisterListener(n"q101_enable_activities_flat", this.baseGameQ101ShowerMissionFactListener);
+        this.questsSystem.UnregisterListener(n"q101_enable_activities_flat", this.baseGameQ101ShowerMissionFactListener);
         this.baseGameQ101ShowerMissionFactListener = 0u;
 
-        this.QuestsSystem.UnregisterListener(n"q115_point_of_no_return", this.baseGamePointOfNoReturnFactListener);
+        this.questsSystem.UnregisterListener(n"q115_point_of_no_return", this.baseGamePointOfNoReturnFactListener);
         this.baseGamePointOfNoReturnFactListener = 0u;
 
-        this.QuestsSystem.UnregisterListener(n"q301_00_done", this.phantomLibertyIntroFactListener);
+        this.questsSystem.UnregisterListener(n"q301_00_done", this.phantomLibertyIntroFactListener);
         this.phantomLibertyIntroFactListener = 0u;
 
-        this.QuestsSystem.UnregisterListener(n"df_prologue_allowed_start", this.prologueAllowedStartFactListener);
+        this.questsSystem.UnregisterListener(n"df_prologue_allowed_start", this.prologueAllowedStartFactListener);
         this.prologueAllowedStartFactListener = 0u;
     }
 
     public func InitSpecific(attachedPlayer: ref<PlayerPuppet>) -> Void {
         //DFProfile();
-        this.OnBaseGameIntroMissionFactChanged(this.QuestsSystem.GetFact(n"q001_01_go_to_sleep_done"));
-        this.OnBaseGameQ101ShowerMissionFactChanged(this.QuestsSystem.GetFact(n"q101_enable_activities_flat"));
-        this.OnPhantomLibertyIntroFactChanged(this.QuestsSystem.GetFact(n"q301_00_done"));
-        this.OnPrologueAllowedStartFactChanged(this.QuestsSystem.GetFact(n"df_prologue_allowed_start"));
+        this.OnBaseGameIntroMissionFactChanged(this.questsSystem.GetFact(n"q001_01_go_to_sleep_done"));
+        this.OnBaseGameQ101ShowerMissionFactChanged(this.questsSystem.GetFact(n"q101_enable_activities_flat"));
+        this.OnPhantomLibertyIntroFactChanged(this.questsSystem.GetFact(n"q301_00_done"));
+        this.OnPrologueAllowedStartFactChanged(this.questsSystem.GetFact(n"df_prologue_allowed_start"));
         this.OnReplacerChanged(this.player.IsReplacer());
     }
 
@@ -486,12 +486,12 @@ public final class DFGameStateService extends DFSystem {
     //
     public final func RegisterDelayedSleepCinematicExit() -> Void {
         //DFProfile();
-        RegisterDFDelayCallback(this.DelaySystem, DFGameStateServiceSleepCinematicExitDelayCallback.Create(), this.sleepCinematicExitDelayID, this.sleepCinematicExitDelayInterval);
+        RegisterDFDelayCallback(this.delaySystem, DFGameStateServiceSleepCinematicExitDelayCallback.Create(), this.sleepCinematicExitDelayID, this.sleepCinematicExitDelayInterval);
     }
 
     public final func UnregisterDelayedSleepCinematicExit() -> Void {
         //DFProfile();
-        UnregisterDFDelayCallback(this.DelaySystem, this.sleepCinematicExitDelayID);
+        UnregisterDFDelayCallback(this.delaySystem, this.sleepCinematicExitDelayID);
     }
 
     //

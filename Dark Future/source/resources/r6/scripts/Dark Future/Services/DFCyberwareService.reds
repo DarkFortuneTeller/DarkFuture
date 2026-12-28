@@ -24,8 +24,8 @@ class DFCyberwareServiceEventListener extends DFSystemEventListener {
 }
 
 public final class DFCyberwareService extends DFSystem {
-    private let StatsSystem: ref<StatsSystem>;
-    private let TransactionSystem: ref<TransactionSystem>;
+    private let statsSystem: ref<StatsSystem>;
+    private let transactionSystem: ref<TransactionSystem>;
     private let AlcoholAddictionSystem: ref<DFAlcoholAddictionSystem>;
     private let NicotineAddictionSystem: ref<DFNicotineAddictionSystem>;
 
@@ -94,8 +94,8 @@ public final class DFCyberwareService extends DFSystem {
     public final func GetSystems() -> Void {
         //DFProfile();
         let gameInstance: GameInstance = GetGameInstance();
-        this.StatsSystem = GameInstance.GetStatsSystem(gameInstance);
-        this.TransactionSystem = GameInstance.GetTransactionSystem(gameInstance);
+        this.statsSystem = GameInstance.GetStatsSystem(gameInstance);
+        this.transactionSystem = GameInstance.GetTransactionSystem(gameInstance);
         this.AlcoholAddictionSystem = DFAlcoholAddictionSystem.GetInstance(gameInstance);
         this.NicotineAddictionSystem = DFNicotineAddictionSystem.GetInstance(gameInstance);
     }
@@ -137,7 +137,7 @@ public final class DFCyberwareService extends DFSystem {
             let j: Int32 = 0;
             while j < this.equipmentSystemPlayerData.GetNumberOfSlots(this.cyberwareEquipmentAreas[i]) {
                 let currentItemID: ItemID = this.player.GetEquippedItemIdInArea(this.cyberwareEquipmentAreas[i], j);
-                if ItemID.IsValid(currentItemID) && this.TransactionSystem.HasItem(this.player, currentItemID) {
+                if ItemID.IsValid(currentItemID) && this.transactionSystem.HasItem(this.player, currentItemID) {
                     ArrayPush(itemIDs, currentItemID);
                 }
                 j += 1;
@@ -253,12 +253,12 @@ public final class DFCyberwareService extends DFSystem {
 
     public final func GetPointsOfCyberwareCapacityAllocated() -> Float {
         //DFProfile();
-        return this.StatsSystem.GetStatValue(Cast<StatsObjectID>(this.player.GetEntityID()), gamedataStatType.HumanityAllocated);
+        return this.statsSystem.GetStatValue(Cast<StatsObjectID>(this.player.GetEntityID()), gamedataStatType.HumanityAllocated);
     }
 
     public final func GetPointsOfCyberwareCapacityExceeded() -> Float {
         //DFProfile();
-        return this.StatsSystem.GetStatValue(Cast<StatsObjectID>(this.player.GetEntityID()), gamedataStatType.HumanityOverallocated);
+        return this.statsSystem.GetStatValue(Cast<StatsObjectID>(this.player.GetEntityID()), gamedataStatType.HumanityOverallocated);
     }
 }
 

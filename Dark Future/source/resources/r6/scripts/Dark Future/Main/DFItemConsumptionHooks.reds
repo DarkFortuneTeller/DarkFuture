@@ -25,6 +25,7 @@ public final static func ProcessItemAction(gi: GameInstance, executor: wref<Game
     return actionUsed;
 }
 
+//#IF ENV:REDSCRIPT
 //  ItemActionsHelper - The main "item consumed" event hook for Dark Future.
 //
 @wrapMethod(ItemActionsHelper)
@@ -41,3 +42,4 @@ public final static func ProcessItemAction(gi: GameInstance, executor: wref<Game
 
     return actionUsed;
 }
+//#ENDIF ENV:REDSCRIPT
