@@ -429,20 +429,6 @@ public final class DFNerveSystem extends DFNeedSystemBase {
         this.QueueContextuallyDelayedNeedValueChange(queuedChange);
     }
 
-    //#if feature:biocorruption
-    private final func OnTimeSkipTargetApplied(changeValueProps: DFChangeNeedValueProps, oldOvercharge: Float) -> Void {
-        //DFProfile();
-        this.BiocorruptionConditionSystem.UpdateBiocorruptionDataFromTimeskipSerializedWithNerveUpdate(changeValueProps.biocorruptionData);
-        this.BiocorruptionConditionSystem.RefreshEuphoria();
-        this.BiocorruptionConditionSystem.RefreshCrashStatusEffectAndUpdateLimit(true);
-
-        if oldOvercharge > 0.0 && this.needValueOvercharge == 0.0 {
-            // If this would cause the player to experience Withdrawal symptoms, update that now.
-            GameInstance.GetCallbackSystem().DispatchEvent(NerveSystemEuphoriaDepletedFromTimeSkipEvent.Create());
-        }
-    }
-    //#endif feature:biocorruption
-
     private final func HandleOverchargeDepleted() -> Void {
         //DFProfile();
         this.BiocorruptionConditionSystem.ApplyCrashAfterEuphoria();
@@ -1471,6 +1457,23 @@ public final class DFNerveSystem extends DFNeedSystemBase {
         evt.soundName = n"q101_sc_03_heart_loop";
         this.player.QueueEvent(evt);
     }
+
+    //#if feature:biocorruption
+    //
+    //  Biocorruption - Time Skip
+    //
+    private final func OnTimeSkipTargetApplied(changeValueProps: DFChangeNeedValueProps, oldOvercharge: Float) -> Void {
+        //DFProfile();
+        this.BiocorruptionConditionSystem.UpdateBiocorruptionDataFromTimeskipSerializedWithNerveUpdate(changeValueProps.biocorruptionData);
+        this.BiocorruptionConditionSystem.RefreshEuphoria();
+        this.BiocorruptionConditionSystem.RefreshCrashStatusEffectAndUpdateLimit(true);
+
+        if oldOvercharge > 0.0 && this.needValueOvercharge == 0.0 {
+            // If this would cause the player to experience Withdrawal symptoms, update that now.
+            GameInstance.GetCallbackSystem().DispatchEvent(NerveSystemEuphoriaDepletedFromTimeSkipEvent.Create());
+        }
+    }
+    //#endif feature:biocorruption
 
     //
     //  Registration

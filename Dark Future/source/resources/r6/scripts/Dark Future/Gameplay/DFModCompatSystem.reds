@@ -283,70 +283,6 @@ public final class DFModCompatSystem extends DFSystem {
         this.IADrinkFactLastValue = value;
     }
 
-    //#if feature:addictions
-    private final func OnIAAlcoholFactChanged(value: Int32) -> Void {
-        //DFProfile();
-        if DFRunGuard(this) { return; }
-
-        DFLog(this, "OnIAAlcoholFactChanged: value = " + ToString(value));
-        if Equals(this.IAAlcoholFactLastValue, -1) && value >= 0 { // -1 == Ready, >= 0 == Alcohol Consumed
-            let alcoholTDBID: TweakDBID = GetAlcoholRecordFromIdleAnywhereFactValue(value);
-            if NotEquals(alcoholTDBID, t"") {
-                let alcoholRecord: wref<Item_Record> = TweakDBInterface.GetItemRecord(alcoholTDBID);
-                if IsDefined(alcoholRecord) {
-                    this.MainSystem.DispatchItemConsumedEvent(alcoholRecord, true, true);
-
-                    // Grant Legendary Alcohol benefits.
-                    if Equals(alcoholTDBID, t"Items.TopQualityAlcohol8") || Equals(alcoholTDBID, t"Items.TopQualityAlcohol9") || Equals(alcoholTDBID, t"Items.TopQualityAlcohol10") {
-                        StatusEffectHelper.ApplyStatusEffect(this.player, t"DarkFutureStatusEffect.LegendaryAlcoholXP");
-                    }
-                }
-            }
-        }
-
-        this.IAAlcoholFactLastValue = value;
-    }
-    //#endif feature:addictions
-
-    //#if feature:nerve
-    private final func OnIASmokeFactChanged(value: Int32) -> Void {
-        //DFProfile();
-        if DFRunGuard(this) { return; }
-
-        DFLog(this, "OnIASmokeFactChanged: value = " + ToString(value));
-        if Equals(this.IASmokeFactLastValue, -1) && Equals(value, 1) { // -1 == Ready, 1 == Smoked
-            // The Interaction System handles all appropriate effects from the choice prompt.
-            // If the player has any cigarettes, remove a pack.
-            let cigaretteType1Count: Int32 = this.TransactionSystem.GetItemQuantity(this.player, ItemID.FromTDBID(t"Items.GenericJunkItem23"));
-            let cigaretteType2Count: Int32 = this.TransactionSystem.GetItemQuantity(this.player, ItemID.FromTDBID(t"Items.GenericJunkItem24"));
-            let cigaretteType3Count: Int32 = this.TransactionSystem.GetItemQuantity(this.player, ItemID.FromTDBID(t"DarkFutureItem.CigarettePackC"));
-
-            let itemToRemove: TweakDBID = t"";
-            if cigaretteType1Count > 0 {
-                itemToRemove = t"Items.GenericJunkItem23";
-
-            } else if cigaretteType2Count > 0 {
-                itemToRemove = t"Items.GenericJunkItem24";
-
-            } else if cigaretteType3Count > 0 {
-                itemToRemove = t"DarkFutureItem.CigarettePackC";
-            }
-
-            if NotEquals(itemToRemove, t"") {
-                this.TransactionSystem.RemoveItemByTDBID(this.player, itemToRemove, 1);
-            }
-
-            if this.GameStateService.IsValidGameState(this, true) && !this.InteractionSystem.IsWithinSmokePromptDebounceWindow() {
-                this.PlayerStateService.HandleManagedConsumable(TweakDBInterface.GetItemRecord(itemToRemove), true);
-            } else {
-                DFLog(this, "Ignoring request; game state not valid, or within the smoking prompt debounce window.");
-            }
-        }
-
-        this.IASmokeFactLastValue = value;
-    }
-    //#endif feature:nerve
-
     private final func OnIFVEatDrinkFactChanged(value: Int32) -> Void {
         //DFProfile();
         if DFRunGuard(this) { return; }
@@ -436,4 +372,74 @@ public final class DFModCompatSystem extends DFSystem {
         //DFProfile();
         // Do nothing
     }
+
+    //#if feature:addictions
+    //
+    //  Addictions - Alcohol Consumption
+    //
+    private final func OnIAAlcoholFactChanged(value: Int32) -> Void {
+        //DFProfile();
+        if DFRunGuard(this) { return; }
+
+        DFLog(this, "OnIAAlcoholFactChanged: value = " + ToString(value));
+        if Equals(this.IAAlcoholFactLastValue, -1) && value >= 0 { // -1 == Ready, >= 0 == Alcohol Consumed
+            let alcoholTDBID: TweakDBID = GetAlcoholRecordFromIdleAnywhereFactValue(value);
+            if NotEquals(alcoholTDBID, t"") {
+                let alcoholRecord: wref<Item_Record> = TweakDBInterface.GetItemRecord(alcoholTDBID);
+                if IsDefined(alcoholRecord) {
+                    this.MainSystem.DispatchItemConsumedEvent(alcoholRecord, true, true);
+
+                    // Grant Legendary Alcohol benefits.
+                    if Equals(alcoholTDBID, t"Items.TopQualityAlcohol8") || Equals(alcoholTDBID, t"Items.TopQualityAlcohol9") || Equals(alcoholTDBID, t"Items.TopQualityAlcohol10") {
+                        StatusEffectHelper.ApplyStatusEffect(this.player, t"DarkFutureStatusEffect.LegendaryAlcoholXP");
+                    }
+                }
+            }
+        }
+
+        this.IAAlcoholFactLastValue = value;
+    }
+    //#endif feature:addictions
+
+    //#if feature:nerve
+    //
+    //  Nerve - Smoking
+    //
+    private final func OnIASmokeFactChanged(value: Int32) -> Void {
+        //DFProfile();
+        if DFRunGuard(this) { return; }
+
+        DFLog(this, "OnIASmokeFactChanged: value = " + ToString(value));
+        if Equals(this.IASmokeFactLastValue, -1) && Equals(value, 1) { // -1 == Ready, 1 == Smoked
+            // The Interaction System handles all appropriate effects from the choice prompt.
+            // If the player has any cigarettes, remove a pack.
+            let cigaretteType1Count: Int32 = this.TransactionSystem.GetItemQuantity(this.player, ItemID.FromTDBID(t"Items.GenericJunkItem23"));
+            let cigaretteType2Count: Int32 = this.TransactionSystem.GetItemQuantity(this.player, ItemID.FromTDBID(t"Items.GenericJunkItem24"));
+            let cigaretteType3Count: Int32 = this.TransactionSystem.GetItemQuantity(this.player, ItemID.FromTDBID(t"DarkFutureItem.CigarettePackC"));
+
+            let itemToRemove: TweakDBID = t"";
+            if cigaretteType1Count > 0 {
+                itemToRemove = t"Items.GenericJunkItem23";
+
+            } else if cigaretteType2Count > 0 {
+                itemToRemove = t"Items.GenericJunkItem24";
+
+            } else if cigaretteType3Count > 0 {
+                itemToRemove = t"DarkFutureItem.CigarettePackC";
+            }
+
+            if NotEquals(itemToRemove, t"") {
+                this.TransactionSystem.RemoveItemByTDBID(this.player, itemToRemove, 1);
+            }
+
+            if this.GameStateService.IsValidGameState(this, true) && !this.InteractionSystem.IsWithinSmokePromptDebounceWindow() {
+                this.PlayerStateService.HandleManagedConsumable(TweakDBInterface.GetItemRecord(itemToRemove), true);
+            } else {
+                DFLog(this, "Ignoring request; game state not valid, or within the smoking prompt debounce window.");
+            }
+        }
+
+        this.IASmokeFactLastValue = value;
+    }
+    //#endif feature:nerve
 }

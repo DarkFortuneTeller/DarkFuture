@@ -18,24 +18,6 @@ import DarkFuture.UI.DFHUDBarType
 //#endif feature:hud_needs
 
 public abstract class DFStartupMessages {
-    //#if feature:basic_needs
-    public static func CheckNeedThresholds() -> Void {
-        //DFProfile();
-        let settings: ref<DFSettings> = DFSettings.Get();
-        if settings.basicNeedThresholdValue1V2 > settings.basicNeedThresholdValue2V2 &&
-           settings.basicNeedThresholdValue2V2 > settings.basicNeedThresholdValue3V2 &&
-           settings.basicNeedThresholdValue3V2 > settings.basicNeedThresholdValue4V2 {
-            return;
-        }
-
-        let warning: DFTutorial;
-        warning.title = GetLocalizedTextByKey(n"DarkFutureErrorInvalidConfigurationTitle");
-        warning.message = GetLocalizedTextByKey(n"DarkFutureErrorInvalidConfigurationBasicNeedThresholds");
-        warning.iconID = t"";
-        DFNotificationService.Get().QueueTutorial(warning);
-    }
-    //#endif feature:basic_needs
-
     public static func ShowActivationMessageAndBars() -> Void {
         //DFProfile();
         DFStartupMessages.QueueVideoTutorial(
@@ -56,7 +38,43 @@ public abstract class DFStartupMessages {
         //#endif feature:hud_needs
     }
 
+    private static func QueueVideoTutorial(titleKey: CName, messageKey: CName, videoPath: ResRef) -> Void {
+        //DFProfile();
+        let tutorial: DFTutorial;
+        tutorial.title = GetLocalizedTextByKey(titleKey);
+        tutorial.message = GetLocalizedTextByKey(messageKey);
+        tutorial.videoType = VideoType.Tutorial_1360x768;
+        let raRef: ResourceAsyncRef = ResourceAsyncRef();
+        ResourceAsyncRef.SetPath(raRef, videoPath);
+        tutorial.video = raRef;
+        DFNotificationService.Get().QueueTutorial(tutorial);
+    }
+
+    //#if feature:basic_needs
+    //
+    //  Basic Needs - Threshold Validation
+    //
+    public static func CheckNeedThresholds() -> Void {
+        //DFProfile();
+        let settings: ref<DFSettings> = DFSettings.Get();
+        if settings.basicNeedThresholdValue1V2 > settings.basicNeedThresholdValue2V2 &&
+           settings.basicNeedThresholdValue2V2 > settings.basicNeedThresholdValue3V2 &&
+           settings.basicNeedThresholdValue3V2 > settings.basicNeedThresholdValue4V2 {
+            return;
+        }
+
+        let warning: DFTutorial;
+        warning.title = GetLocalizedTextByKey(n"DarkFutureErrorInvalidConfigurationTitle");
+        warning.message = GetLocalizedTextByKey(n"DarkFutureErrorInvalidConfigurationBasicNeedThresholds");
+        warning.iconID = t"";
+        DFNotificationService.Get().QueueTutorial(warning);
+    }
+    //#endif feature:basic_needs
+
     //#if feature:update_videos
+    //
+    //  Version Upgrade Videos
+    //
     public static func ShowUpgradeMessage_20() -> Void {
         //DFProfile();
         DFStartupMessages.QueueVideoTutorial(
@@ -75,16 +93,4 @@ public abstract class DFStartupMessages {
         );
     }
     //#endif feature:update_videos
-
-    private static func QueueVideoTutorial(titleKey: CName, messageKey: CName, videoPath: ResRef) -> Void {
-        //DFProfile();
-        let tutorial: DFTutorial;
-        tutorial.title = GetLocalizedTextByKey(titleKey);
-        tutorial.message = GetLocalizedTextByKey(messageKey);
-        tutorial.videoType = VideoType.Tutorial_1360x768;
-        let raRef: ResourceAsyncRef = ResourceAsyncRef();
-        ResourceAsyncRef.SetPath(raRef, videoPath);
-        tutorial.video = raRef;
-        DFNotificationService.Get().QueueTutorial(tutorial);
-    }
 }

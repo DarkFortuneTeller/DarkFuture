@@ -345,46 +345,6 @@ public final class DFEnergySystem extends DFNeedSystemBase {
         return 100.0;
     }
 
-    //#if feature:biocorruption
-    public final func ApplyDelayedNeedLoss(data: DFBiocorruptionDelayedNeedLossDatum) -> Void {
-        //DFProfile();
-        // Sets isFinalChangeInEuphoriaDepletion to True to signal that it's allowed to
-        // trigger a Crash animation if a Blackout never played (prevents race condition between
-        // Nerve and Energy updates).
-
-        if data.depleteEnergy {
-            let uiFlags: DFNeedChangeUIFlags;
-            uiFlags.forceMomentaryUIDisplay = true;
-            uiFlags.momentaryDisplayIgnoresSceneTier = true;
-
-            let props: DFChangeNeedValueProps;
-            props.uiFlags = uiFlags;
-
-            if data.fromQuest {
-                // Special Handling - sq031 (A Cool Metal Fire)
-                // Don't play a Crash animation, and set the player's Energy appropriately.
-                props.finalChangeInEuphoriaDepletion = false;
-                props.skipSevereNeedMessage = true;
-                props.targetValueMode = true;
-
-                this.ChangeNeedValue(65.0, props);
-                this.currentDelayedNeedLoss = 0.0;
-
-            } else {
-                // All other cases.
-                props.finalChangeInEuphoriaDepletion = true;
-
-                if NotEquals(this.Settings.crashAnimationSetting, DFCrashAnimSetting.Off) {
-                    props.skipSevereNeedMessage = true;
-                }
-
-                this.ChangeNeedValue(this.GetAccumulatedDelayedNeedLoss(), props);
-                this.currentDelayedNeedLoss = 0.0;
-            }
-        }
-    }
-    //#endif feature:biocorruption
-
     public final func GetNeedMaxAfterItemUse(itemRecord: wref<Item_Record>) -> Float {
         //DFProfile();
         return 100.0;
@@ -426,17 +386,6 @@ public final class DFEnergySystem extends DFNeedSystemBase {
             this.QuestsSystem.SetFact(n"df_fact_enable_impaired_driving", 0);
         }*/
     }
-
-    //#if feature:blackout
-    private final func TryToSetupBlackout() -> Void {
-        //DFProfile();
-        // TODO - If Energy is restored while a blackout is pending, cancel the pending blackout and animation registration
-        if this.GetNeedValue() == 0.0 && !this.blackoutNeedChangePending {
-            this.blackoutNeedChangePending = true;
-            DFAnimationService.Get().TryToQueueBlackoutAnimation();
-        }
-    }
-    //#endif feature:blackout
 
     public final func ReduceEnergyFromItem(energyAmount: Float, animateUI: Bool, opt unclampedEnergyAmount: Float) -> Void {
         //DFProfile();
@@ -829,4 +778,61 @@ public final class DFEnergySystem extends DFNeedSystemBase {
         this.ClearCrashStacks(stacksToClear);
         */
     }
+
+    //#if feature:biocorruption
+    //
+    //  Biocorruption - Delayed Energy Loss
+    //
+    public final func ApplyDelayedNeedLoss(data: DFBiocorruptionDelayedNeedLossDatum) -> Void {
+        //DFProfile();
+        // Sets isFinalChangeInEuphoriaDepletion to True to signal that it's allowed to
+        // trigger a Crash animation if a Blackout never played (prevents race condition between
+        // Nerve and Energy updates).
+
+        if data.depleteEnergy {
+            let uiFlags: DFNeedChangeUIFlags;
+            uiFlags.forceMomentaryUIDisplay = true;
+            uiFlags.momentaryDisplayIgnoresSceneTier = true;
+
+            let props: DFChangeNeedValueProps;
+            props.uiFlags = uiFlags;
+
+            if data.fromQuest {
+                // Special Handling - sq031 (A Cool Metal Fire)
+                // Don't play a Crash animation, and set the player's Energy appropriately.
+                props.finalChangeInEuphoriaDepletion = false;
+                props.skipSevereNeedMessage = true;
+                props.targetValueMode = true;
+
+                this.ChangeNeedValue(65.0, props);
+                this.currentDelayedNeedLoss = 0.0;
+
+            } else {
+                // All other cases.
+                props.finalChangeInEuphoriaDepletion = true;
+
+                if NotEquals(this.Settings.crashAnimationSetting, DFCrashAnimSetting.Off) {
+                    props.skipSevereNeedMessage = true;
+                }
+
+                this.ChangeNeedValue(this.GetAccumulatedDelayedNeedLoss(), props);
+                this.currentDelayedNeedLoss = 0.0;
+            }
+        }
+    }
+    //#endif feature:biocorruption
+
+    //#if feature:blackout
+    //
+    //  Blackout Setup
+    //
+    private final func TryToSetupBlackout() -> Void {
+        //DFProfile();
+        // TODO - If Energy is restored while a blackout is pending, cancel the pending blackout and animation registration
+        if this.GetNeedValue() == 0.0 && !this.blackoutNeedChangePending {
+            this.blackoutNeedChangePending = true;
+            DFAnimationService.Get().TryToQueueBlackoutAnimation();
+        }
+    }
+    //#endif feature:blackout
 }

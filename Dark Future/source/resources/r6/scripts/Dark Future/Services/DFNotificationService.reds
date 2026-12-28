@@ -389,19 +389,6 @@ public final class DFNotificationService extends DFSystem {
         ArrayClear(this.messageQueue);
     }
 
-    //#if feature:addictions
-    public final func ClearOutOfCombatAudioNotifications() -> Void {
-        //DFProfile();
-        let i: Int32 = ArraySize(this.outOfCombatNotificationQueue) - 1;
-        while i >= 0 {
-            if NotEquals(this.outOfCombatNotificationQueue[i].sfx.audio, n"") {
-                ArrayErase(this.outOfCombatNotificationQueue, i);
-            }
-            i -= 1;
-        }
-    }
-    //#endif feature:addictions
-
     public final func QueueNotification(notification: DFNotification, opt forceImmediatePlayback: Bool) -> Void {
         //DFProfile();
         DFLog(this, "QueueNotification notification: " + ToString(notification));
@@ -772,25 +759,6 @@ public final class DFNotificationService extends DFSystem {
         }
     }
 
-    //#if feature:conditions_base
-    public final func PushProgressionNotification(notification: DFProgressionNotification) -> Void {
-        //DFProfile();
-        if Equals(notification.titleKey, n"") {
-            return;
-        }
-
-        if IsDefined(this.ItemsNotificationQueue) {
-            DFLog(this, "Progression Notification: " + ToString(notification));
-            let colorTheme: CName = notification.actualDelta > 0 ? n"DarkFuture" : n"Skills";
-            this.ItemsNotificationQueue.PushDarkFutureProgressNotification(notification.value, notification.remainingPointsToLevelUp, notification.barDelta, notification.actualDelta, colorTheme, GetLocalizedTextByKey(notification.titleKey), notification.type, notification.currentLevel, notification.isLevelMaxed);
-        }
-
-        if IsDefined(notification.source) {
-            notification.source.SetLastDisplayedProgressionNotificationValue(notification.value);
-        }
-    }
-    //#endif feature:conditions_base
-
     public final func PlayDarkFutureProgressionNotificationSFXNegative() -> Void {
         //DFProfile();
         let evt: ref<SoundPlayEvent> = new SoundPlayEvent();
@@ -810,9 +778,47 @@ public final class DFNotificationService extends DFSystem {
         // q001_sc_01_biomon_close
     }
 
+    //#if feature:addictions
+    //
+    //  Addictions - Out-of-Combat Audio Notifications
+    //
+    public final func ClearOutOfCombatAudioNotifications() -> Void {
+        //DFProfile();
+        let i: Int32 = ArraySize(this.outOfCombatNotificationQueue) - 1;
+        while i >= 0 {
+            if NotEquals(this.outOfCombatNotificationQueue[i].sfx.audio, n"") {
+                ArrayErase(this.outOfCombatNotificationQueue, i);
+            }
+            i -= 1;
+        }
+    }
+    //#endif feature:addictions
+
+    //#if feature:conditions_base
+    //
+    //  Conditions - Progression Notifications
+    //
+    public final func PushProgressionNotification(notification: DFProgressionNotification) -> Void {
+        //DFProfile();
+        if Equals(notification.titleKey, n"") {
+            return;
+        }
+
+        if IsDefined(this.ItemsNotificationQueue) {
+            DFLog(this, "Progression Notification: " + ToString(notification));
+            let colorTheme: CName = notification.actualDelta > 0 ? n"DarkFuture" : n"Skills";
+            this.ItemsNotificationQueue.PushDarkFutureProgressNotification(notification.value, notification.remainingPointsToLevelUp, notification.barDelta, notification.actualDelta, colorTheme, GetLocalizedTextByKey(notification.titleKey), notification.type, notification.currentLevel, notification.isLevelMaxed);
+        }
+
+        if IsDefined(notification.source) {
+            notification.source.SetLastDisplayedProgressionNotificationValue(notification.value);
+        }
+    }
+    //#endif feature:conditions_base
+
     //#if feature:blackout
     //
-    //  Overdose
+    //  Blackout - Overdose Notifications
     //
     public final func ClearOverdoseNotificationFromBlackout() -> Void {
         //DFProfile();
@@ -860,7 +866,7 @@ public final class DFNotificationService extends DFSystem {
     }
 
     //
-    //  Deregistration
+    //  Unregistration
     //
     private final func UnregisterProcessOutOfCombatNotificationQueueCallback() -> Void {
         //DFProfile();

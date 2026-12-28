@@ -276,27 +276,6 @@ public final class DFNutritionSystem extends DFNeedSystemBase {
         return 100.0;
     }
 
-    //#if feature:biocorruption
-    public final func ApplyDelayedNeedLoss(data: DFBiocorruptionDelayedNeedLossDatum) -> Void {
-        //DFProfile();
-        if data.depleteNutrition {
-            let uiFlags: DFNeedChangeUIFlags;
-            uiFlags.forceMomentaryUIDisplay = true;
-            uiFlags.momentaryDisplayIgnoresSceneTier = true;
-
-            let props: DFChangeNeedValueProps;
-            props.uiFlags = uiFlags;
-
-            if NotEquals(this.Settings.crashAnimationSetting, DFCrashAnimSetting.Off) {
-                props.skipSevereNeedMessage = true;
-            }
-
-            this.ChangeNeedValue(this.GetAccumulatedDelayedNeedLoss(), props);
-            this.currentDelayedNeedLoss = 0.0;
-        }
-    }
-    //#endif feature:biocorruption
-
     //
     //  System-Specific Methods
     //
@@ -338,4 +317,28 @@ public final class DFNutritionSystem extends DFNeedSystemBase {
         //DFProfile();
         GameObjectEffectHelper.StopEffectEvent(this.player, n"status_bleeding");
     }
+
+    //#if feature:biocorruption
+    //
+    //  Biocorruption - Delayed Nutrition Loss
+    //
+    public final func ApplyDelayedNeedLoss(data: DFBiocorruptionDelayedNeedLossDatum) -> Void {
+        //DFProfile();
+        if data.depleteNutrition {
+            let uiFlags: DFNeedChangeUIFlags;
+            uiFlags.forceMomentaryUIDisplay = true;
+            uiFlags.momentaryDisplayIgnoresSceneTier = true;
+
+            let props: DFChangeNeedValueProps;
+            props.uiFlags = uiFlags;
+
+            if NotEquals(this.Settings.crashAnimationSetting, DFCrashAnimSetting.Off) {
+                props.skipSevereNeedMessage = true;
+            }
+
+            this.ChangeNeedValue(this.GetAccumulatedDelayedNeedLoss(), props);
+            this.currentDelayedNeedLoss = 0.0;
+        }
+    }
+    //#endif feature:biocorruption
 }

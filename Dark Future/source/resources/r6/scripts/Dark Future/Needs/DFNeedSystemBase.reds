@@ -424,6 +424,9 @@ public abstract class DFNeedSystemEventListener extends DFSystemEventListener {
     }
 
     //#if feature:biocorruption
+    //
+    //  Biocorruption - Delayed Need Loss Event
+    //
     private cb func OnBiocorruptionApplyDelayedNeedLossEvent(event: ref<BiocorruptionApplyDelayedNeedLossEvent>) {
         //DFProfile();
         this.GetSystemInstance().ApplyDelayedNeedLoss(event.data);
@@ -747,13 +750,6 @@ public abstract class DFNeedSystemBase extends DFSystem {
     }
 
     private func HandleOverchargeDepleted() -> Void {}
-
-    //#if feature:biocorruption
-    // Runs after applying overcharge and before recalculating the need maximum.
-    private func OnTimeSkipTargetApplied(changeValueProps: DFChangeNeedValueProps, oldOvercharge: Float) -> Void {}
-
-    public func ApplyDelayedNeedLoss(data: DFBiocorruptionDelayedNeedLossDatum) -> Void {}
-    //#endif feature:biocorruption
 
     //
     //  RunGuard Protected Methods
@@ -1475,6 +1471,17 @@ public abstract class DFNeedSystemBase extends DFSystem {
         GameInstance.GetUISystem(GetGameInstance()).QueueEvent(notificationEvent);
     }
 
+    //#if feature:biocorruption
+    //
+    //  Biocorruption - Time Skip and Delayed Need Loss
+    //
+    // Runs after applying overcharge and before recalculating the need maximum.
+    private func OnTimeSkipTargetApplied(changeValueProps: DFChangeNeedValueProps, oldOvercharge: Float) -> Void {}
+
+    public func ApplyDelayedNeedLoss(data: DFBiocorruptionDelayedNeedLossDatum) -> Void {}
+    //#endif feature:biocorruption
+
+    //
     //  Registration
     //
     public final func RegisterUpdateCallback() -> Void {
@@ -1530,6 +1537,7 @@ public abstract class DFNeedSystemBase extends DFSystem {
         RegisterDFDelayCallback(this.DelaySystem, PostPlayerDeathCallback.Create(this), this.postPlayerDeathDelayID, this.postPlayerDeathDelayInterval);
     }
 
+    //
     //  Unregistration
     //
     public final func UnregisterUpdateCallback() -> Void {

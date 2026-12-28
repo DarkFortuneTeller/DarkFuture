@@ -163,50 +163,6 @@ public final class DFBackpackNeedsBars extends IScriptable {
         this.UpdateBarLimit(bar, maximum);
     }
 
-    //#if feature:nerve
-    private final func PreviewNerve(itemRecord: wref<Item_Record>, change: DFNeedChangeDatum) -> Void {
-        //DFProfile();
-        // Handle Addiction Withdrawal and Alcohol
-        let nerveMax: Float = this.NerveSystem.GetNeedMaxAfterItemUse(itemRecord);
-        let nerveValue: Float = this.NerveSystem.GetNeedValue();
-        let nervePreview: DFNerveChangePreview = this.NerveSystem.GetItemNerveChangePreviewAmount(itemRecord);
-        let potentialNewValue: Float = nerveValue + nervePreview.change;
-
-        if nerveValue > potentialNewValue {
-            // Decreasing
-            if nerveValue >= change.floor {
-                if potentialNewValue < change.floor {
-                    potentialNewValue = change.floor;
-                }
-            } else {
-                potentialNewValue = nerveValue;
-            }
-        } else if nerveValue < potentialNewValue {
-            // Increasing
-            if nerveValue <= change.ceiling {
-                if potentialNewValue > change.ceiling {
-                    potentialNewValue = change.ceiling;
-                }
-            } else {
-                potentialNewValue = nerveValue;
-            }
-        }
-
-        this.nerveBar.SetUpdatedValue(potentialNewValue, nerveMax, false, nervePreview.indeterminate);
-        this.UpdateBarLimit(this.nerveBar, nerveMax);
-
-        // TODO - Anything that would obviously force a crash, like Addiquit, should show that change.
-        this.UpdateNerveBarOvercharge(this.NerveSystem.GetOverchargeValue(), nervePreview.indeterminate);
-    }
-
-    private final func UpdateNerveBarOvercharge(newOverchargeValue: Float, opt showIndeterminateValue: Bool) -> Void {
-        //DFProfile();
-        let currentOverchargePct: Float = newOverchargeValue / 100.0;
-        this.nerveBar.SetProgressOvercharge(currentOverchargePct);
-        this.nerveBar.UpdateOverchargeAppearance(newOverchargeValue, this.Settings.compatibilityProjectE3UI, !this.startedInOvercharge && currentOverchargePct > 0.0, showIndeterminateValue);
-    }
-    //#endif feature:nerve
-
     private final func UpdateBarLimit(bar: ref<DFNeedsMenuBar>, newLimitValue: Float) -> Void {
         //DFProfile();
         let currentLimitPct: Float = 1.0 - (newLimitValue / 100.0);
@@ -249,4 +205,51 @@ public final class DFBackpackNeedsBars extends IScriptable {
             this.UpdateAppearance();
         }
     }
+
+    //#if feature:nerve
+    //
+    //  Nerve - Preview and Overcharge
+    //
+    private final func PreviewNerve(itemRecord: wref<Item_Record>, change: DFNeedChangeDatum) -> Void {
+        //DFProfile();
+        // Handle Addiction Withdrawal and Alcohol
+        let nerveMax: Float = this.NerveSystem.GetNeedMaxAfterItemUse(itemRecord);
+        let nerveValue: Float = this.NerveSystem.GetNeedValue();
+        let nervePreview: DFNerveChangePreview = this.NerveSystem.GetItemNerveChangePreviewAmount(itemRecord);
+        let potentialNewValue: Float = nerveValue + nervePreview.change;
+
+        if nerveValue > potentialNewValue {
+            // Decreasing
+            if nerveValue >= change.floor {
+                if potentialNewValue < change.floor {
+                    potentialNewValue = change.floor;
+                }
+            } else {
+                potentialNewValue = nerveValue;
+            }
+        } else if nerveValue < potentialNewValue {
+            // Increasing
+            if nerveValue <= change.ceiling {
+                if potentialNewValue > change.ceiling {
+                    potentialNewValue = change.ceiling;
+                }
+            } else {
+                potentialNewValue = nerveValue;
+            }
+        }
+
+        this.nerveBar.SetUpdatedValue(potentialNewValue, nerveMax, false, nervePreview.indeterminate);
+        this.UpdateBarLimit(this.nerveBar, nerveMax);
+
+        // TODO - Anything that would obviously force a crash, like Addiquit, should show that change.
+        this.UpdateNerveBarOvercharge(this.NerveSystem.GetOverchargeValue(), nervePreview.indeterminate);
+    }
+
+    private final func UpdateNerveBarOvercharge(newOverchargeValue: Float, opt showIndeterminateValue: Bool) -> Void {
+        //DFProfile();
+        let currentOverchargePct: Float = newOverchargeValue / 100.0;
+        this.nerveBar.SetProgressOvercharge(currentOverchargePct);
+        this.nerveBar.UpdateOverchargeAppearance(newOverchargeValue, this.Settings.compatibilityProjectE3UI, !this.startedInOvercharge && currentOverchargePct > 0.0, showIndeterminateValue);
+    }
+    //#endif feature:nerve
 }

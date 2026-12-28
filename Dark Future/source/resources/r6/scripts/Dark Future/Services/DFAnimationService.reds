@@ -641,46 +641,8 @@ public final class DFAnimationService extends DFSystem {
         }
     }
 
-    //#if feature:blackout
     //
-    // Blackout Animations
-    //
-    public final func TryToQueueBlackoutAnimation() -> Void {
-        //DFProfile();
-        DFBlackoutSystem.Get().RequestBlackoutFromEnergy();
-    }
-
-    public final func QueueBlackoutAnim(anim: DFBlackoutAnimDatum) -> Void {
-        //DFProfile();
-        this.animQueue.blackout = anim;
-        this.OnAnimationQueued(DFAnimType.Blackout);
-    }
-
-    public final func ClearQueuedBlackout() -> Void {
-        //DFProfile();
-        let invalidAnim: DFBlackoutAnimDatum;
-        this.animQueue.blackout = invalidAnim;
-    }
-
-    public final func IsBlackoutPlaying() -> Bool {
-        //DFProfile();
-        return Equals(this.currentlyPlayingAnimType, DFAnimType.Blackout);
-    }
-
-    public final func IsBlackoutQueued() -> Bool {
-        //DFProfile();
-        let invalidAnim: DFBlackoutAnimDatum;
-        return NotEquals(this.animQueue.blackout, invalidAnim);
-    }
-
-    public final func GetNextBlackoutShouldIncludeCrashFact() -> CName {
-        //DFProfile();
-        return n"df_fact_next_blackout_include_vomit";
-    }
-    //#endif feature:blackout
-
-    //
-    // Terrain checks shared by blackout and crash animations
+    //  Terrain checks shared by blackout and crash animations
     //
     public final func IsFloorTooSteep() -> Bool {
         //DFProfile();
@@ -691,62 +653,6 @@ public final class DFAnimationService extends DFSystem {
         };
         return false;
     }
-
-    //#if feature:crash
-    //
-    // Crash Animations
-    //
-    public final func TryToQueueCrashAnimation(mode: DFCrashAnimMode, opt crashStackCountFromTimeskip: Uint32) -> Void {
-        //DFProfile();
-        DFCrashAnimationService.Get().TryToQueueCrashAnimation(mode, crashStackCountFromTimeskip);
-    }
-
-    public final func IsCrashQueued() -> Bool {
-        //DFProfile();
-        let invalidAnim: DFCrashAnimDatum;
-        return NotEquals(this.animQueue.crash, invalidAnim);
-    }
-
-    public final func IsCrashPlaying() -> Bool {
-        //DFProfile();
-        return Equals(this.currentlyPlayingAnimType, DFAnimType.Crash);
-    }
-
-    public final func UnqueuePendingCrashAnim() -> Void {
-        //DFProfile();
-        // Called in the case of queuing a Blackout animation to ensure this doesn't play.
-        DFCrashAnimationService.Get().CancelPendingCrashAnimation();
-    }
-
-    public final func QueueCrashAnim(anim: DFCrashAnimDatum) -> Void {
-        //DFProfile();
-        this.animQueue.crash = anim;
-        this.OnAnimationQueued(DFAnimType.Crash);
-    }
-
-    public final func ClearQueuedCrash() -> Void {
-        //DFProfile();
-        let invalidAnim: DFCrashAnimDatum;
-        this.animQueue.crash = invalidAnim;
-    }
-    //#endif feature:crash
-
-    //#if feature:addictions
-    //
-    // Withdrawal Animations
-    //
-    public final func QueueWithdrawalAnim(anim: DFWithdrawalAnimDatum) -> Void {
-        //DFProfile();
-        this.animQueue.withdrawal = anim;
-        this.OnAnimationQueued(DFAnimType.Withdrawal);
-    }
-
-    public final func ClearQueuedWithdrawalAnim() -> Void {
-        //DFProfile();
-        let invalidAnim: DFWithdrawalAnimDatum;
-        this.animQueue.withdrawal = invalidAnim;
-    }
-    //#endif feature:addictions
 
     //
     //  System-Specific Functions
@@ -1525,6 +1431,100 @@ public final class DFAnimationService extends DFSystem {
         }
         //#endif feature:addictions
     }
+
+    //#if feature:blackout
+    //
+    //  Blackout Animations
+    //
+    public final func TryToQueueBlackoutAnimation() -> Void {
+        //DFProfile();
+        DFBlackoutSystem.Get().RequestBlackoutFromEnergy();
+    }
+
+    public final func QueueBlackoutAnim(anim: DFBlackoutAnimDatum) -> Void {
+        //DFProfile();
+        this.animQueue.blackout = anim;
+        this.OnAnimationQueued(DFAnimType.Blackout);
+    }
+
+    public final func ClearQueuedBlackout() -> Void {
+        //DFProfile();
+        let invalidAnim: DFBlackoutAnimDatum;
+        this.animQueue.blackout = invalidAnim;
+    }
+
+    public final func IsBlackoutPlaying() -> Bool {
+        //DFProfile();
+        return Equals(this.currentlyPlayingAnimType, DFAnimType.Blackout);
+    }
+
+    public final func IsBlackoutQueued() -> Bool {
+        //DFProfile();
+        let invalidAnim: DFBlackoutAnimDatum;
+        return NotEquals(this.animQueue.blackout, invalidAnim);
+    }
+
+    public final func GetNextBlackoutShouldIncludeCrashFact() -> CName {
+        //DFProfile();
+        return n"df_fact_next_blackout_include_vomit";
+    }
+    //#endif feature:blackout
+
+    //#if feature:crash
+    //
+    //  Crash Animations
+    //
+    public final func TryToQueueCrashAnimation(mode: DFCrashAnimMode, opt crashStackCountFromTimeskip: Uint32) -> Void {
+        //DFProfile();
+        DFCrashAnimationService.Get().TryToQueueCrashAnimation(mode, crashStackCountFromTimeskip);
+    }
+
+    public final func IsCrashQueued() -> Bool {
+        //DFProfile();
+        let invalidAnim: DFCrashAnimDatum;
+        return NotEquals(this.animQueue.crash, invalidAnim);
+    }
+
+    public final func IsCrashPlaying() -> Bool {
+        //DFProfile();
+        return Equals(this.currentlyPlayingAnimType, DFAnimType.Crash);
+    }
+
+    public final func UnqueuePendingCrashAnim() -> Void {
+        //DFProfile();
+        // Called in the case of queuing a Blackout animation to ensure this doesn't play.
+        DFCrashAnimationService.Get().CancelPendingCrashAnimation();
+    }
+
+    public final func QueueCrashAnim(anim: DFCrashAnimDatum) -> Void {
+        //DFProfile();
+        this.animQueue.crash = anim;
+        this.OnAnimationQueued(DFAnimType.Crash);
+    }
+
+    public final func ClearQueuedCrash() -> Void {
+        //DFProfile();
+        let invalidAnim: DFCrashAnimDatum;
+        this.animQueue.crash = invalidAnim;
+    }
+    //#endif feature:crash
+
+    //#if feature:addictions
+    //
+    //  Withdrawal Animations
+    //
+    public final func QueueWithdrawalAnim(anim: DFWithdrawalAnimDatum) -> Void {
+        //DFProfile();
+        this.animQueue.withdrawal = anim;
+        this.OnAnimationQueued(DFAnimType.Withdrawal);
+    }
+
+    public final func ClearQueuedWithdrawalAnim() -> Void {
+        //DFProfile();
+        let invalidAnim: DFWithdrawalAnimDatum;
+        this.animQueue.withdrawal = invalidAnim;
+    }
+    //#endif feature:addictions
 
     //
     //  Registration

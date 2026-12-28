@@ -472,127 +472,6 @@ public class DFSettings extends ScriptableSystem {
         //#endif feature:biocorruption
     }
 
-    //#if feature:biocorruption
-    private final func ApplyHangoverCureFoodDescriptions() -> Void {
-        //DFProfile();
-        let foodList: array<String> = [
-            "Items.GoodQualityFood10",
-            "Items.GoodQualityFood11",
-            "Items.GoodQualityFood12",
-            "Items.GoodQualityFood13",
-            "Items.GoodQualityFood5",
-            "Items.GoodQualityFood6",
-            "Items.LowQualityFood10",
-            "Items.MediumQualityFood9",
-            "Items.HawtDawgKabanos",
-            "Items.RiverFood1",
-            "Items.LowQualityFood3",
-            "Items.HawtDawgClassic",
-            "Items.HawtDawgCheese",
-            "Items.HawtDawgChilli",
-            "Items.NomadsFood1",
-            "Items.NomadsFood2",
-            "Items.GoodQualityFood2",
-            "Items.GoodQualityFood9",
-            "Items.MediumQualityFood10",
-            "Items.JudyFood1",
-            "Items.PanamFood1",
-            "Items.sq026_judy_sandwich",
-            "Items.CombatFood1",
-            "Items.CombatFood3",
-            "Items.HealthFood1",
-            "Items.NetrunnerFood2",
-            "Items.StealthFood1",
-            "Items.CombatFood2",
-            "Items.HealthFood2",
-            "Items.HealthFood3"
-        ];
-
-        for food in foodList {
-            let foodTDBID: TweakDBID = TDBID.Create(food);
-            let foodOnEquipTDBID: TweakDBID = TDBID.Create(food + ".OnEquip");
-            let foodOnEquip: array<TweakDBID> = FromVariant<array<TweakDBID>>(TweakDBInterface.GetFlat(foodOnEquipTDBID));
-            let newFoodOnEquip: array<TweakDBID>;
-
-            for onEquip in foodOnEquip {
-                if NotEquals(onEquip, t"DarkFutureStatusEffect.FoodCrashRestore_OnEquip") {
-                    ArrayPush(newFoodOnEquip, onEquip);
-                }
-            }
-
-            if this.biocorruptionConditionEnabled {
-                // Append our effect. Don't allow duplicates.
-                ArrayPush(newFoodOnEquip, t"DarkFutureStatusEffect.FoodCrashRestore_OnEquip");
-            }
-
-            TweakDBManager.SetFlat(foodOnEquipTDBID, newFoodOnEquip);
-            TweakDBManager.UpdateRecord(foodTDBID);
-        }
-    }
-
-    private final func ApplyHangoverCureDrinkDescriptions() -> Void {
-        //DFProfile();
-        let drinkList: array<String> = [
-            "Items.LowQualityDrink1",
-            "Items.LowQualityDrink11",
-            "Items.LowQualityDrink12",
-            "Items.LowQualityDrink13",
-            "Items.MediumQualityDrink10",
-            "Items.JudyDrink1",
-            "Items.sq026_judy_coffee",
-            "Items.RiverDrink1",
-            "Items.LowQualityDrink2",
-            "Items.MediumQualityDrink3",
-            "Items.MediumQualityDrink4",
-            "Items.GoodQualityDrink5",
-            "Items.GoodQualityDrink6",
-            "Items.GoodQualityDrink7",
-            "Items.MediumQualityDrink11",
-            "Items.NomadsDrink1",
-            "Items.GoodQualityDrink10",
-            "Items.GoodQualityDrink1",
-            "Items.GoodQualityDrink8",
-            "Items.GoodQualityDrink9",
-            "Items.CarFood1",
-            "Items.NetrunnerFood1"
-        ];
-
-        for drink in drinkList {
-            let drinkTDBID: TweakDBID = TDBID.Create(drink);
-            let drinkOnEquipTDBID: TweakDBID = TDBID.Create(drink + ".OnEquip");
-            let drinkOnEquip: array<TweakDBID> = FromVariant<array<TweakDBID>>(TweakDBInterface.GetFlat(drinkOnEquipTDBID));
-            let newDrinkOnEquip: array<TweakDBID>;
-
-            for onEquip in drinkOnEquip {
-                if NotEquals(onEquip, t"DarkFutureStatusEffect.DrinkCrashRestore_OnEquip") {
-                    ArrayPush(newDrinkOnEquip, onEquip);
-                }
-            }
-
-            if this.biocorruptionConditionEnabled {
-                // Append our effect. Don't allow duplicates.
-                ArrayPush(newDrinkOnEquip, t"DarkFutureStatusEffect.DrinkCrashRestore_OnEquip");
-            }
-
-            TweakDBManager.SetFlat(drinkOnEquipTDBID, newDrinkOnEquip);
-            TweakDBManager.UpdateRecord(drinkTDBID);
-        }
-    }
-    //#endif feature:biocorruption
-
-    //#if feature:ammo
-    private final func ToggleAmmoCrafting(craftingEnabled: Bool) {
-        //DFProfile();
-        let craftingSystem: ref<CraftingSystem> = CraftingSystem.GetInstance(GetGameInstance());
-        let playerCraftBook: ref<CraftBook> = craftingSystem.GetPlayerCraftBook();
-
-        playerCraftBook.HideRecipe(t"Ammo.HandgunAmmo", !this.ammoCraftingEnabled);
-        playerCraftBook.HideRecipe(t"Ammo.ShotgunAmmo", !this.ammoCraftingEnabled);
-        playerCraftBook.HideRecipe(t"Ammo.RifleAmmo", !this.ammoCraftingEnabled);
-        playerCraftBook.HideRecipe(t"Ammo.SniperRifleAmmo", !this.ammoCraftingEnabled);
-    }
-    //#endif feature:ammo
-
     //
     //  CHANGE TRACKING
     //
@@ -1038,6 +917,133 @@ public class DFSettings extends ScriptableSystem {
 
         DFLogNoSystem(this.debugEnabled, this, "        ...done!");
     }
+
+    //#if feature:biocorruption
+    //
+    //  Biocorruption - Hangover Cure Descriptions
+    //
+    private final func ApplyHangoverCureFoodDescriptions() -> Void {
+        //DFProfile();
+        let foodList: array<String> = [
+            "Items.GoodQualityFood10",
+            "Items.GoodQualityFood11",
+            "Items.GoodQualityFood12",
+            "Items.GoodQualityFood13",
+            "Items.GoodQualityFood5",
+            "Items.GoodQualityFood6",
+            "Items.LowQualityFood10",
+            "Items.MediumQualityFood9",
+            "Items.HawtDawgKabanos",
+            "Items.RiverFood1",
+            "Items.LowQualityFood3",
+            "Items.HawtDawgClassic",
+            "Items.HawtDawgCheese",
+            "Items.HawtDawgChilli",
+            "Items.NomadsFood1",
+            "Items.NomadsFood2",
+            "Items.GoodQualityFood2",
+            "Items.GoodQualityFood9",
+            "Items.MediumQualityFood10",
+            "Items.JudyFood1",
+            "Items.PanamFood1",
+            "Items.sq026_judy_sandwich",
+            "Items.CombatFood1",
+            "Items.CombatFood3",
+            "Items.HealthFood1",
+            "Items.NetrunnerFood2",
+            "Items.StealthFood1",
+            "Items.CombatFood2",
+            "Items.HealthFood2",
+            "Items.HealthFood3"
+        ];
+
+        for food in foodList {
+            let foodTDBID: TweakDBID = TDBID.Create(food);
+            let foodOnEquipTDBID: TweakDBID = TDBID.Create(food + ".OnEquip");
+            let foodOnEquip: array<TweakDBID> = FromVariant<array<TweakDBID>>(TweakDBInterface.GetFlat(foodOnEquipTDBID));
+            let newFoodOnEquip: array<TweakDBID>;
+
+            for onEquip in foodOnEquip {
+                if NotEquals(onEquip, t"DarkFutureStatusEffect.FoodCrashRestore_OnEquip") {
+                    ArrayPush(newFoodOnEquip, onEquip);
+                }
+            }
+
+            if this.biocorruptionConditionEnabled {
+                // Append our effect. Don't allow duplicates.
+                ArrayPush(newFoodOnEquip, t"DarkFutureStatusEffect.FoodCrashRestore_OnEquip");
+            }
+
+            TweakDBManager.SetFlat(foodOnEquipTDBID, newFoodOnEquip);
+            TweakDBManager.UpdateRecord(foodTDBID);
+        }
+    }
+
+    private final func ApplyHangoverCureDrinkDescriptions() -> Void {
+        //DFProfile();
+        let drinkList: array<String> = [
+            "Items.LowQualityDrink1",
+            "Items.LowQualityDrink11",
+            "Items.LowQualityDrink12",
+            "Items.LowQualityDrink13",
+            "Items.MediumQualityDrink10",
+            "Items.JudyDrink1",
+            "Items.sq026_judy_coffee",
+            "Items.RiverDrink1",
+            "Items.LowQualityDrink2",
+            "Items.MediumQualityDrink3",
+            "Items.MediumQualityDrink4",
+            "Items.GoodQualityDrink5",
+            "Items.GoodQualityDrink6",
+            "Items.GoodQualityDrink7",
+            "Items.MediumQualityDrink11",
+            "Items.NomadsDrink1",
+            "Items.GoodQualityDrink10",
+            "Items.GoodQualityDrink1",
+            "Items.GoodQualityDrink8",
+            "Items.GoodQualityDrink9",
+            "Items.CarFood1",
+            "Items.NetrunnerFood1"
+        ];
+
+        for drink in drinkList {
+            let drinkTDBID: TweakDBID = TDBID.Create(drink);
+            let drinkOnEquipTDBID: TweakDBID = TDBID.Create(drink + ".OnEquip");
+            let drinkOnEquip: array<TweakDBID> = FromVariant<array<TweakDBID>>(TweakDBInterface.GetFlat(drinkOnEquipTDBID));
+            let newDrinkOnEquip: array<TweakDBID>;
+
+            for onEquip in drinkOnEquip {
+                if NotEquals(onEquip, t"DarkFutureStatusEffect.DrinkCrashRestore_OnEquip") {
+                    ArrayPush(newDrinkOnEquip, onEquip);
+                }
+            }
+
+            if this.biocorruptionConditionEnabled {
+                // Append our effect. Don't allow duplicates.
+                ArrayPush(newDrinkOnEquip, t"DarkFutureStatusEffect.DrinkCrashRestore_OnEquip");
+            }
+
+            TweakDBManager.SetFlat(drinkOnEquipTDBID, newDrinkOnEquip);
+            TweakDBManager.UpdateRecord(drinkTDBID);
+        }
+    }
+    //#endif feature:biocorruption
+
+    //#if feature:ammo
+    //
+    //  Ammo Crafting
+    //
+    private final func ToggleAmmoCrafting(craftingEnabled: Bool) {
+        //DFProfile();
+        let craftingSystem: ref<CraftingSystem> = CraftingSystem.GetInstance(GetGameInstance());
+        let playerCraftBook: ref<CraftBook> = craftingSystem.GetPlayerCraftBook();
+
+        playerCraftBook.HideRecipe(t"Ammo.HandgunAmmo", !this.ammoCraftingEnabled);
+        playerCraftBook.HideRecipe(t"Ammo.ShotgunAmmo", !this.ammoCraftingEnabled);
+        playerCraftBook.HideRecipe(t"Ammo.RifleAmmo", !this.ammoCraftingEnabled);
+        playerCraftBook.HideRecipe(t"Ammo.SniperRifleAmmo", !this.ammoCraftingEnabled);
+    }
+    //#endif feature:ammo
 
     // -------------------------------------------------------------------------
     // System Settings
