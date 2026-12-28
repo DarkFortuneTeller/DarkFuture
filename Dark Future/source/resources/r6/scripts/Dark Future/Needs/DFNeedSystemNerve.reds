@@ -888,12 +888,12 @@ public final class DFNerveSystem extends DFNeedSystemBase {
     public final func GetTimeSkipSoftCap() -> Float {
         //DFProfile();
 
-        //#if feature:humanity_loss
+        //#IF FEATURE:HUMANITY_LOSS
         let humanityLossLevel: Uint32 = this.HumanityLossConditionSystem.GetConditionLevel();
         return this.HumanityLossConditionSystem.GetNerveSoftCapFromHumanityLossAtLevel(humanityLossLevel);
-        //#else
+        //#ELSE
         //return 100.0;
-        //#endif feature:humanity_loss
+        //#ENDIF FEATURE:HUMANITY_LOSS
     }
 
     public final func CalculateTimeSkipState(
@@ -1458,7 +1458,7 @@ public final class DFNerveSystem extends DFNeedSystemBase {
         this.player.QueueEvent(evt);
     }
 
-    //#if feature:biocorruption
+    //#IF FEATURE:BIOCORRUPTION
     //
     //  Biocorruption - Time Skip
     //
@@ -1473,7 +1473,7 @@ public final class DFNerveSystem extends DFNeedSystemBase {
             GameInstance.GetCallbackSystem().DispatchEvent(NerveSystemEuphoriaDepletedFromTimeSkipEvent.Create());
         }
     }
-    //#endif feature:biocorruption
+    //#ENDIF FEATURE:BIOCORRUPTION
 
     //
     //  Registration

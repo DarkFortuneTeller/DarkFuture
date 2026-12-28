@@ -236,24 +236,24 @@ public func IsVisible(const context: script_ref<GetActionsContext>, objectAction
 public func DFHasBiocorruptionFeature() -> Bool {
     //DFProfile();
 
-    //#if feature:biocorruption
+    //#IF FEATURE:BIOCORRUPTION
     return true;
-    //#else
+    //#ELSE
     //return false;
-    //#endif feature:biocorruption
+    //#ENDIF FEATURE:BIOCORRUPTION
 }
 
 public func DFApplyOverdriveDescriptions(settings: ref<DFSettings>) -> Void {
     //DFProfile();
     let energyPerStack: Int32 = Cast<Int32>(settings.energyNarcoticTier1);
 
-    //#if feature:addictions
+    //#IF FEATURE:ADDICTIONS
     TweakDBManager.SetFlat(t"DarkFutureStatusEffect.Narcotic_UIData.intValues", [energyPerStack, 3, 3]);
     TweakDBManager.SetFlat(t"DarkFutureStatusEffect.MrWhitey_OnEquip_UIData.intValues", [1, 4, Cast<Int32>(settings.nerveNarcoticsRev2), energyPerStack, 3, 3]);
-    //#else
+    //#ELSE
     //TweakDBManager.SetFlat(t"DarkFutureStatusEffect.Narcotic_UIData.intValues", [energyPerStack]);
     //TweakDBManager.SetFlat(t"DarkFutureStatusEffect.MrWhitey_OnEquip_UIData.intValues", [1, 4, energyPerStack]);
-    //#endif feature:addictions
+    //#ENDIF FEATURE:ADDICTIONS
 
     TweakDBManager.UpdateRecord(t"DarkFutureStatusEffect.Narcotic_UIData");
     TweakDBManager.UpdateRecord(t"DarkFutureStatusEffect.MrWhitey_OnEquip_UIData");
@@ -609,7 +609,7 @@ private func GetDrinkRecordFromIdleAnywhereFactValue(value: Int32) -> TweakDBID 
     }
 }
 
-//#if feature:addictions
+//#IF FEATURE:ADDICTIONS
 private func GetAlcoholRecordFromIdleAnywhereFactValue(value: Int32) -> TweakDBID {
     //DFProfile();
     switch value {
@@ -695,4 +695,4 @@ private func GetAlcoholRecordFromIdleAnywhereFactValue(value: Int32) -> TweakDBI
             return t"";
     }
 }
-//#endif feature:addictions
+//#ENDIF FEATURE:ADDICTIONS

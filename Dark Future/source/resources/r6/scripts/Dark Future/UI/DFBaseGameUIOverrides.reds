@@ -518,12 +518,12 @@ protected cb func OnEffectUpdate(v: Variant) -> Bool {
             typeToShowOnOpen = DFRadialMenuActiveEffectType.LongTermEffects;
         }
 
-        //#if feature:conditions_base
+        //#IF FEATURE:CONDITIONS_BASE
         let conditionsSize: Int32 = ArraySize(conditionBuffs) + ArraySize(conditionDebuffs);
         if statusEffectSize == 0 && longTermEffectSize == 0 && conditionsSize > 0 {
             typeToShowOnOpen = DFRadialMenuActiveEffectType.Conditions;
         }
-        //#endif feature:conditions_base
+        //#ENDIF FEATURE:CONDITIONS_BASE
 
         if Equals(typeToShowOnOpen, DFRadialMenuActiveEffectType.StatusEffects) {
             filteredBuffs = statusEffectBuffs;

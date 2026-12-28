@@ -167,9 +167,9 @@ public final class DFCrashAnimationService extends DFSystem {
     public final func TryToQueueCrashAfterEnergyChange(crashAllowed: Bool, crashStackCountFromTimeskip: Uint32) -> Void {
         //DFProfile();
 
-        //#if feature:blackout
+        //#IF FEATURE:BLACKOUT
         if this.AnimationService.IsBlackoutQueued() { return; }
-        //#endif feature:blackout
+        //#ENDIF FEATURE:BLACKOUT
 
         if NotEquals(this.BiocorruptionCondition.GetCrashQueued(), DFQueuedCrashType.None) && crashAllowed {
             // The final Energy change from Euphoria depletion did not cause a Blackout.

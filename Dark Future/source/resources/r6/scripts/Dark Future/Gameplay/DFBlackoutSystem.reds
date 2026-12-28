@@ -32,12 +32,12 @@ import DarkFuture.Services.{
 }
 import DarkFuture.Needs.DFEnergySystem
 
-//#if feature:crash
+//#IF FEATURE:CRASH
 import DarkFuture.Conditions.{
     DFBiocorruptionConditionSystem,
     DFQueuedCrashType
 }
-//#endif feature:crash
+//#ENDIF FEATURE:CRASH
 
 private enum DFBlackoutAnimType {
     Invalid = 0,
@@ -236,9 +236,9 @@ public final class DFBlackoutSystem extends DFSystem {
             this.UnregisterAllDelayCallbacks();
             this.AnimationService.ClearQueuedBlackout();
 
-            //#if feature:crash
+            //#IF FEATURE:CRASH
             this.AnimationService.ClearQueuedCrash();
-            //#endif feature:crash
+            //#ENDIF FEATURE:CRASH
 
             this.CheckIfPlayerShouldBlackOut();
         }
@@ -250,7 +250,7 @@ public final class DFBlackoutSystem extends DFSystem {
     public final func RequestBlackoutFromEnergy() -> Void {
         //DFProfile();
 
-        //#if feature:crash
+        //#IF FEATURE:CRASH
         let biocorruption: ref<DFBiocorruptionConditionSystem> = DFBiocorruptionConditionSystem.Get();
         // Ensure that a vomit takes place, if necessary. If this Blackout turns out not to include a vomit,
         // we'll get that data back after the event and can re-queue it at that time.
@@ -263,9 +263,9 @@ public final class DFBlackoutSystem extends DFSystem {
         } else {
             this.QuestsSystem.SetFact(this.AnimationService.GetNextBlackoutShouldIncludeCrashFact(), 0);
         }
-        //#else
+        //#ELSE
         //this.QuestsSystem.SetFact(this.AnimationService.GetNextBlackoutShouldIncludeCrashFact(), 0);
-        //#endif feature:crash
+        //#ENDIF FEATURE:CRASH
 
         this.TryToQueueBlackoutAnimation();
     }

@@ -10,9 +10,9 @@ module DarkFuture.Main
 import DarkFuture.Logging.*
 import DarkFuture.Settings.*
 
-//#if feature:conditions_base
+//#IF FEATURE:CONDITIONS_BASE
 import DarkFuture.Conditions.DFConditionSystemBase
-//#endif feature:conditions_base
+//#ENDIF FEATURE:CONDITIONS_BASE
 
 public abstract class DFCodex {
     public static func UpdateEntries() -> Void {
@@ -23,19 +23,19 @@ public abstract class DFCodex {
         // Activate the always-on entries before their descriptions.
         let entries: array<String>;
 
-        //#if feature:basic_needs
+        //#IF FEATURE:BASIC_NEEDS
         ArrayPush(entries, "codex/tutorials/playercharacter/basic_needs");
-        //#endif feature:basic_needs
+        //#ENDIF FEATURE:BASIC_NEEDS
 
-        //#if feature:nerve
+        //#IF FEATURE:NERVE
         ArrayPush(entries, "codex/tutorials/playercharacter/nerve");
-        //#else
+        //#ELSE
         //DFCodex.SetEntry(journal, "codex/tutorials/playercharacter/nerve", false);
-        //#endif feature:nerve
+        //#ENDIF FEATURE:NERVE
 
-        //#if feature:vehicle_sleep
+        //#IF FEATURE:VEHICLE_SLEEP
         ArrayPush(entries, "codex/tutorials/playercharacter/sleeping_in_vehicles");
-        //#endif feature:vehicle_sleep
+        //#ENDIF FEATURE:VEHICLE_SLEEP
 
         for path in entries {
             journal.ChangeEntryState(path, "gameJournalCodexEntry", gameJournalEntryState.Active, JournalNotifyOption.Notify);
@@ -44,43 +44,43 @@ public abstract class DFCodex {
             journal.ChangeEntryState(path + "/desc", "gameJournalCodexDescription", gameJournalEntryState.Active, JournalNotifyOption.Notify);
         }
 
-        //#if feature:addictions
+        //#IF FEATURE:ADDICTIONS
         DFCodex.SetEntry(journal, "codex/tutorials/playercharacter/addiction", settings.addictionEnabled);
-        //#else
+        //#ELSE
         //DFCodex.SetEntry(journal, "codex/tutorials/playercharacter/addiction", false);
-        //#endif feature:addictions
+        //#ENDIF FEATURE:ADDICTIONS
 
-        //#if feature:conditions_base
+        //#IF FEATURE:CONDITIONS_BASE
         DFCodex.SetEntry(journal, "codex/tutorials/playercharacter/conditions", DFConditionSystemBase.ShouldShowConditionsOverview(settings));
-        //#else
+        //#ELSE
         //DFCodex.SetEntry(journal, "codex/tutorials/playercharacter/conditions", false);
-        //#endif feature:conditions_base
+        //#ENDIF FEATURE:CONDITIONS_BASE
 
-        //#if feature:injury
+        //#IF FEATURE:INJURY
         DFCodex.SetEntry(journal, "codex/tutorials/playercharacter/injury", settings.injuryConditionEnabled);
-        //#else
+        //#ELSE
         //DFCodex.SetEntry(journal, "codex/tutorials/playercharacter/injury", false);
-        //#endif feature:injury
+        //#ENDIF FEATURE:INJURY
 
-        //#if feature:humanity_loss
+        //#IF FEATURE:HUMANITY_LOSS
         DFCodex.SetEntry(journal, "codex/tutorials/playercharacter/humanity_loss", settings.humanityLossConditionEnabled);
         DFCodex.SetEntry(journal, "codex/tutorials/playercharacter/cyberpsychosis", settings.humanityLossConditionEnabled && settings.humanityLossCyberpsychosisEnabled);
-        //#else
+        //#ELSE
         //DFCodex.SetEntry(journal, "codex/tutorials/playercharacter/humanity_loss", false);
         //DFCodex.SetEntry(journal, "codex/tutorials/playercharacter/cyberpsychosis", false);
-        //#endif feature:humanity_loss
+        //#ENDIF FEATURE:HUMANITY_LOSS
 
-        //#if feature:biocorruption
+        //#IF FEATURE:BIOCORRUPTION
         DFCodex.SetEntry(journal, "codex/tutorials/playercharacter/biocorruption", settings.biocorruptionConditionEnabled);
         DFCodex.SetEntry(journal, "codex/tutorials/playercharacter/biocorruption_crash", settings.biocorruptionConditionEnabled);
         DFCodex.SetEntry(journal, "codex/tutorials/playercharacter/biocorruption_restless", settings.biocorruptionConditionEnabled);
-        //#else
+        //#ELSE
         //DFCodex.SetEntry(journal, "codex/tutorials/playercharacter/biocorruption", false);
         //DFCodex.SetEntry(journal, "codex/tutorials/playercharacter/biocorruption_crash", false);
         //DFCodex.SetEntry(journal, "codex/tutorials/playercharacter/biocorruption_restless", false);
-        //#endif feature:biocorruption
+        //#ENDIF FEATURE:BIOCORRUPTION
 
-        //#if feature:fast_travel
+        //#IF FEATURE:FAST_TRAVEL
         let travel: DFFastTravelSetting = settings.fastTravelSettingV2;
         let enabled: Bool = Equals(travel, DFFastTravelSetting.Enabled);
         let metroOnly: Bool = Equals(travel, DFFastTravelSetting.DisabledAllowMetro);
@@ -88,7 +88,7 @@ public abstract class DFCodex {
             DFCodex.SetEntry(journal, "codex/tutorials/exploration/fasttravel", enabled, "/fasttravel_desc");
             DFCodex.SetEntry(journal, "codex/tutorials/exploration/fasttravel_metrogatesonly", metroOnly);
         }
-        //#endif feature:fast_travel
+        //#ENDIF FEATURE:FAST_TRAVEL
     }
 
     private static func SetEntry(journal: ref<JournalManager>, path: String, enabled: Bool, opt descriptionSuffix: String) -> Void {

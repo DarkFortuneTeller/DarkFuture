@@ -33,12 +33,12 @@ import DarkFuture.Services.{
     DFBarUIDisplay
 }
 
-//#if feature:addictions
+//#IF FEATURE:ADDICTIONS
 import DarkFuture.Services.{
     DFPlayerStateService,
     DFManagedEffectType
 }
-//#endif feature:addictions
+//#ENDIF FEATURE:ADDICTIONS
 
 import DarkFuture.UI.DFHUDBarType
 
@@ -226,9 +226,9 @@ public final class DFImpairedDrivingSystem extends DFSystem {
     private let GameStateService: ref<DFGameStateService>;
     private let NotificationService: ref<DFNotificationService>;
 
-    //#if feature:addictions
+    //#IF FEATURE:ADDICTIONS
     private let PlayerStateService: ref<DFPlayerStateService>;
-    //#endif feature:addictions
+    //#ENDIF FEATURE:ADDICTIONS
 
     public let controlLossInitialDelayID: DelayID;
     public let controlLossPreStartDelayID: DelayID;
@@ -303,9 +303,9 @@ public final class DFImpairedDrivingSystem extends DFSystem {
         this.GameStateService = DFGameStateService.GetInstance(gameInstance);
         this.NotificationService = DFNotificationService.GetInstance(gameInstance);
 
-        //#if feature:addictions
+        //#IF FEATURE:ADDICTIONS
         this.PlayerStateService = DFPlayerStateService.GetInstance(gameInstance);
-        //#endif feature:addictions
+        //#ENDIF FEATURE:ADDICTIONS
     }
 
     private func GetBlackboards(attachedPlayer: ref<PlayerPuppet>) -> Void {}
@@ -509,11 +509,11 @@ public final class DFImpairedDrivingSystem extends DFSystem {
         if DFRunGuard(this) { return; }
         let mode: DFImpairedDrivingMode = this.GetModeBasedOnCurrentScenario();
 
-        //#if feature:addictions
+        //#IF FEATURE:ADDICTIONS
         let alcoholStackCount: Uint32 = this.PlayerStateService.GetManagedEffectActiveStacksByType(DFManagedEffectType.Alcohol);
-        //#else
+        //#ELSE
         //let alcoholStackCount: Uint32 = 0u;
-        //#endif feature:addictions
+        //#ENDIF FEATURE:ADDICTIONS
 
         DFLog(this, "~~~~~~~~~ Resolved mode: " + ToString(mode));
 

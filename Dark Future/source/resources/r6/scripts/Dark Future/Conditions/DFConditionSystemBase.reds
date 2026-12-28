@@ -161,17 +161,17 @@ public abstract class DFConditionSystemBase extends DFSystem {
     public static func ShouldShowConditionsOverview(settings: ref<DFSettings>) -> Bool {
         //DFProfile();
 
-        //#if feature:injury
+        //#IF FEATURE:INJURY
         if settings.injuryConditionEnabled {
             return true;
         }
-        //#endif feature:injury
+        //#ENDIF FEATURE:INJURY
 
-        //#if feature:humanity_loss
+        //#IF FEATURE:HUMANITY_LOSS
         if settings.humanityLossConditionEnabled {
             return true;
         }
-        //#endif feature:humanity_loss
+        //#ENDIF FEATURE:HUMANITY_LOSS
 
         return false;
     }

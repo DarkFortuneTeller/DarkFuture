@@ -18,9 +18,9 @@ import DarkFuture.UI.{
     DFHUDSegmentedIndicatorSegmentType
 }
 
-//#if feature:conditions_base
+//#IF FEATURE:CONDITIONS_BASE
 import DarkFuture.Conditions.DFConditionSystemBase
-//#endif feature:conditions_base
+//#ENDIF FEATURE:CONDITIONS_BASE
 
 /*
     General guidelines for notifications to help ensure good UX:
@@ -97,9 +97,9 @@ public struct DFNotification {
     public let needsUI: DFBarUIDisplay;
     public let message: DFMessage;
 
-    //#if feature:conditions_base
+    //#IF FEATURE:CONDITIONS_BASE
     public let progression: DFProgressionNotification;
-    //#endif feature:conditions_base
+    //#ENDIF FEATURE:CONDITIONS_BASE
 
     public let callback: ref<DFNotificationCallback>;
     public let audioSceneFact: DFFactNameValue;
@@ -108,7 +108,7 @@ public struct DFNotification {
     public let preventVFXIfIncompatibleVFXApplied: Bool;
 }
 
-//#if feature:conditions_base
+//#IF FEATURE:CONDITIONS_BASE
 public struct DFProgressionNotification {
     public let value: Int32;
     public let remainingPointsToLevelUp: Int32;
@@ -120,7 +120,7 @@ public struct DFProgressionNotification {
     public let isLevelMaxed: Bool;
     public let source: ref<DFConditionSystemBase>;
 }
-//#endif feature:conditions_base
+//#ENDIF FEATURE:CONDITIONS_BASE
 
 public class DFProgressionViewData extends ProgressionViewData {
     public let actualDelta: Int32;
@@ -138,21 +138,21 @@ public struct DFNotificationPlaybackSet {
     public let conditionsUIToShow: array<DFSegmentedIndicatorUIDisplay>;
     public let messagesToShow: array<DFMessage>;
 
-    //#if feature:conditions_base
+    //#IF FEATURE:CONDITIONS_BASE
     public let progressionsToShow: DFProgressionNotificationPlaybackSet;
-    //#endif feature:conditions_base
+    //#ENDIF FEATURE:CONDITIONS_BASE
 
     public let factsToSet: array<DFFactNameValue>;
     public let callbacks: array<ref<DFNotificationCallback>>;
 }
 
-//#if feature:conditions_base
+//#IF FEATURE:CONDITIONS_BASE
 public struct DFProgressionNotificationPlaybackSet {
     public let injury: DFProgressionNotification;
     public let humanityLoss: DFProgressionNotification;
     public let biocorruption: DFProgressionNotification;
 }
-//#endif feature:conditions_base
+//#ENDIF FEATURE:CONDITIONS_BASE
 
 public struct DFTutorial {
     public let title: String;
@@ -517,7 +517,7 @@ public final class DFNotificationService extends DFSystem {
                 ArrayPush(nps.needsUIToShow, notification.needsUI);
             }
 
-            //#if feature:conditions_base
+            //#IF FEATURE:CONDITIONS_BASE
             // Progression
             if NotEquals(notification.progression.titleKey, n"") {
                 if Equals(notification.progression.type, DFEnum_gamedataProficiencyType(n"DarkFutureInjury")) {
@@ -534,7 +534,7 @@ public final class DFNotificationService extends DFSystem {
                     }
                 }
             }
-            //#endif feature:conditions_base
+            //#ENDIF FEATURE:CONDITIONS_BASE
 
             // Message
             if NotEquals(notification.message.key, n"") {
@@ -563,7 +563,7 @@ public final class DFNotificationService extends DFSystem {
             }
         }
 
-        //#if feature:conditions_base
+        //#IF FEATURE:CONDITIONS_BASE
         // Condition special handling - If there are any Progression notifications with the same Condition type as a queued Message, clear them.
         let emptyNotification: DFProgressionNotification;
         for message in nps.messagesToShow {
@@ -575,7 +575,7 @@ public final class DFNotificationService extends DFSystem {
                 nps.progressionsToShow.biocorruption = emptyNotification;
             }
         }
-        //#endif feature:conditions_base
+        //#ENDIF FEATURE:CONDITIONS_BASE
 
         this.PlayNotificationPlaybackSet(nps);
     }
@@ -612,11 +612,11 @@ public final class DFNotificationService extends DFSystem {
             this.DisplayQueuedMessages();
         }
 
-        //#if feature:conditions_base
+        //#IF FEATURE:CONDITIONS_BASE
         this.PushProgressionNotification(nps.progressionsToShow.injury);
         this.PushProgressionNotification(nps.progressionsToShow.humanityLoss);
         this.PushProgressionNotification(nps.progressionsToShow.biocorruption);
-        //#endif feature:conditions_base
+        //#ENDIF FEATURE:CONDITIONS_BASE
 
         // Set any facts.
         for fact in nps.factsToSet {
@@ -778,7 +778,7 @@ public final class DFNotificationService extends DFSystem {
         // q001_sc_01_biomon_close
     }
 
-    //#if feature:addictions
+    //#IF FEATURE:ADDICTIONS
     //
     //  Addictions - Out-of-Combat Audio Notifications
     //
@@ -792,9 +792,9 @@ public final class DFNotificationService extends DFSystem {
             i -= 1;
         }
     }
-    //#endif feature:addictions
+    //#ENDIF FEATURE:ADDICTIONS
 
-    //#if feature:conditions_base
+    //#IF FEATURE:CONDITIONS_BASE
     //
     //  Conditions - Progression Notifications
     //
@@ -814,9 +814,9 @@ public final class DFNotificationService extends DFSystem {
             notification.source.SetLastDisplayedProgressionNotificationValue(notification.value);
         }
     }
-    //#endif feature:conditions_base
+    //#ENDIF FEATURE:CONDITIONS_BASE
 
-    //#if feature:blackout
+    //#IF FEATURE:BLACKOUT
     //
     //  Blackout - Overdose Notifications
     //
@@ -840,7 +840,7 @@ public final class DFNotificationService extends DFSystem {
             i -= 1;
         }
     }
-    //#endif feature:blackout
+    //#ENDIF FEATURE:BLACKOUT
 
     //
     //  Registration

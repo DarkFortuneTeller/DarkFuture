@@ -20,10 +20,10 @@ import DarkFuture.Needs.{
     DFGetHasNausea
 }
 
-//#if feature:nerve
+//#IF FEATURE:NERVE
 import DarkFuture.Main.DFNerveChangePreview
 import DarkFuture.Needs.DFNerveSystem
-//#endif feature:nerve
+//#ENDIF FEATURE:NERVE
 
 public final class DFBackpackNeedsBars extends IScriptable {
     private let Settings: wref<DFSettings>;
@@ -37,11 +37,11 @@ public final class DFBackpackNeedsBars extends IScriptable {
     private let energyBar: ref<DFNeedsMenuBar>;
     private let fadeProxy: ref<inkAnimProxy>;
 
-    //#if feature:nerve
+    //#IF FEATURE:NERVE
     private let NerveSystem: wref<DFNerveSystem>;
     private let nerveBar: ref<DFNeedsMenuBar>;
     private let startedInOvercharge: Bool;
-    //#endif feature:nerve
+    //#ENDIF FEATURE:NERVE
 
     public final func Init(cluster: ref<inkVerticalPanel>, rowName: CName, settings: ref<DFSettings>) -> Void {
         //DFProfile();
@@ -64,7 +64,7 @@ public final class DFBackpackNeedsBars extends IScriptable {
 
         let barSetupData: DFNeedsMenuBarSetupData;
 
-        //#if feature:nerve
+        //#IF FEATURE:NERVE
         this.NerveSystem = DFNerveSystem.GetInstance(gameInstance);
         this.startedInOvercharge = this.Settings.mainSystemEnabled && this.NerveSystem.GetOverchargeValue() > 0.0;
 
@@ -73,13 +73,13 @@ public final class DFBackpackNeedsBars extends IScriptable {
         barSetupData = DFNeedsMenuBarSetupData(rowOne, n"nerveBar", nerveIconPath, nerveIconName, GetLocalizedTextByKey(n"DarkFutureUILabelNerve"), 400.0, 100.0, 0.0, 0.0, true, false, GetLocalizedTextByKey(n"DarkFutureEuphoriaResourceName"));
         this.nerveBar = new DFNeedsMenuBar();
         this.nerveBar.Init(barSetupData);
-        //#endif feature:nerve
+        //#ENDIF FEATURE:NERVE
 
-        //#if feature:biocorruption
+        //#IF FEATURE:BIOCORRUPTION
         let showBasicNeedLimits: Bool = true;
-        //#else
+        //#ELSE
         //let showBasicNeedLimits: Bool = false;
-        //#endif feature:biocorruption
+        //#ENDIF FEATURE:BIOCORRUPTION
 
         let hydrationIconPath: ResRef = r"base\\gameplay\\gui\\widgets\\healthbar\\atlas_buffinfo.inkatlas";
         let hydrationIconName: CName = n"hydrated";
@@ -113,10 +113,10 @@ public final class DFBackpackNeedsBars extends IScriptable {
         this.SetCurrentValue(this.nutritionBar, this.NutritionSystem.GetNeedValue(), this.NutritionSystem.GetNeedMax());
         this.SetCurrentValue(this.energyBar, this.EnergySystem.GetNeedValue(), this.EnergySystem.GetNeedMax());
 
-        //#if feature:nerve
+        //#IF FEATURE:NERVE
         this.SetCurrentValue(this.nerveBar, this.NerveSystem.GetNeedValue(), this.NerveSystem.GetNeedMax());
         this.UpdateNerveBarOvercharge(this.NerveSystem.GetOverchargeValue());
-        //#endif feature:nerve
+        //#ENDIF FEATURE:NERVE
     }
 
     private final func SetCurrentValue(bar: ref<DFNeedsMenuBar>, value: Float, maximum: Float) -> Void {
@@ -150,9 +150,9 @@ public final class DFBackpackNeedsBars extends IScriptable {
             this.PreviewBasicNeed(this.nutritionBar, this.NutritionSystem.GetNeedValue(), nutritionMax, needsData.nutrition);
         }
 
-        //#if feature:nerve
+        //#IF FEATURE:NERVE
         this.PreviewNerve(itemRecord, needsData.nerve);
-        //#endif feature:nerve
+        //#ENDIF FEATURE:NERVE
     }
 
     private final func PreviewBasicNeed(bar: ref<DFNeedsMenuBar>, current: Float, maximum: Float, change: DFNeedChangeDatum) -> Void {
@@ -176,10 +176,10 @@ public final class DFBackpackNeedsBars extends IScriptable {
         this.nutritionBar.UpdateAppearance(useProjectE3UI);
         this.energyBar.UpdateAppearance(useProjectE3UI);
 
-        //#if feature:nerve
+        //#IF FEATURE:NERVE
         this.nerveBar.UpdateAppearance(useProjectE3UI);
         this.nerveBar.UpdateOverchargeAppearance(this.NerveSystem.GetOverchargeValue(), useProjectE3UI);
-        //#endif feature:nerve
+        //#ENDIF FEATURE:NERVE
     }
 
     public final func SetVisible(visible: Bool, opt immediate: Bool) -> Void {
@@ -206,7 +206,7 @@ public final class DFBackpackNeedsBars extends IScriptable {
         }
     }
 
-    //#if feature:nerve
+    //#IF FEATURE:NERVE
     //
     //  Nerve - Preview and Overcharge
     //
@@ -251,5 +251,5 @@ public final class DFBackpackNeedsBars extends IScriptable {
         this.nerveBar.SetProgressOvercharge(currentOverchargePct);
         this.nerveBar.UpdateOverchargeAppearance(newOverchargeValue, this.Settings.compatibilityProjectE3UI, !this.startedInOvercharge && currentOverchargePct > 0.0, showIndeterminateValue);
     }
-    //#endif feature:nerve
+    //#ENDIF FEATURE:NERVE
 }

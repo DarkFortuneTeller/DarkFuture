@@ -55,33 +55,33 @@ import DarkFuture.Needs.{
     DFQueuedNeedValueChange
 }
 
-//#if feature:nerve
+//#IF FEATURE:NERVE
 import DarkFuture.Needs.DFNerveSystem
-//#endif feature:nerve
+//#ENDIF FEATURE:NERVE
 
-//#if feature:addictions
+//#IF FEATURE:ADDICTIONS
 import DarkFuture.Addictions.{
     DFAddictionTimeSkipState,
     DFAlcoholAddictionSystem,
     DFNicotineAddictionSystem,
     DFNarcoticAddictionSystem
 }
-//#endif feature:addictions
+//#ENDIF FEATURE:ADDICTIONS
 
-//#if feature:humanity_loss
+//#IF FEATURE:HUMANITY_LOSS
 import DarkFuture.Conditions.{
     DFHumanityLossConditionSystem,
     DFHumanityLossRestorationActivityType,
     DFHumanityLossRestorationType,
     DFHumanityLossCostType
 }
-//#endif feature:humanity_loss
+//#ENDIF FEATURE:HUMANITY_LOSS
 
-//#if feature:biocorruption
+//#IF FEATURE:BIOCORRUPTION
 import DarkFuture.Conditions.DFBiocorruptionConditionSystem
-//#endif feature:biocorruption
+//#ENDIF FEATURE:BIOCORRUPTION
 
-//#if feature:nerve
+//#IF FEATURE:NERVE
 //  Edgerunner's Mansion Compatibility - Detect shower interactions.
 //
 @wrapMethod(ArcadeMachine)
@@ -99,7 +99,7 @@ protected cb func OnTakeControl(ri: EntityResolveComponentsInterface) -> Bool {
 
     return r;
 }
-//#endif feature:nerve
+//#ENDIF FEATURE:NERVE
 
 //  Hotscenes Compatibility
 //
@@ -149,7 +149,7 @@ public class DFInteractionSystemClearLastAttemptedChoiceForFXCheckCallback exten
     }
 }
 
-//#if feature:nerve
+//#IF FEATURE:NERVE
 public class DFInteractionSystemSmokeChoiceDebounceCallback extends DFDelayCallback {
     public static func Create() -> ref<DFDelayCallback> {
         //DFProfile();
@@ -166,7 +166,7 @@ public class DFInteractionSystemSmokeChoiceDebounceCallback extends DFDelayCallb
         DFInteractionSystem.Get().OnSmokePromptDebounceCallback();
     }
 }
-//#endif feature:nerve
+//#ENDIF FEATURE:NERVE
 
 @wrapMethod(PlayerPuppet)
 protected cb func OnStatusEffectApplied(evt: ref<ApplyStatusEffectEvent>) -> Bool {
@@ -200,27 +200,27 @@ public final class DFInteractionSystem extends DFSystem {
     private let EnergySystem: ref<DFEnergySystem>;
     private let VehicleSleepSystem: ref<DFVehicleSleepSystem>;
 
-    //#if feature:nerve
+    //#IF FEATURE:NERVE
     private let NerveSystem: ref<DFNerveSystem>;
-    //#endif feature:nerve
+    //#ENDIF FEATURE:NERVE
 
-    //#if feature:addictions
+    //#IF FEATURE:ADDICTIONS
     private let AlcoholAddictionSystem: ref<DFAlcoholAddictionSystem>;
     private let NicotineAddictionSystem: ref<DFNicotineAddictionSystem>;
     private let NarcoticAddictionSystem: ref<DFNarcoticAddictionSystem>;
-    //#endif feature:addictions
+    //#ENDIF FEATURE:ADDICTIONS
 
-    //#if feature:humanity_loss
+    //#IF FEATURE:HUMANITY_LOSS
     private let HumanityLossConditionSystem: ref<DFHumanityLossConditionSystem>;
-    //#endif feature:humanity_loss
+    //#ENDIF FEATURE:HUMANITY_LOSS
 
-    //#if feature:biocorruption
+    //#IF FEATURE:BIOCORRUPTION
     private let BiocorruptionConditionSystem: ref<DFBiocorruptionConditionSystem>;
-    //#endif feature:biocorruption
+    //#ENDIF FEATURE:BIOCORRUPTION
 
-    //#if feature:relax
+    //#IF FEATURE:RELAX
     private let RelaxActionSystem: ref<DFRelaxActionSystem>;
-    //#endif feature:relax
+    //#ENDIF FEATURE:RELAX
 
     private let QuestsSystem: ref<QuestsSystem>;
     private let BlackboardSystem: ref<BlackboardSystem>;
@@ -283,7 +283,7 @@ public final class DFInteractionSystem extends DFSystem {
     private const let locKey_Interaction_ThrowBall: CName = n"DarkFutureInteraction_q302_06_basketball_Throw";
     private const let locKey_Interaction_SureThrowBall: CName = n"DarkFutureInteraction_q302_06_basketball_SureThrow";
 
-    //#if feature:nerve
+    //#IF FEATURE:NERVE
     // Smoke prompt debounce timer (Compatibility with Idle Anywhere)
     public let smokePromptDebounceDelayID: DelayID;
     private let smokePromptDebounceDelayInterval: Float = 6.0;
@@ -292,9 +292,9 @@ public final class DFInteractionSystem extends DFSystem {
     // Interaction Localization Keys
     private const let locKey_Interaction_Smoke: CName = n"DarkFutureInteraction_dlc6_apart_wbr_jpn_Smoke";
     private const let locKey_Interaction_TakeDrag: CName = n"DarkFutureInteraction_dlc6_apart_wbr_jpn_TakeDrag";
-    //#endif feature:nerve
+    //#ENDIF FEATURE:NERVE
 
-    //#if feature:humanity_loss
+    //#IF FEATURE:HUMANITY_LOSS
     // Quest Journal Entry Updates
     private let journalEntryUpdate_JackieDeath_q005: DFJournalEntryUpdate;
     private let journalEntryUpdate_Cross_sq023: DFJournalEntryUpdate;
@@ -308,13 +308,13 @@ public final class DFInteractionSystem extends DFSystem {
     public const let locKey_Interaction_MistyTarotRepeat: CName = n"DarkFutureInteraction_MistyTarot_Repeat";
 
     private const let questFact_MetroSelectedTrack: CName = n"ue_metro_track_selected";
-    //#endif feature:humanity_loss
+    //#ENDIF FEATURE:HUMANITY_LOSS
 
-    //#if feature:addictions
+    //#IF FEATURE:ADDICTIONS
     // Quest Journal Entry Updates
     private let journalEntryUpdate_Ripperdoc_q001: DFJournalEntryUpdate;
     private let journalEntryUpdate_Biocorruption_sq031: DFJournalEntryUpdate;
-    //#endif feature:addictions
+    //#ENDIF FEATURE:ADDICTIONS
 
     public final static func GetInstance(gameInstance: GameInstance) -> ref<DFInteractionSystem> {
         //DFProfile();
@@ -357,19 +357,19 @@ public final class DFInteractionSystem extends DFSystem {
         this.journalEntryUpdate_Romance_q003 = DFJournalEntryUpdate("q003_stout", "stout", "02_enjoy_evening", gameJournalEntryState.Succeeded);
         this.journalEntryUpdate_LizziesBDs = DFJournalEntryUpdate("main_quest", "select_bd", "watch_bd", gameJournalEntryState.Succeeded);
 
-        //#if feature:humanity_loss
+        //#IF FEATURE:HUMANITY_LOSS
         this.journalEntryUpdate_JackieDeath_q005 = DFJournalEntryUpdate("q005_heist", "return", "02_leave_delamain", gameJournalEntryState.Succeeded);
         this.journalEntryUpdate_Cross_sq023 = DFJournalEntryUpdate("sq023_real_passion", "objectives", "bd_director", gameJournalEntryState.Succeeded);
         this.journalEntryUpdate_Suicide_sq026 = DFJournalEntryUpdate("sq026_01_suicide", "01_suicide", "evelyn_carry", gameJournalEntryState.Active);
         this.journalEntryUpdate_Funeral_sq018 = DFJournalEntryUpdate("sq018_jackie", "03_el_coyote_funeral", "03_take_part_in_ceremony", gameJournalEntryState.Succeeded);
         this.journalEntryUpdate_XBD_STSWatNID04 = DFJournalEntryUpdate("sts_wat_nid_04", "sts_wat_nid_04", "find_recording", gameJournalEntryState.Succeeded);
         this.journalEntryUpdate_BD_sq021 = DFJournalEntryUpdate("sq021_sick_dreams", "bd", "06_leave_bd", gameJournalEntryState.Succeeded);
-        //#endif feature:humanity_loss
+        //#ENDIF FEATURE:HUMANITY_LOSS
 
-        //#if feature:addictions
+        //#IF FEATURE:ADDICTIONS
         this.journalEntryUpdate_Ripperdoc_q001 = DFJournalEntryUpdate("q001_01_victor", "ripperdoc", "talk_to_viktor", gameJournalEntryState.Succeeded);
         this.journalEntryUpdate_Biocorruption_sq031 = DFJournalEntryUpdate("sq031_smack_my_bitch_up", "04_smack_motel", "03_talk_to_johnny", gameJournalEntryState.Succeeded);
-        //#endif feature:addictions
+        //#ENDIF FEATURE:ADDICTIONS
 
         this.injectedInteractionIconEnumNames = [
             n"DarkFutureInteraction_Sleep_BaseGame",
@@ -434,27 +434,27 @@ public final class DFInteractionSystem extends DFSystem {
         this.EnergySystem = DFEnergySystem.GetInstance(gameInstance);
         this.VehicleSleepSystem = DFVehicleSleepSystem.GetInstance(gameInstance);
 
-        //#if feature:nerve
+        //#IF FEATURE:NERVE
         this.NerveSystem = DFNerveSystem.GetInstance(gameInstance);
-        //#endif feature:nerve
+        //#ENDIF FEATURE:NERVE
 
-        //#if feature:addictions
+        //#IF FEATURE:ADDICTIONS
         this.AlcoholAddictionSystem = DFAlcoholAddictionSystem.GetInstance(gameInstance);
         this.NicotineAddictionSystem = DFNicotineAddictionSystem.GetInstance(gameInstance);
         this.NarcoticAddictionSystem = DFNarcoticAddictionSystem.GetInstance(gameInstance);
-        //#endif feature:addictions
+        //#ENDIF FEATURE:ADDICTIONS
 
-        //#if feature:humanity_loss
+        //#IF FEATURE:HUMANITY_LOSS
         this.HumanityLossConditionSystem = DFHumanityLossConditionSystem.GetInstance(gameInstance);
-        //#endif feature:humanity_loss
+        //#ENDIF FEATURE:HUMANITY_LOSS
 
-        //#if feature:biocorruption
+        //#IF FEATURE:BIOCORRUPTION
         this.BiocorruptionConditionSystem = DFBiocorruptionConditionSystem.GetInstance(gameInstance);
-        //#endif feature:biocorruption
+        //#ENDIF FEATURE:BIOCORRUPTION
 
-        //#if feature:relax
+        //#IF FEATURE:RELAX
         this.RelaxActionSystem = DFRelaxActionSystem.GetInstance(gameInstance);
-        //#endif feature:relax
+        //#ENDIF FEATURE:RELAX
 
         this.BlackboardSystem = GameInstance.GetBlackboardSystem(gameInstance);
         this.QuestsSystem = GameInstance.GetQuestsSystem(gameInstance);
@@ -469,10 +469,10 @@ public final class DFInteractionSystem extends DFSystem {
         //DFProfile();
         this.UnregisterClearLastAttemptedChoiceForFXCheckCallback();
 
-        //#if feature:nerve
+        //#IF FEATURE:NERVE
         this.UnregisterSmokePromptDebounceCallback();
         this.isWithinSmokePromptDebounceWindow = false;
-        //#endif feature:nerve
+        //#ENDIF FEATURE:NERVE
     }
 
     private final func RegisterListeners() -> Void {
@@ -643,12 +643,12 @@ public final class DFInteractionSystem extends DFSystem {
         let calculatedDelayedNutritionAtHour: Float = this.NutritionSystem.GetAccumulatedDelayedNeedLoss();
         let calculatedDelayedEnergyAtHour: Float = this.EnergySystem.GetAccumulatedDelayedNeedLoss();
 
-        //#if feature:nerve
+        //#IF FEATURE:NERVE
         let nerveState: DFNeedChangeDatum = this.NerveSystem.GetInitialTimeSkipState();
         let nerveSoftCap: Float = this.NerveSystem.GetTimeSkipSoftCap();
-        //#else
+        //#ELSE
         //let nerveState: DFNeedChangeDatum = DFNeedChangeDatum(0.0, 0.0, 0.0, 100.0, false, 0.0);
-        //#endif feature:nerve
+        //#ENDIF FEATURE:NERVE
 
         // Energy Variables
         let managedEffectState: array<DFManagedEffect> = this.PlayerStateService.GetManagedEffectsState();
@@ -656,28 +656,28 @@ public final class DFInteractionSystem extends DFSystem {
         // Addiction Variables
         let calculatedAddictionData: array<DFAddictionDatum>;
 
-        //#if feature:addictions
+        //#IF FEATURE:ADDICTIONS
         let alcoholState: DFAddictionTimeSkipState = this.AlcoholAddictionSystem.GetInitialTimeSkipState();
         let nicotineState: DFAddictionTimeSkipState = this.NicotineAddictionSystem.GetInitialTimeSkipState();
         let narcoticState: DFAddictionTimeSkipState = this.NarcoticAddictionSystem.GetInitialTimeSkipState();
         let addictionTreatmentDuration: Float = this.PlayerStateService.GetRemainingAddictionTreatmentDurationInGameTimeSeconds();
-        //#endif feature:addictions
+        //#ENDIF FEATURE:ADDICTIONS
 
         // Humanity Loss Variables
         let calculatedHumanityLossData: array<DFHumanityLossDatum>;
         let humanityLossData: DFHumanityLossDatum;
 
-        //#if feature:humanity_loss
+        //#IF FEATURE:HUMANITY_LOSS
         humanityLossData = this.HumanityLossConditionSystem.GetInitialTimeSkipState();
-        //#endif feature:humanity_loss
+        //#ENDIF FEATURE:HUMANITY_LOSS
 
         // Biocorruption Variables
         let calculatedBiocorruptionData: array<DFBiocorruptionDatum>;
         let biocorruptionData: DFBiocorruptionDatum;
 
-        //#if feature:biocorruption
+        //#IF FEATURE:BIOCORRUPTION
         biocorruptionData = this.BiocorruptionConditionSystem.GetInitialTimeSkipState();
-        //#endif feature:biocorruption
+        //#ENDIF FEATURE:BIOCORRUPTION
 
         let i: Int32 = 0;
         while i < 24 { // Iterate over each hour
@@ -692,7 +692,7 @@ public final class DFInteractionSystem extends DFSystem {
 
             let addictionData: DFAddictionDatum;
 
-            //#if feature:addictions
+            //#IF FEATURE:ADDICTIONS
             // The hourly preview uses the percentage from before the midnight reduction.
             let alcoholPercentageAtHourStart: Float = alcoholState.addictionAmountAsPercentage;
             let nicotinePercentageAtHourStart: Float = nicotineState.addictionAmountAsPercentage;
@@ -703,7 +703,7 @@ public final class DFInteractionSystem extends DFSystem {
                 currentHour = (startingHour + i) - 24;
             }
             DFLog(this, "startingHour = " + ToString(startingHour) + ", currentHour = " + ToString(currentHour));
-            //#endif feature:addictions
+            //#ENDIF FEATURE:ADDICTIONS
 
             nerveState.showLock = false;
             let showEnergyLock: Bool = false;
@@ -713,11 +713,11 @@ public final class DFInteractionSystem extends DFSystem {
             while j <= 12 {
                 let hadEuphoria: Bool = nerveState.overcharge > 0.0;
 
-                //#if feature:addictions
+                //#IF FEATURE:ADDICTIONS
                 nicotineState = this.NicotineAddictionSystem.CalculateAddictionWithdrawalStateFromTimeSkip(nicotineState, currentHour, hadEuphoria);
                 alcoholState = this.AlcoholAddictionSystem.CalculateAddictionWithdrawalStateFromTimeSkip(alcoholState, currentHour, hadEuphoria);
                 narcoticState = this.NarcoticAddictionSystem.CalculateAddictionWithdrawalStateFromTimeSkip(narcoticState, currentHour, hadEuphoria);
-                //#endif feature:addictions
+                //#ENDIF FEATURE:ADDICTIONS
 
                 //
                 // Nutrition and Hydration
@@ -728,7 +728,7 @@ public final class DFInteractionSystem extends DFSystem {
                 let hydrationChangeTemp: DFNeedChangeWithRecoverLimit = this.HydrationSystem.GetNeedChangeWithRecoverLimit(calculatedHydrationAtHour, isSleeping, hadEuphoria);
                 calculatedDelayedHydrationAtHour += hydrationChangeTemp.delayedLoss;
 
-                //#if feature:nerve
+                //#IF FEATURE:NERVE
                 nerveState = this.NerveSystem.CalculateTimeSkipState(
                     nerveState,
                     timeSkipType,
@@ -737,12 +737,12 @@ public final class DFInteractionSystem extends DFSystem {
                     calculatedNutritionAtHour,
                     calculatedEnergyAtHour
                 );
-                //#endif feature:nerve
+                //#ENDIF FEATURE:NERVE
 
                 let hasEuphoria: Bool = nerveState.overcharge > 0.0;
                 let crashedOnThisIter: Bool = hadEuphoria && !hasEuphoria;
 
-                //#if feature:biocorruption
+                //#IF FEATURE:BIOCORRUPTION
                 // Addiction stages and progress determine the Biocorruption level for this iteration.
                 let biocorruptionLevelAtIter: Uint32 = this.BiocorruptionConditionSystem.GetCalculatedBiocorruptionLevelInProvidedState(
                     alcoholState.addictionStage,
@@ -761,7 +761,7 @@ public final class DFInteractionSystem extends DFSystem {
                     nerveState.overcharge,
                     crashedOnThisIter
                 );
-                //#endif feature:biocorruption
+                //#ENDIF FEATURE:BIOCORRUPTION
 
                 //
                 // Energy
@@ -834,7 +834,7 @@ public final class DFInteractionSystem extends DFSystem {
                     calculatedDelayedHydrationAtHour = 0.0;
                 }
 
-                //#if feature:addictions
+                //#IF FEATURE:ADDICTIONS
                 //
                 // Addiction Treatment
                 //
@@ -843,11 +843,11 @@ public final class DFInteractionSystem extends DFSystem {
                 if addictionTreatmentDuration > 0.0 {
                     addictionTreatmentDuration = ClampF(addictionTreatmentDuration - 300.0, 0.0, HoursToGameTimeSeconds(12));
                 }
-                //#endif feature:addictions
+                //#ENDIF FEATURE:ADDICTIONS
 
-                //#if feature:humanity_loss
+                //#IF FEATURE:HUMANITY_LOSS
                 humanityLossData = this.HumanityLossConditionSystem.CalculateTimeSkipState(humanityLossData);
-                //#endif feature:humanity_loss
+                //#ENDIF FEATURE:HUMANITY_LOSS
 
                 // Basic Needs (final calculation)
                 calculatedHydrationMaxAtHour = this.HydrationSystem.GetCalculatedBasicNeedMaxInProvidedState(Cast<Int32>(biocorruptionData.newCrashStackCount), 0, hasEuphoria);
@@ -856,7 +856,7 @@ public final class DFInteractionSystem extends DFSystem {
                 calculatedNutritionMaxAtHour = this.NutritionSystem.GetCalculatedBasicNeedMaxInProvidedState(Cast<Int32>(biocorruptionData.newCrashStackCount), 0, hasEuphoria);
                 calculatedNutritionAtHour = ClampF(calculatedNutritionAtHour, 0.0, calculatedNutritionMaxAtHour);
 
-                //#if feature:nerve
+                //#IF FEATURE:NERVE
                 // Apply the withdrawal limits after updating the treatment duration.
                 nerveState.ceiling = this.NerveSystem.GetCalculatedNerveMaxInProvidedState(
                     addictionTreatmentDuration,
@@ -866,7 +866,7 @@ public final class DFInteractionSystem extends DFSystem {
                     hasEuphoria
                 );
                 nerveState.value = ClampF(nerveState.value, 0.0, nerveState.ceiling);
-                //#endif feature:nerve
+                //#ENDIF FEATURE:NERVE
 
                 j += 1;
             };
@@ -886,13 +886,13 @@ public final class DFInteractionSystem extends DFSystem {
 
             ArrayPush(calculatedBasicNeedsData, basicNeedsData);
 
-            //#if feature:addictions
+            //#IF FEATURE:ADDICTIONS
             // Store the target values for each addiction at this specific hour.
             addictionData.alcohol = this.AlcoholAddictionSystem.GetTimeSkipUpdate(alcoholState, alcoholPercentageAtHourStart);
             addictionData.nicotine = this.NicotineAddictionSystem.GetTimeSkipUpdate(nicotineState, nicotinePercentageAtHourStart);
             addictionData.narcotic = this.NarcoticAddictionSystem.GetTimeSkipUpdate(narcoticState, narcoticPercentageAtHourStart);
             addictionData.newAddictionTreatmentDuration = addictionTreatmentDuration;
-            //#endif feature:addictions
+            //#ENDIF FEATURE:ADDICTIONS
 
             ArrayPush(calculatedAddictionData, addictionData);
             ArrayPush(calculatedHumanityLossData, humanityLossData);
@@ -975,14 +975,14 @@ public final class DFInteractionSystem extends DFSystem {
         this.lastAttemptedInjectedInteractionIconName = injectedInteractionIconName;
         this.RegisterClearLastAttemptedChoiceForFXCheckCallback();
 
-        //#if feature:humanity_loss
+        //#IF FEATURE:HUMANITY_LOSS
         this.HandleIsHumanityLossRestoreChoice(choiceCaptionParts, choiceCaption, choiceIconName);
-        //#endif feature:humanity_loss
+        //#ENDIF FEATURE:HUMANITY_LOSS
 
-        //#if feature:relax
+        //#IF FEATURE:RELAX
         // If this originated from Relax Action Mode, stop here.
         if this.RelaxActionSystem.GetInRelaxActionMode() { return; }
-        //#endif feature:relax
+        //#ENDIF FEATURE:RELAX
 
         if this.IsSleepChoice(choiceCaption, choiceIconName) {
             this.SleepChoiceSelected();
@@ -999,25 +999,25 @@ public final class DFInteractionSystem extends DFSystem {
             return;
         }
 
-        //#if feature:nerve
+        //#IF FEATURE:NERVE
         if this.TryHandleNerveChoice(choiceCaption, choiceIconName) {
             return;
         }
-        //#endif feature:nerve
+        //#ENDIF FEATURE:NERVE
 
         if this.IsNutritionRestorationChoice(choiceCaption, choiceIconName) {
             this.PlayerStateService.HandleManagedConsumable(TweakDBInterface.GetItemRecord(t"Items.GoodQualityFood9"), true); // Gojilla
             return;
         }
 
-        //#if feature:addictions
+        //#IF FEATURE:ADDICTIONS
         if this.IsDumDumBlackLaceChoice(choiceCaption, choiceIconName) {
             // Specifically apply as many Narcotic stacks as the player can currently handle.
             let itemRecord: ref<Item_Record> = TweakDBInterface.GetItemRecord(t"Items.BlackLaceV0");
             let overridePipeline: DFManagedEffectPipelineResult = this.PlayerStateService.ManagedConsumablePipeline(itemRecord, true);
             this.PlayerStateService.HandleManagedConsumable(itemRecord, true, true, overridePipeline);
         }
-        //#endif feature:addictions
+        //#ENDIF FEATURE:ADDICTIONS
     }
 
     public final func DrankCoffeeFromChoice() -> Void {
@@ -1144,23 +1144,23 @@ public final class DFInteractionSystem extends DFSystem {
             // TODO - Does this still make sense?
             this.PlayerStateService.ClearAllManagedEffects();
 
-            //#if feature:nerve
+            //#IF FEATURE:NERVE
             this.QueueNerveRecovery();
-            //#endif feature:nerve
+            //#ENDIF FEATURE:NERVE
         }
 
-        //#if feature:humanity_loss
+        //#IF FEATURE:HUMANITY_LOSS
         this.HandleHumanityLossQuestUpdate(journalEntryUpdate);
-        //#endif feature:humanity_loss
+        //#ENDIF FEATURE:HUMANITY_LOSS
 
-        //#if feature:biocorruption
+        //#IF FEATURE:BIOCORRUPTION
         if this.JournalEntryUpdateEquals(journalEntryUpdate, this.journalEntryUpdate_Biocorruption_sq031) {
             // A Cool Metal Fire (complete)
             this.BiocorruptionConditionSystem.ApplyCrash(10u, true);
         }
-        //#endif feature:biocorruption
+        //#ENDIF FEATURE:BIOCORRUPTION
 
-        //#if feature:addictions
+        //#IF FEATURE:ADDICTIONS
         if this.JournalEntryUpdateEquals(journalEntryUpdate, this.journalEntryUpdate_Ripperdoc_q001) {
             // The Ripperdoc - Took Victor's Immunosuppressant
             StatusEffectHelper.ApplyStatusEffect(this.player, t"DarkFutureStatusEffect.Immunosuppressant");
@@ -1171,7 +1171,7 @@ public final class DFInteractionSystem extends DFSystem {
             this.NicotineAddictionSystem.TryToAdvanceAddiction(this.NicotineAddictionSystem.GetAddictionAmountOnUse(), 3, DFManagedEffectType.Nicotine, true);
             this.NarcoticAddictionSystem.TryToAdvanceAddiction(this.NarcoticAddictionSystem.GetAddictionAmountOnUse(), 6, DFManagedEffectType.Narcotic, true);
         }
-        //#endif feature:addictions
+        //#ENDIF FEATURE:ADDICTIONS
     }
 
     private final func IsQuestSleep(journalEntryUpdate: DFJournalEntryUpdate) -> Bool {
@@ -1230,9 +1230,9 @@ public final class DFInteractionSystem extends DFSystem {
         queuedEnergyChange.isSoftCapRestrictedChange = true;
         this.EnergySystem.QueueContextuallyDelayedNeedValueChange(queuedEnergyChange);
 
-        //#if feature:nerve
+        //#IF FEATURE:NERVE
         this.QueueNerveRecovery();
-        //#endif feature:nerve
+        //#ENDIF FEATURE:NERVE
     }
 
     public final func CheckHotscene() -> Void {
@@ -1283,7 +1283,7 @@ public final class DFInteractionSystem extends DFSystem {
         return false;
     }
 
-    //#if feature:nerve
+    //#IF FEATURE:NERVE
     //
     //  Nerve - Interaction Choices
     //
@@ -1363,9 +1363,9 @@ public final class DFInteractionSystem extends DFSystem {
         //DFProfile();
         return this.isWithinSmokePromptDebounceWindow;
     }
-    //#endif feature:nerve
+    //#ENDIF FEATURE:NERVE
 
-    //#if feature:humanity_loss
+    //#IF FEATURE:HUMANITY_LOSS
     //
     //  Humanity Loss - Interactions and Quest Updates
     //
@@ -1461,9 +1461,9 @@ public final class DFInteractionSystem extends DFSystem {
             this.HumanityLossConditionSystem.IncreaseHumanityLoss(DFHumanityLossCostType.OneTimeEventMinor);
         }
     }
-    //#endif feature:humanity_loss
+    //#ENDIF FEATURE:HUMANITY_LOSS
 
-    //#if feature:addictions
+    //#IF FEATURE:ADDICTIONS
     //
     //  Addictions - Interaction Choices
     //
@@ -1474,7 +1474,7 @@ public final class DFInteractionSystem extends DFSystem {
 
         return false;
     }
-    //#endif feature:addictions
+    //#ENDIF FEATURE:ADDICTIONS
 
     //
     //  Registration
@@ -1494,12 +1494,12 @@ public final class DFInteractionSystem extends DFSystem {
         RegisterDFDelayCallback(this.DelaySystem, DFInteractionSystemClearLastAttemptedChoiceForFXCheckCallback.Create(), this.clearLastAttemptedChoiceForFXCheckDelayID, this.clearLastAttemptedChoiceForFXCheckDelayInterval);
     }
 
-    //#if feature:nerve
+    //#IF FEATURE:NERVE
     private final func RegisterSmokePromptDebounceCallback() -> Void {
         //DFProfile();
         RegisterDFDelayCallback(this.DelaySystem, DFInteractionSystemSmokeChoiceDebounceCallback.Create(), this.smokePromptDebounceDelayID, this.smokePromptDebounceDelayInterval);
     }
-    //#endif feature:nerve
+    //#ENDIF FEATURE:NERVE
 
     //
     //  Unregistration
@@ -1519,15 +1519,15 @@ public final class DFInteractionSystem extends DFSystem {
         UnregisterDFDelayCallback(this.DelaySystem, this.clearLastAttemptedChoiceForFXCheckDelayID);
     }
 
-    //#if feature:nerve
+    //#IF FEATURE:NERVE
     private final func UnregisterSmokePromptDebounceCallback() -> Void {
         //DFProfile();
         UnregisterDFDelayCallback(this.DelaySystem, this.smokePromptDebounceDelayID);
     }
-    //#endif feature:nerve
+    //#ENDIF FEATURE:NERVE
 }
 
-//#if feature:humanity_loss
+//#IF FEATURE:HUMANITY_LOSS
 @wrapMethod(DialogHubLogicController)
 private final func UpdateDialogHubData() -> Void {
     //DFProfile();
@@ -1703,4 +1703,4 @@ private final func PrependHumanityLossRestoreIconWidget(currController: ref<Capt
 
     this.m_humanityLossHolder = humanityLossHolder;
 }
-//#endif feature:humanity_loss
+//#ENDIF FEATURE:HUMANITY_LOSS

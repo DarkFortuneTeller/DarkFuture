@@ -37,7 +37,7 @@ import DarkFuture.Needs.{
 }
 import DarkFuture.Gameplay.DFInteractionSystem
 
-//#if feature:addictions
+//#IF FEATURE:ADDICTIONS
 import DarkFuture.Addictions.{
     DFNicotineAddictionSystem,
     DFNarcoticAddictionSystem,
@@ -49,19 +49,19 @@ import DarkFuture.Main.{
     DFTimeSkipType
 }
 import DarkFuture.Utils.HoursToGameTimeSeconds
-//#endif feature:addictions
+//#ENDIF FEATURE:ADDICTIONS
 
-//#if feature:nerve
+//#IF FEATURE:NERVE
 import DarkFuture.Needs.DFNerveSystem
-//#endif feature:nerve
+//#ENDIF FEATURE:NERVE
 
-//#if feature:humanity_loss
+//#IF FEATURE:HUMANITY_LOSS
 import DarkFuture.Conditions.DFHumanityLossConditionSystem
-//#endif feature:humanity_loss
+//#ENDIF FEATURE:HUMANITY_LOSS
 
-//#if feature:hud_needs
+//#IF FEATURE:HUD_NEEDS
 import DarkFuture.UI.DFHUDSystem
-//#endif feature:hud_needs
+//#ENDIF FEATURE:HUD_NEEDS
 
 enum DFOutOfBreathReason {
     LowHydrationNotification = 0,
@@ -102,9 +102,9 @@ public struct DFManagedEffectItemDefinition {
     public let itemRecordTag: CName;
     public let energyChangeWhileActive: Float;
 
-    //#if feature:nerve
+    //#IF FEATURE:NERVE
     public let nerveChangeWhenApplied: Float;
-    //#endif feature:nerve
+    //#ENDIF FEATURE:NERVE
 
     public let stackCountDef: DFManagedEffectStackCountDef;
     public let excessStackDef: DFManagedEffectExcessStackDef;
@@ -158,7 +158,7 @@ public enum DFManagedEffectExcessStackItemActionType {
     Narcotic = 2
 }
 
-//#if feature:addictions
+//#IF FEATURE:ADDICTIONS
 public enum DFManagedEffectVFXIntensity {
     Off = 0,
     Low = 1,
@@ -168,7 +168,7 @@ public enum DFManagedEffectVFXIntensity {
     AnyToHigh = 5,
     AnyToLow = 6
 }
-//#endif feature:addictions
+//#ENDIF FEATURE:ADDICTIONS
 
 public struct DFPlayerDangerState {
     public let InCombat: Bool;
@@ -191,7 +191,7 @@ public class PlayerStateServiceOnDamageReceivedEvent extends CallbackSystemEvent
     }
 }
 
-//#if feature:addictions
+//#IF FEATURE:ADDICTIONS
 public class WithdrawalFeedbackDelayCallback extends DFDelayCallback {
     public let addictionData: DFAddictionDatum;
     public let timeSkipType: DFTimeSkipType;
@@ -271,7 +271,7 @@ public class PlayerStateServiceAddictionTreatmentEffectAppliedOrRemovedEvent ext
         return new PlayerStateServiceAddictionTreatmentEffectAppliedOrRemovedEvent();
     }
 }
-//#endif feature:addictions
+//#ENDIF FEATURE:ADDICTIONS
 
 public class PlayerStateServiceAddictionManagedEffectAppliedEvent extends CallbackSystemEvent {
     public let type: DFManagedEffectType;
@@ -387,7 +387,7 @@ public class ManagedEffectReconciliationDebounceDelayCallback extends DFDelayCal
     }
 }
 
-//#if feature:addictions
+//#IF FEATURE:ADDICTIONS
 public class ManagedEffectVFXRecheckDelayCallback extends DFDelayCallback {
     public static func Create() -> ref<DFDelayCallback> {
         //DFProfile();
@@ -404,7 +404,7 @@ public class ManagedEffectVFXRecheckDelayCallback extends DFDelayCallback {
         DFPlayerStateService.Get().OnManagedEffectVFXRecheckCallback();
     }
 }
-//#endif feature:addictions
+//#ENDIF FEATURE:ADDICTIONS
 
 public final class DFPlayerStateServiceOutOfBreathEffectsFromHydrationNotificationCallback extends DFNotificationCallback {
     public static func Create() -> ref<DFPlayerStateServiceOutOfBreathEffectsFromHydrationNotificationCallback> {
@@ -430,12 +430,12 @@ protected cb func OnStatusEffectApplied(evt: ref<ApplyStatusEffectEvent>) -> Boo
     if playerStateEnabled {
         // DARK FUTURE ENABLED
 
-        //#if feature:addictions
+        //#IF FEATURE:ADDICTIONS
         // Addiction
         if ArrayContains(effectTags, n"DarkFutureAddictionProxyEffectAlcohol") {
             playerStateService.HandleAddictionProxyEffectApplied(DFAddictionProxyEffectType.Alcohol, evt.staticData.GetID(), evt.stackCount);
         }
-        //#endif feature:addictions
+        //#ENDIF FEATURE:ADDICTIONS
 
         // Stamina Costs
         if ArrayContains(effectTags, n"DarkFutureStaminaBooster") {
@@ -443,7 +443,7 @@ protected cb func OnStatusEffectApplied(evt: ref<ApplyStatusEffectEvent>) -> Boo
         }
     }
 
-    //#if feature:addictions
+    //#IF FEATURE:ADDICTIONS
     if !playerStateEnabled {
         // TODO
         // DARK FUTURE DISABLED
@@ -467,7 +467,7 @@ protected cb func OnStatusEffectApplied(evt: ref<ApplyStatusEffectEvent>) -> Boo
         // The only way this could have been applied is through the Dum Dum scene. Get rid of it.
         StatusEffectHelper.RemoveStatusEffectsWithTag(this, n"DarkFutureLegacyBlackLaceEffect");
     }
-    //#endif feature:addictions
+    //#ENDIF FEATURE:ADDICTIONS
 
     return wrappedMethod(evt);
 }
@@ -569,17 +569,17 @@ class DFPlayerStateServiceEventListeners extends DFSystemEventListener {
 }
 
 public final class DFPlayerStateService extends DFSystem {
-    //#if feature:addictions
+    //#IF FEATURE:ADDICTIONS
     private persistent let remainingAddictionTreatmentEffectDurationInGameTimeSeconds: Float = 0.0;
     public persistent let hasShownAddictionTutorial: Bool = false;
-    //#endif feature:addictions
+    //#ENDIF FEATURE:ADDICTIONS
 
     public persistent let hasShownBasicNeedsTutorial: Bool = false;
 
-    //#if feature:nerve
+    //#IF FEATURE:NERVE
     public persistent let hasShownNerveTutorial: Bool = false;
     private persistent let playerInOverdose: Bool = false;
-    //#endif feature:nerve
+    //#ENDIF FEATURE:NERVE
 
     private persistent let managedEffectsState: array<DFManagedEffect>;
 
@@ -598,16 +598,16 @@ public final class DFPlayerStateService extends DFSystem {
     private let EnergySystem: ref<DFEnergySystem>;
     private let GameStateService: ref<DFGameStateService>;
 
-    //#if feature:nerve
+    //#IF FEATURE:NERVE
     private let NerveSystem: ref<DFNerveSystem>;
     private let AudioSystem: ref<AudioSystem>;
-    //#endif feature:nerve
+    //#ENDIF FEATURE:NERVE
 
-    //#if feature:addictions
+    //#IF FEATURE:ADDICTIONS
     private let NicotineAddictionSystem: ref<DFNicotineAddictionSystem>;
     private let AlcoholAddictionSystem: ref<DFAlcoholAddictionSystem>;
     private let NarcoticAddictionSystem: ref<DFNarcoticAddictionSystem>;
-    //#endif feature:addictions
+    //#ENDIF FEATURE:ADDICTIONS
 
     public let PSMBlackboard: ref<IBlackboard>;
     private let BlackboardDefs: ref<AllBlackboardDefinitions>;
@@ -643,14 +643,14 @@ public final class DFPlayerStateService extends DFSystem {
     public const let impairedDrivingEnergyThreshold: Int32 = 4;
     public let wasAboveImpairedDrivingSpeedThreshold: Bool = false;
 
-    //#if feature:nerve
+    //#IF FEATURE:NERVE
     // Critical Need Effects
     private const let criticalNeedFXThreshold: Float = 10.0;
     private let playingCriticalNeedFX: Bool = false;
     private let updateCriticalNeedEffectsLock: RWLock;
-    //#endif feature:nerve
+    //#ENDIF FEATURE:NERVE
 
-    //#if feature:addictions
+    //#IF FEATURE:ADDICTIONS
     // Addiction Treatment and Withdrawal
     private let addictionTreatmentEffectDurationInGameHours: Int32 = 12;
 
@@ -683,7 +683,7 @@ public final class DFPlayerStateService extends DFSystem {
     private let narcoticsBloomLowColorEffect: CName = n"status_drugged_low";
     private let chromaticAbberationHighEffect: CName = n"status_drugged_medium";
     private let narcoticsBloomHighColorEffect: CName = n"status_drugged_heavy";
-    //#endif feature:addictions
+    //#ENDIF FEATURE:ADDICTIONS
 
     public final static func GetInstance(gameInstance: GameInstance) -> ref<DFPlayerStateService> {
         //DFProfile();
@@ -762,7 +762,7 @@ public final class DFPlayerStateService extends DFSystem {
         mrWhiteyItemDef.energyChangeWhileActive = this.Settings.energyNarcoticTier1;
         mrWhiteyItemDef.stackCountDef = mrWhiteyStackCountDef;
 
-        //#if feature:addictions
+        //#IF FEATURE:ADDICTIONS
         // Alcohol
         //
         let alcoholItemExcessStackDef: DFManagedEffectExcessStackDef;
@@ -943,7 +943,7 @@ public final class DFPlayerStateService extends DFSystem {
         ArrayPush(this.managedEffectItemDefinitions, blackLaceV0ItemDef);
         ArrayPush(this.managedEffectItemDefinitions, blackLaceV1ItemDef);
         ArrayPush(this.managedEffectItemDefinitions, compat_juiceItemDef);
-        //#endif feature:addictions
+        //#ENDIF FEATURE:ADDICTIONS
 
         ArrayPush(this.managedEffectItemDefinitions, mrWhiteyItemDef);
 
@@ -967,7 +967,7 @@ public final class DFPlayerStateService extends DFSystem {
 
         ArrayPush(this.managedEffectDefinitions, caffeineEffectDef);
 
-        //#if feature:addictions
+        //#IF FEATURE:ADDICTIONS
         let alcoholEffectDef: DFManagedEffectDefinition;
         alcoholEffectDef.type = DFManagedEffectType.Alcohol;
         alcoholEffectDef.itemRecordTag = n"DarkFutureManagedConsumableAlcohol";
@@ -996,7 +996,7 @@ public final class DFPlayerStateService extends DFSystem {
 
         ArrayPush(this.managedEffectDefinitions, alcoholEffectDef);
         ArrayPush(this.managedEffectDefinitions, nicotineEffectDef);
-        //#endif feature:addictions
+        //#ENDIF FEATURE:ADDICTIONS
 
         let narcoticEffectDef: DFManagedEffectDefinition;
         narcoticEffectDef.type = DFManagedEffectType.Narcotic;
@@ -1005,13 +1005,13 @@ public final class DFPlayerStateService extends DFSystem {
         narcoticEffectDef.maxStacksPerAddictionStage = [4, 5, 7, 9, 11];
         narcoticEffectDef.maxStacks = narcoticEffectDef.maxStacksPerAddictionStage[defaultAddictionStage];
 
-        //#if feature:addictions
+        //#IF FEATURE:ADDICTIONS
         narcoticEffectDef.lastingActiveEffectID = t"DarkFutureStatusEffect.NarcoticLasting";
         narcoticEffectDef.timedToleranceEffectID = t"DarkFutureStatusEffect.NarcoticTolerance";
         narcoticEffectDef.lastingToleranceEffectID = t"DarkFutureStatusEffect.NarcoticToleranceLasting";
         narcoticEffectDef.toleranceStacksPerAddictionStage = [0, 1, 3, 4, 5];
         narcoticEffectDef.contributesToEuphoria = true;
-        //#endif feature:addictions
+        //#ENDIF FEATURE:ADDICTIONS
 
         ArrayPush(this.managedEffectDefinitions, narcoticEffectDef);
 
@@ -1038,9 +1038,9 @@ public final class DFPlayerStateService extends DFSystem {
     private func RegisterAllRequiredDelayCallbacks() -> Void {
         //DFProfile();
 
-        //#if feature:addictions
+        //#IF FEATURE:ADDICTIONS
         this.RegisterPlayerStateEffectsDurationUpdateCallback();
-        //#endif feature:addictions
+        //#ENDIF FEATURE:ADDICTIONS
     }
 
     private func UnregisterListeners() -> Void {
@@ -1070,19 +1070,19 @@ public final class DFPlayerStateService extends DFSystem {
         //DFProfile();
         this.UpdateFastTravelState();
 
-        //#if feature:addictions
+        //#IF FEATURE:ADDICTIONS
         this.SetAddictionTreatmentEffectDuration(this.addictionTreatmentEffectDurationInGameHours);
         this.UpdateManagedEffectVFX(true);
-        //#endif feature:addictions
+        //#ENDIF FEATURE:ADDICTIONS
     }
 
     public func DoPostSuspendActions() -> Void {
         //DFProfile();
 
-        //#if feature:addictions
+        //#IF FEATURE:ADDICTIONS
         this.remainingAddictionTreatmentEffectDurationInGameTimeSeconds = 0.0;
         this.RefreshAddictionTreatmentEffect();
-        //#endif feature:addictions
+        //#ENDIF FEATURE:ADDICTIONS
 
         this.ClearAllManagedEffects();
 
@@ -1093,13 +1093,13 @@ public final class DFPlayerStateService extends DFSystem {
         this.ClearStaminaCosts();
         this.StopOutOfBreathEffects();
 
-        //#if feature:nerve
+        //#IF FEATURE:NERVE
         this.StopCriticalNeedEffects(true);
-        //#endif feature:nerve
+        //#ENDIF FEATURE:NERVE
 
-        //#if feature:addictions
+        //#IF FEATURE:ADDICTIONS
         this.StopManagedEffectVFX();
-        //#endif feature:addictions
+        //#ENDIF FEATURE:ADDICTIONS
     }
 
     public func GetSystems() -> Void {
@@ -1117,16 +1117,16 @@ public final class DFPlayerStateService extends DFSystem {
         this.Settings = DFSettings.GetInstance(gameInstance);
         this.GameStateService = DFGameStateService.GetInstance(gameInstance);
 
-        //#if feature:nerve
+        //#IF FEATURE:NERVE
         this.NerveSystem = DFNerveSystem.GetInstance(gameInstance);
         this.AudioSystem = GameInstance.GetAudioSystem(gameInstance);
-        //#endif feature:nerve
+        //#ENDIF FEATURE:NERVE
 
-        //#if feature:addictions
+        //#IF FEATURE:ADDICTIONS
         this.NicotineAddictionSystem = DFNicotineAddictionSystem.GetInstance(gameInstance);
         this.AlcoholAddictionSystem = DFAlcoholAddictionSystem.GetInstance(gameInstance);
         this.NarcoticAddictionSystem = DFNarcoticAddictionSystem.GetInstance(gameInstance);
-        //#endif feature:addictions
+        //#ENDIF FEATURE:ADDICTIONS
     }
 
     public func InitSpecific(attachedPlayer: ref<PlayerPuppet>) -> Void {
@@ -1134,14 +1134,14 @@ public final class DFPlayerStateService extends DFSystem {
         this.UpdateFastTravelState();
         this.StopOutOfBreathEffects();
 
-        //#if feature:humanity_loss
+        //#IF FEATURE:HUMANITY_LOSS
         this.CheckWannabeEdgerunnerIncompatibility();
-        //#endif feature:humanity_loss
+        //#ENDIF FEATURE:HUMANITY_LOSS
 
-        //#if feature:addictions
+        //#IF FEATURE:ADDICTIONS
         this.SetAddictionTreatmentEffectDuration(this.addictionTreatmentEffectDurationInGameHours);
         this.UpdateManagedEffectVFX();
-        //#endif feature:addictions
+        //#ENDIF FEATURE:ADDICTIONS
 
         this.PrintManagedEffectsState();
     }
@@ -1149,19 +1149,19 @@ public final class DFPlayerStateService extends DFSystem {
     public func UnregisterAllDelayCallbacks() -> Void {
         //DFProfile();
 
-        //#if feature:addictions
+        //#IF FEATURE:ADDICTIONS
         this.UnregisterWithdrawalFeedback();
         this.UnregisterPlayerStateEffectsDurationUpdateCallback();
-        //#endif feature:addictions
+        //#ENDIF FEATURE:ADDICTIONS
 
         this.UnregisterOutOfBreathRecheckDefaultCallback();
         this.UnregisterOutOfBreathRecheckSprintCallback();
         this.UnregisterOutOfBreathStopCallback();
         this.UnregisterManagedEffectReconciliationDebounceDelayCallback();
 
-        //#if feature:addictions
+        //#IF FEATURE:ADDICTIONS
         this.UnregisterManagedEffectVFXRecheckDelayCallback();
-        //#endif feature:addictions
+        //#ENDIF FEATURE:ADDICTIONS
     }
 
     public func OnTimeSkipStart() -> Void {
@@ -1169,9 +1169,9 @@ public final class DFPlayerStateService extends DFSystem {
         if DFRunGuard(this) { return; }
         DFLog(this, "OnTimeSkipStart");
 
-        //#if feature:addictions
+        //#IF FEATURE:ADDICTIONS
         this.UnregisterPlayerStateEffectsDurationUpdateCallback();
-        //#endif feature:addictions
+        //#ENDIF FEATURE:ADDICTIONS
     }
 
     public func OnTimeSkipCancelled() -> Void {
@@ -1179,9 +1179,9 @@ public final class DFPlayerStateService extends DFSystem {
         if DFRunGuard(this) { return; }
         DFLog(this, "OnTimeSkipCancelled");
 
-        //#if feature:addictions
+        //#IF FEATURE:ADDICTIONS
         this.RegisterPlayerStateEffectsDurationUpdateCallback();
-        //#endif feature:addictions
+        //#ENDIF FEATURE:ADDICTIONS
     }
 
     public func OnTimeSkipBegin() -> Void {}
@@ -1193,23 +1193,23 @@ public final class DFPlayerStateService extends DFSystem {
 
         this.ClearAllManagedEffects(true);
 
-        //#if feature:addictions
+        //#IF FEATURE:ADDICTIONS
         this.RegisterPlayerStateEffectsDurationUpdateCallback();
 
         if this.GameStateService.IsValidGameState(this, true) {
             this.OnPlayerStateEffectsDurationUpdateFromTimeSkip(data.targetAddictionValues, data.timeSkipType);
         }
-        //#endif feature:addictions
+        //#ENDIF FEATURE:ADDICTIONS
     }
 
     public func OnSettingChangedSpecific(changedSettings: array<String>) -> Void {
         //DFProfile();
 
-        //#if feature:addictions
+        //#IF FEATURE:ADDICTIONS
         if ArrayContains(changedSettings, "withdrawalAnimationsEnabled") {
             this.UnregisterWithdrawalFeedback();
         }
-        //#endif feature:addictions
+        //#ENDIF FEATURE:ADDICTIONS
 
         if ArrayContains(changedSettings, "fastTravelSettingV2") {
             this.UpdateFastTravelState();
@@ -1224,11 +1224,11 @@ public final class DFPlayerStateService extends DFSystem {
             DFMainSystem.Get().CheckForInvalidConfiguration();
         }
 
-        //#if feature:nerve
+        //#IF FEATURE:NERVE
         if ArrayContains(changedSettings, "criticalNeedVFXEnabled") {
             this.UpdateCriticalNeedEffects();
         }
-        //#endif feature:nerve
+        //#ENDIF FEATURE:NERVE
     }
 
     //
@@ -1293,21 +1293,21 @@ public final class DFPlayerStateService extends DFSystem {
 
         // Apply delayed Nerve loss before refreshing the bars. Humanity Loss uses the same danger state.
 
-        //#if feature:nerve
+        //#IF FEATURE:NERVE
         let dangerState: DFPlayerDangerState = this.GetPlayerDangerState();
         this.NerveSystem.OnDangerStateChanged(dangerState);
-        //#endif feature:nerve
+        //#ENDIF FEATURE:NERVE
 
-        //#if feature:hud_needs
+        //#IF FEATURE:HUD_NEEDS
         let hudSystem: ref<DFHUDSystem> = DFHUDSystem.Get();
         if !DFRunGuard(hudSystem, true) {
             hudSystem.RefreshHUDUIVisibility();
         }
-        //#endif feature:hud_needs
+        //#ENDIF FEATURE:HUD_NEEDS
 
-        //#if feature:humanity_loss
+        //#IF FEATURE:HUMANITY_LOSS
         DFHumanityLossConditionSystem.Get().OnDangerStateChanged(dangerState);
-        //#endif feature:humanity_loss
+        //#ENDIF FEATURE:HUMANITY_LOSS
     }
 
     public final func GetPlayerDangerState() -> DFPlayerDangerState {
@@ -1349,12 +1349,12 @@ public final class DFPlayerStateService extends DFSystem {
             this.ClearStaminaCosts();
         }
 
-        //#if feature:addictions
+        //#IF FEATURE:ADDICTIONS
         if StatusEffectSystem.ObjectHasStatusEffectWithTag(this.player, n"DarkFutureSmokingDebuff") {
             totalSprintCost += this.playerSmokingPenaltyStaminaCostSprinting;
             totalJumpCost += this.playerSmokingPenaltyStaminaCostJumping;
         }
-        //#endif feature:addictions
+        //#ENDIF FEATURE:ADDICTIONS
 
         let hydrationStage: Int32 = this.HydrationSystem.GetNeedStage();
         let hasStaminaBooster: Bool = StatusEffectSystem.ObjectHasStatusEffectWithTag(this.player, n"DarkFutureStaminaBooster");
@@ -1407,11 +1407,11 @@ public final class DFPlayerStateService extends DFSystem {
     public final func GetInOverdose() -> Bool {
         //DFProfile();
 
-        //#if feature:nerve
+        //#IF FEATURE:NERVE
         return this.playerInOverdose;
-        //#else
+        //#ELSE
         //return false;
-        //#endif feature:nerve
+        //#ENDIF FEATURE:NERVE
     }
 
     //
@@ -1423,12 +1423,12 @@ public final class DFPlayerStateService extends DFSystem {
             return false;
         }
 
-        //#if feature:nerve
+        //#IF FEATURE:NERVE
         // Allow Nerve breathing FX to win over Out Of Breath FX.
         if this.NerveSystem.currentNerveBreathingFXStage != 0 {
             return false;
         }
-        //#endif feature:nerve
+        //#ENDIF FEATURE:NERVE
 
         return true;
     }
@@ -1526,11 +1526,11 @@ public final class DFPlayerStateService extends DFSystem {
     public final func GetRemainingAddictionTreatmentDurationInGameTimeSeconds() -> Float {
         //DFProfile();
 
-        //#if feature:addictions
+        //#IF FEATURE:ADDICTIONS
         return this.remainingAddictionTreatmentEffectDurationInGameTimeSeconds;
-        //#else
+        //#ELSE
         //return 0.0;
-        //#endif feature:addictions
+        //#ENDIF FEATURE:ADDICTIONS
     }
 
     public final func DispatchAddictionManagedEffectApplied(type: DFManagedEffectType, stackCount: Int32, activeEffectApplied: Bool) -> Void {
@@ -1585,12 +1585,12 @@ public final class DFPlayerStateService extends DFSystem {
 
         let itemTags: array<CName> = itemRecord.Tags();
 
-        //#if feature:addictions
+        //#IF FEATURE:ADDICTIONS
         if ArrayContains(itemTags, n"DarkFutureConsumableAddictionTreatmentDrug") {
             this.OnAddictionTreatmentDrugConsumed();
             return;
         }
-        //#endif feature:addictions
+        //#ENDIF FEATURE:ADDICTIONS
 
         if ArrayContains(itemTags, n"DarkFutureManagedConsumable") {
             this.HandleManagedConsumable(itemRecord, animateUI);
@@ -1712,12 +1712,12 @@ public final class DFPlayerStateService extends DFSystem {
 
             DFLog(this, "stacksToApply (after Active): " + ToString(stacksToApplyAfterActive));
 
-            //#if feature:cyberware
+            //#IF FEATURE:CYBERWARE
             // Cyberware bonus.
             if Equals(managedEffect.type, DFManagedEffectType.Narcotic) && stacksAvailable > 0 {
                 stacksToApplyAfterActive -= DFCyberwareService.Get().GetNarcoticExcessStacksAllowedBonus();
             }
-            //#endif feature:cyberware
+            //#ENDIF FEATURE:CYBERWARE
 
             if stacksToApplyAfterActive > 0 {
                 pipelineResult.triggerExcessStackEffect = true;
@@ -1803,12 +1803,12 @@ public final class DFPlayerStateService extends DFSystem {
         //DFProfile();
         let energyToChange: Float = itemDef.energyChangeWhileActive;
 
-        //#if feature:cyberware
+        //#IF FEATURE:CYBERWARE
         // Cyberware bonus.
         if Equals(type, DFManagedEffectType.Alcohol) {
             energyToChange += DFCyberwareService.Get().GetAlcoholEnergyLossBonus();
         }
-        //#endif feature:cyberware
+        //#ENDIF FEATURE:CYBERWARE
 
         return energyToChange;
     }
@@ -1837,12 +1837,12 @@ public final class DFPlayerStateService extends DFSystem {
             props.uiFlags = uiFlags;
             this.EnergySystem.ChangeNeedValue(energyToChange, props);
 
-            //#if feature:nerve
+            //#IF FEATURE:NERVE
             let nerveToChange: Float = itemDef.nerveChangeWhenApplied;
             if nerveToChange > 0.0 {
                 this.NerveSystem.ChangeNeedValue(nerveToChange, props);
             }
-            //#endif feature:nerve
+            //#ENDIF FEATURE:NERVE
 
             // Mutate state.
             ArrayPush(this.managedEffectsState[stateIdx].activeEffectEnergyChanges, energyToChange);
@@ -1850,9 +1850,9 @@ public final class DFPlayerStateService extends DFSystem {
             j += 1;
         }
 
-        //#if feature:addictions
+        //#IF FEATURE:ADDICTIONS
         this.UpdateManagedEffectVFX(true);
-        //#endif feature:addictions
+        //#ENDIF FEATURE:ADDICTIONS
     }
 
     private final func TriggerExcessStackEffect(type: DFManagedEffectType, excessStackDef: DFManagedEffectExcessStackDef) -> Void {
@@ -1867,7 +1867,7 @@ public final class DFPlayerStateService extends DFSystem {
             return;
         }
 
-        //#if feature:addictions
+        //#IF FEATURE:ADDICTIONS
         let addictionSystem: ref<DFAddictionSystemBase> = this.GetAddictionSystemFromManagedEffectType(type);
         if !IsDefined(addictionSystem) || !IsSystemEnabledAndRunning(addictionSystem) { return; }
 
@@ -1877,7 +1877,7 @@ public final class DFPlayerStateService extends DFSystem {
         } else if Equals(excessStackDef.excessStackItemActionType, DFManagedEffectExcessStackItemActionType.Narcotic) {
             this.TriggerNarcoticExcessStackEffect();
         }
-        //#endif feature:addictions
+        //#ENDIF FEATURE:ADDICTIONS
     }
 
     private final func ReconcileManagedStatusEffects() -> Void {
@@ -2093,9 +2093,9 @@ public final class DFPlayerStateService extends DFSystem {
         this.PrintManagedEffectsState();
         this.DispatchAddictionManagedEffectRemoved(type);
 
-        //#if feature:addictions
+        //#IF FEATURE:ADDICTIONS
         this.UpdateManagedEffectVFX(true);
-        //#endif feature:addictions
+        //#ENDIF FEATURE:ADDICTIONS
     }
 
     public final func ClearAllManagedEffects(opt fromTimeskip: Bool) -> Void {
@@ -2138,9 +2138,9 @@ public final class DFPlayerStateService extends DFSystem {
 
         this.ReconcileManagedStatusEffects();
 
-        //#if feature:addictions
+        //#IF FEATURE:ADDICTIONS
         this.UpdateManagedEffectVFX(true);
-        //#endif feature:addictions
+        //#ENDIF FEATURE:ADDICTIONS
     }
 
     public final func ClearManagedEffectOfTypeAndReturnEnergyToChange(type: DFManagedEffectType) -> Float {
@@ -2170,9 +2170,9 @@ public final class DFPlayerStateService extends DFSystem {
         this.PrintManagedEffectsState();
         this.ReconcileManagedStatusEffects();
 
-        //#if feature:addictions
+        //#IF FEATURE:ADDICTIONS
         this.UpdateManagedEffectVFX(true);
-        //#endif feature:addictions
+        //#ENDIF FEATURE:ADDICTIONS
 
         return energyToChange;
     }
@@ -2240,7 +2240,7 @@ public final class DFPlayerStateService extends DFSystem {
         //DFProfile();
         let limits: DFManagedEffectStackLimits;
 
-        //#if feature:addictions
+        //#IF FEATURE:ADDICTIONS
         let addictionSystem: ref<DFAddictionSystemBase> = this.GetAddictionSystemFromManagedEffectType(managedEffectDef.type);
         if IsDefined(addictionSystem) && IsSystemEnabledAndRunning(addictionSystem) {
             let addictionStage: Int32 = addictionSystem.GetAddictionStage();
@@ -2248,7 +2248,7 @@ public final class DFPlayerStateService extends DFSystem {
             limits.toleranceStacks = managedEffectDef.toleranceStacksPerAddictionStage[addictionStage];
             return limits;
         }
-        //#endif feature:addictions
+        //#ENDIF FEATURE:ADDICTIONS
 
         // Caffeine and effects without an active addiction system use a fixed limit.
         limits.maxStacks = managedEffectDef.maxStacks;
@@ -2298,7 +2298,7 @@ public final class DFPlayerStateService extends DFSystem {
         }
     }
 
-    //#if feature:nerve
+    //#IF FEATURE:NERVE
     //
     //  Nerve - Overdose, Breathing and Managed Effects
     //
@@ -2382,9 +2382,9 @@ public final class DFPlayerStateService extends DFSystem {
         //DFProfile();
         GameObjectEffectHelper.BreakEffectLoopEvent(this.player, n"cool_perk_focused_state_fullscreen");
     }
-    //#endif feature:nerve
+    //#ENDIF FEATURE:NERVE
 
-    //#if feature:addictions
+    //#IF FEATURE:ADDICTIONS
     //
     //  Addiction Treatment and Withdrawal
     //
@@ -2859,9 +2859,9 @@ public final class DFPlayerStateService extends DFSystem {
         GameObject.SetAudioParameter(this.player, n"vfx_fullscreen_drunk_level", 0.00);
         GameObject.SetAudioParameter(this.player, n"vfx_fullscreen_drugged_level", 0.00);
     }
-    //#endif feature:addictions
+    //#ENDIF FEATURE:ADDICTIONS
 
-    //#if feature:biocorruption
+    //#IF FEATURE:BIOCORRUPTION
     //
     //  Biocorruption - Managed Effect Mode
     //
@@ -2880,9 +2880,9 @@ public final class DFPlayerStateService extends DFSystem {
             this.ReconcileManagedStatusEffects();
         }
     }
-    //#endif feature:biocorruption
+    //#ENDIF FEATURE:BIOCORRUPTION
 
-    //#if feature:humanity_loss
+    //#IF FEATURE:HUMANITY_LOSS
     //
     //  Humanity Loss - Wannabe Edgerunner Compatibility
     //
@@ -2917,7 +2917,7 @@ public final class DFPlayerStateService extends DFSystem {
         warning.iconID = t"";
         DFNotificationService.Get().QueueTutorial(warning);
     }
-    //#endif feature:humanity_loss
+    //#ENDIF FEATURE:HUMANITY_LOSS
 
     //
     //  Registration
@@ -2942,7 +2942,7 @@ public final class DFPlayerStateService extends DFSystem {
         RegisterDFDelayCallback(this.DelaySystem, ManagedEffectReconciliationDebounceDelayCallback.Create(), this.managedEffectReconciliationDebounceDelayID, this.managedEffectReconciliationDebounceDelayInterval);
     }
 
-    //#if feature:addictions
+    //#IF FEATURE:ADDICTIONS
     private final func RegisterManagedEffectVFXRecheckDelayCallback(useLastingDuration: Bool) -> Void {
         //DFProfile();
         let interval: Float;
@@ -2980,7 +2980,7 @@ public final class DFPlayerStateService extends DFSystem {
         //DFProfile();
         RegisterDFDelayCallback(this.DelaySystem, WithdrawalFeedbackDelayCallback.Create(addictionData, timeSkipType), this.withdrawalFeedbackDelayID, this.withdrawalFeedbackDelayInterval);
     }
-    //#endif feature:addictions
+    //#ENDIF FEATURE:ADDICTIONS
 
     //
     //  Unregistration
@@ -3005,7 +3005,7 @@ public final class DFPlayerStateService extends DFSystem {
         UnregisterDFDelayCallback(this.DelaySystem, this.managedEffectReconciliationDebounceDelayID);
     }
 
-    //#if feature:addictions
+    //#IF FEATURE:ADDICTIONS
     private final func UnregisterManagedEffectVFXRecheckDelayCallback() -> Void {
         //DFProfile();
         UnregisterDFDelayCallback(this.DelaySystem, this.managedEffectVFXRecheckDelayID);
@@ -3020,7 +3020,7 @@ public final class DFPlayerStateService extends DFSystem {
         //DFProfile();
         UnregisterDFDelayCallback(this.DelaySystem, this.withdrawalFeedbackDelayID);
     }
-    //#endif feature:addictions
+    //#ENDIF FEATURE:ADDICTIONS
 }
 
 //

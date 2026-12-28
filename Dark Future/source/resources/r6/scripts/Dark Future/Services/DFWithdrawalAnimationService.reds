@@ -303,13 +303,13 @@ public final class DFWithdrawalAnimationService extends DFSystem {
 
         // If a blackout or crash is already queued, retry on the next time skip.
 
-        //#if feature:blackout
+        //#IF FEATURE:BLACKOUT
         if this.AnimationService.IsBlackoutQueued() { return true; }
-        //#endif feature:blackout
+        //#ENDIF FEATURE:BLACKOUT
 
-        //#if feature:crash
+        //#IF FEATURE:CRASH
         if this.AnimationService.IsCrashQueued() { return true; }
-        //#endif feature:crash
+        //#ENDIF FEATURE:CRASH
 
         this.AnimationService.QueueWithdrawalAnim(withdrawalAnim);
         return true;

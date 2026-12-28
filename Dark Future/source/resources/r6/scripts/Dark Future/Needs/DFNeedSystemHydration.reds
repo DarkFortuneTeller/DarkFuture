@@ -36,10 +36,10 @@ import DarkFuture.Services.{
 import DarkFuture.UI.DFHUDBarType
 import DarkFuture.Settings.DFSettings
 
-//#if feature:biocorruption
+//#IF FEATURE:BIOCORRUPTION
 import DarkFuture.Conditions.DFBiocorruptionDelayedNeedLossDatum
 import DarkFuture.Settings.DFCrashAnimSetting
-//#endif feature:biocorruption
+//#ENDIF FEATURE:BIOCORRUPTION
 
 @wrapMethod(PlayerPuppet)
 protected cb func OnStatusEffectApplied(evt: ref<ApplyStatusEffectEvent>) -> Bool {
@@ -301,7 +301,7 @@ public final class DFHydrationSystem extends DFNeedSystemBase {
         return DFNeedChangeWithRecoverLimit(needLoss, delayedNeedLoss, false);
     }
 
-    //#if feature:biocorruption
+    //#IF FEATURE:BIOCORRUPTION
     //
     //  Biocorruption - Delayed Hydration Loss
     //
@@ -323,5 +323,5 @@ public final class DFHydrationSystem extends DFNeedSystemBase {
             this.currentDelayedNeedLoss = 0.0;
         }
     }
-    //#endif feature:biocorruption
+    //#ENDIF FEATURE:BIOCORRUPTION
 }

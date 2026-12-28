@@ -9,18 +9,18 @@ module DarkFuture.Settings
 
 import DarkFuture.Logging.*
 
-//#if feature:hud_needs
+//#IF FEATURE:HUD_NEEDS
 import DarkFuture.Utils.{
     DFBarColorThemeName
 }
-//#endif feature:hud_needs
+//#ENDIF FEATURE:HUD_NEEDS
 
-//#if feature:vehicle_sleep
+//#IF FEATURE:VEHICLE_SLEEP
 import DarkFuture.Gameplay.{
     EnhancedVehicleSystemCompatPowerBehaviorDriver,
     EnhancedVehicleSystemCompatPowerBehaviorPassenger
 }
-//#endif feature:vehicle_sleep
+//#ENDIF FEATURE:VEHICLE_SLEEP
 
 public enum DFReducedCarryWeightAmount {
     Full = 0,
@@ -131,7 +131,7 @@ public class DFSettings extends ScriptableSystem {
         //DFProfile();
         DFLogNoSystem(this.debugEnabled, this, "OnSessionStart - Injecting TweakDB updates.");
 
-        //#if feature:ammo
+        //#IF FEATURE:AMMO
         // Ammo Changes
         //
         if Equals(this.ammoWeightEnabledV2, DFAmmoWeightSetting.EnabledLimitedAmmo) || Equals(this.ammoWeightEnabledV2, DFAmmoWeightSetting.EnabledUnlimitedAmmo) {
@@ -223,9 +223,9 @@ public class DFSettings extends ScriptableSystem {
             TweakDBManager.UpdateRecord(t"DarkFuturePrice.AmmoSniperBuyMult");
             TweakDBManager.UpdateRecord(t"DarkFuturePrice.AmmoSellMult");
         }
-        //#endif feature:ammo
+        //#ENDIF FEATURE:AMMO
 
-        //#if feature:consumable_items
+        //#IF FEATURE:CONSUMABLE_ITEMS
         // Consumable Basic Needs
         //
         TweakDBManager.SetFlat(t"DarkFutureStatusEffect.ConsumableHydrationTier1_UIData.intValues", [Cast<Int32>(this.hydrationTier1)]);
@@ -336,9 +336,9 @@ public class DFSettings extends ScriptableSystem {
             TweakDBManager.UpdateRecord(t"DarkFuturePrice.Pharmaceuticals");
             TweakDBManager.UpdateRecord(t"DarkFuturePrice.IllegalDrugs");
         }
-        //#endif feature:consumable_items
+        //#ENDIF FEATURE:CONSUMABLE_ITEMS
 
-        //#if feature:nerve
+        //#IF FEATURE:NERVE
         TweakDBManager.SetFlat(t"DarkFutureStatusEffect.CigaretteStatusEffect_UIData.intValues", [Cast<Int32>(this.energyNicotineTier1), 50]);
         TweakDBManager.SetFlat(t"DarkFutureStatusEffect.ConsumableCigaretteEffect_UIData.intValues", [Cast<Int32>(this.nerveCigarettesRev3), Cast<Int32>(this.energyNicotineTier1)]);
 
@@ -349,9 +349,9 @@ public class DFSettings extends ScriptableSystem {
             TweakDBManager.SetFlat(t"DarkFuturePrice.Cigarettes.value", this.priceCigarettes);
             TweakDBManager.UpdateRecord(t"DarkFuturePrice.Cigarettes");
         }
-        //#endif feature:nerve
+        //#ENDIF FEATURE:NERVE
 
-        //#if feature:addictions
+        //#IF FEATURE:ADDICTIONS
         TweakDBManager.SetFlat(t"DarkFutureStatusEffect.Drunk_UIData.intValues", [5, Cast<Int32>(this.energyAlcoholTier1)]);
         let nerveAlcoholTier1: Int32 = Cast<Int32>(this.nerveAlcoholTier1Rev4);
         let nerveAlcoholTier2: Int32 = Cast<Int32>(this.nerveAlcoholTier2Rev4);
@@ -392,9 +392,9 @@ public class DFSettings extends ScriptableSystem {
             TweakDBManager.UpdateRecord(t"DarkFuturePrice.MrWhitey");
             TweakDBManager.UpdateRecord(t"DarkFuturePrice.EndotrisineMult");
         }
-        //#endif feature:addictions
+        //#ENDIF FEATURE:ADDICTIONS
 
-        //#if feature:injury
+        //#IF FEATURE:INJURY
         // Trauma Kit
         //
         let healthBoosterOnEquip: array<TweakDBID> = FromVariant<array<TweakDBID>>(TweakDBInterface.GetFlat(t"Items.HealthBooster.OnEquip"));
@@ -411,9 +411,9 @@ public class DFSettings extends ScriptableSystem {
         }
         TweakDBManager.SetFlat(t"Items.HealthBooster.OnEquip", newHealthBoosterOnEquip);
         TweakDBManager.UpdateRecord(t"Items.HealthBooster");
-        //#endif feature:injury
+        //#ENDIF FEATURE:INJURY
 
-        //#if feature:humanity_loss
+        //#IF FEATURE:HUMANITY_LOSS
         // Immunosuppressant
         //
         let newImmunosuppressantOnEquip: array<TweakDBID>;
@@ -443,9 +443,9 @@ public class DFSettings extends ScriptableSystem {
         TweakDBManager.SetFlat(t"DarkFutureItem.ImmunosuppressantDrug.OnEquip", newImmunosuppressantOnEquip);
         TweakDBManager.UpdateRecord(t"DarkFutureItem.ImmunosuppressantDrug");
         TweakDBManager.UpdateRecord(t"DarkFutureStatusEffect.Immunosuppressant_UIData");
-        //#endif feature:humanity_loss
+        //#ENDIF FEATURE:HUMANITY_LOSS
 
-        //#if feature:biocorruption
+        //#IF FEATURE:BIOCORRUPTION
         // Hangover Treatment
         //
         let hangoverTreatmentOnEquip: array<TweakDBID> = FromVariant<array<TweakDBID>>(TweakDBInterface.GetFlat(t"DarkFutureItem.HangoverTreatmentDrug.OnEquip"));
@@ -469,7 +469,7 @@ public class DFSettings extends ScriptableSystem {
         this.ApplyHangoverCureFoodDescriptions();
         this.ApplyHangoverCureDrinkDescriptions();
         */
-        //#endif feature:biocorruption
+        //#ENDIF FEATURE:BIOCORRUPTION
     }
 
     //
@@ -910,15 +910,15 @@ public class DFSettings extends ScriptableSystem {
             GameInstance.GetCallbackSystem().DispatchEvent(SettingChangedEvent.Create(changedSettings));
         }
 
-        //#if feature:ammo
+        //#IF FEATURE:AMMO
         DFLogNoSystem(this.debugEnabled, this, "        ...updating ammo crafting recipe availability...");
         this.ToggleAmmoCrafting(this.ammoCraftingEnabled);
-        //#endif feature:ammo
+        //#ENDIF FEATURE:AMMO
 
         DFLogNoSystem(this.debugEnabled, this, "        ...done!");
     }
 
-    //#if feature:biocorruption
+    //#IF FEATURE:BIOCORRUPTION
     //
     //  Biocorruption - Hangover Cure Descriptions
     //
@@ -1027,9 +1027,9 @@ public class DFSettings extends ScriptableSystem {
             TweakDBManager.UpdateRecord(drinkTDBID);
         }
     }
-    //#endif feature:biocorruption
+    //#ENDIF FEATURE:BIOCORRUPTION
 
-    //#if feature:ammo
+    //#IF FEATURE:AMMO
     //
     //  Ammo Crafting
     //
@@ -1043,7 +1043,7 @@ public class DFSettings extends ScriptableSystem {
         playerCraftBook.HideRecipe(t"Ammo.RifleAmmo", !this.ammoCraftingEnabled);
         playerCraftBook.HideRecipe(t"Ammo.SniperRifleAmmo", !this.ammoCraftingEnabled);
     }
-    //#endif feature:ammo
+    //#ENDIF FEATURE:AMMO
 
     // -------------------------------------------------------------------------
     // System Settings

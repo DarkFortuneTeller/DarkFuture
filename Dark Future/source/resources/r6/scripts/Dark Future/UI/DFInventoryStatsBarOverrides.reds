@@ -16,9 +16,9 @@ import DarkFuture.Needs.{
     DFEnergySystem
 }
 
-//#if feature:biocorruption
+//#IF FEATURE:BIOCORRUPTION
 import DarkFuture.Conditions.DFBiocorruptionConditionSystem
-//#endif feature:biocorruption
+//#ENDIF FEATURE:BIOCORRUPTION
 
 import DarkFuture.System.{
     DFSystem,
@@ -34,18 +34,18 @@ import DarkFuture.Services.{
     DFManagedEffectStackCountMode
 }
 
-//#if feature:cyberware
+//#IF FEATURE:CYBERWARE
 import DarkFuture.Services.DFCyberwareService
-//#endif feature:cyberware
+//#ENDIF FEATURE:CYBERWARE
 
 public struct DFStatsBarData {
     public let percentage: Float;
     public let comparedPercentage: Float;
 
-    //#if feature:addictions
+    //#IF FEATURE:ADDICTIONS
     public let overLimit: Bool;
     public let overLimitRisk: Bool;
-    //#endif feature:addictions
+    //#ENDIF FEATURE:ADDICTIONS
 }
 
 //  Whether the Euphoria build-up bar should show on Alcohol and Narcotic item stat bars. False without Biocorruption.
@@ -53,12 +53,12 @@ public struct DFStatsBarData {
 public func DFShouldShowEuphoriaBuildUpBar(hideIfEuphoric: Bool) -> Bool {
     //DFProfile();
 
-    //#if feature:biocorruption
+    //#IF FEATURE:BIOCORRUPTION
     let BiocorruptionCondition: ref<DFBiocorruptionConditionSystem> = DFBiocorruptionConditionSystem.Get();
     return IsSystemEnabledAndRunning(BiocorruptionCondition) && BiocorruptionCondition.GetConditionLevel() > 0u && (!hideIfEuphoric || !BiocorruptionCondition.GetHasEuphoria());
-    //#else
+    //#ELSE
     //return false;
-    //#endif feature:biocorruption
+    //#ENDIF FEATURE:BIOCORRUPTION
 }
 
 //  The extra Narcotic stacks that cyberware allows before the stack limit is exceeded. 0 without Cyberware.
@@ -66,11 +66,11 @@ public func DFShouldShowEuphoriaBuildUpBar(hideIfEuphoric: Bool) -> Bool {
 public func DFGetNarcoticExcessStacksAllowedBonus() -> Int32 {
     //DFProfile();
 
-    //#if feature:cyberware
+    //#IF FEATURE:CYBERWARE
     return DFCyberwareService.Get().GetNarcoticExcessStacksAllowedBonus();
-    //#else
+    //#ELSE
     //return 0;
-    //#endif feature:cyberware
+    //#ENDIF FEATURE:CYBERWARE
 }
 
 //  UIInventoryItem - Method that returns whether or not this is an item that should
@@ -614,7 +614,7 @@ private final func DarkFutureGetAnimateBarActiveStackPercentages(type: DFManaged
     r.percentage = percentage;
     r.comparedPercentage = comparedPercentageMax >= comparedPercentage ? comparedPercentageMax : comparedPercentage;
 
-    //#if feature:addictions
+    //#IF FEATURE:ADDICTIONS
     // Cyberware bonus for over limit risk calculation.
     if Equals(type, DFManagedEffectType.Narcotic) {
         let maxTotalStackCount: Int32 = maxActiveStackCount + maxToleranceStackCount;
@@ -629,7 +629,7 @@ private final func DarkFutureGetAnimateBarActiveStackPercentages(type: DFManaged
         r.overLimit = percentage + rawComparedPercentage > 1.0;
         r.overLimitRisk = percentage + rawComparedPercentageMax > 1.0;
     }
-    //#endif feature:addictions
+    //#ENDIF FEATURE:ADDICTIONS
 
     return r;
 }
@@ -663,7 +663,7 @@ private final func AnimateBars(barType: WeaponBarType, percentage: Float, compar
         let label: String = "";
         let tint: HDRColor = HDRColor(1.0, 1.0, 1.0, 1.0);
 
-        //#if feature:addictions
+        //#IF FEATURE:ADDICTIONS
         if statsBarData.overLimit {
             tint = GetDarkFutureHDRColor(DFHDRColor.ActivePanelRed);
             label = GetLocalizedTextByKey(n"DarkFutureBarLabelStackLimitExceeded");
@@ -672,7 +672,7 @@ private final func AnimateBars(barType: WeaponBarType, percentage: Float, compar
             tint = HDRColor(1.28, 0.32, 0.0, 1.0);
             label = GetLocalizedTextByKey(n"DarkFutureBarLabelStackLimitRisk");
         }
-        //#endif feature:addictions
+        //#ENDIF FEATURE:ADDICTIONS
 
         inkWidgetRef.Get(this.m_statValue).SetTintColor(tint);
         inkTextRef.SetText(this.m_statValue, label);

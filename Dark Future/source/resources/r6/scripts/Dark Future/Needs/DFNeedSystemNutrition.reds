@@ -36,10 +36,10 @@ import DarkFuture.Services.{
 import DarkFuture.UI.DFHUDBarType
 import DarkFuture.Settings.DFSettings
 
-//#if feature:biocorruption
+//#IF FEATURE:BIOCORRUPTION
 import DarkFuture.Conditions.DFBiocorruptionDelayedNeedLossDatum
 import DarkFuture.Settings.DFCrashAnimSetting
-//#endif feature:biocorruption
+//#ENDIF FEATURE:BIOCORRUPTION
 
 @wrapMethod(PlayerPuppet)
 protected cb func OnStatusEffectApplied(evt: ref<ApplyStatusEffectEvent>) -> Bool {
@@ -318,7 +318,7 @@ public final class DFNutritionSystem extends DFNeedSystemBase {
         GameObjectEffectHelper.StopEffectEvent(this.player, n"status_bleeding");
     }
 
-    //#if feature:biocorruption
+    //#IF FEATURE:BIOCORRUPTION
     //
     //  Biocorruption - Delayed Nutrition Loss
     //
@@ -340,5 +340,5 @@ public final class DFNutritionSystem extends DFNeedSystemBase {
             this.currentDelayedNeedLoss = 0.0;
         }
     }
-    //#endif feature:biocorruption
+    //#ENDIF FEATURE:BIOCORRUPTION
 }

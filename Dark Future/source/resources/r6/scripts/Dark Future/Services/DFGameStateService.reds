@@ -466,12 +466,12 @@ public final class DFGameStateService extends DFSystem {
             return true;
         }
 
-        //#if feature:dark_future_general
+        //#IF FEATURE:DARK_FUTURE_GENERAL
         if this.Settings.compatibilityWannabeEdgerunner {
             return StatusEffectSystem.ObjectHasStatusEffect(this.player, t"BaseStatusEffect.NewPsychosisEffectNormalFx") ||
                    StatusEffectSystem.ObjectHasStatusEffect(this.player, t"BaseStatusEffect.NewPsychosisEffectLightFx");
         }
-        //#endif feature:dark_future_general
+        //#ENDIF FEATURE:DARK_FUTURE_GENERAL
 
         return false;
     }
@@ -500,11 +500,11 @@ public final class DFGameStateService extends DFSystem {
     public final func IsWannabeEdgerunnerPsychosisEffect(id: TweakDBID) -> Bool {
         //DFProfile();
 
-        //#if feature:dark_future_general
+        //#IF FEATURE:DARK_FUTURE_GENERAL
         if this.Settings.compatibilityWannabeEdgerunner {
             return Equals(id, t"BaseStatusEffect.NewPsychosisEffectNormalFx") || Equals(id, t"BaseStatusEffect.NewPsychosisEffectLightFx");
         }
-        //#endif feature:dark_future_general
+        //#ENDIF FEATURE:DARK_FUTURE_GENERAL
 
         return false;
     }

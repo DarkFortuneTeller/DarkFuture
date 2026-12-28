@@ -39,13 +39,13 @@ import DarkFuture.Utils.{
     GetDarkFutureHDRColor
 }
 
-//#if feature:nerve
+//#IF FEATURE:NERVE
 import DarkFuture.Needs.DFNerveSystem
-//#endif feature:nerve
+//#ENDIF FEATURE:NERVE
 
-//#if feature:crash
+//#IF FEATURE:CRASH
 import DarkFuture.Settings.DFCrashAnimSetting
-//#endif feature:crash
+//#ENDIF FEATURE:CRASH
 
 @addField(TimeskipGameController)
 private let GameStateService: wref<DFGameStateService>;
@@ -68,13 +68,13 @@ private let NutritionSystem: wref<DFNutritionSystem>;
 @addField(TimeskipGameController)
 private let EnergySystem: wref<DFEnergySystem>;
 
-//#if feature:nerve
+//#IF FEATURE:NERVE
 @addField(TimeskipGameController)
 private let NerveSystem: wref<DFNerveSystem>;
 
 @addField(TimeskipGameController)
 private let nerveBar: ref<DFNeedsMenuBar>;
-//#endif feature:nerve
+//#ENDIF FEATURE:NERVE
 
 @addField(TimeskipGameController)
 private let barCluster: ref<inkVerticalPanel>;
@@ -131,9 +131,9 @@ protected cb func OnInitialize() -> Bool {
     this.NutritionSystem = DFNutritionSystem.GetInstance(gameInstance);
     this.EnergySystem = DFEnergySystem.GetInstance(gameInstance);
 
-    //#if feature:nerve
+    //#IF FEATURE:NERVE
     this.NerveSystem = DFNerveSystem.GetInstance(gameInstance);
-    //#endif feature:nerve
+    //#ENDIF FEATURE:NERVE
 
     let timeSystem: ref<TimeSystem> = GameInstance.GetTimeSystem(gameInstance);
 
@@ -232,16 +232,16 @@ protected cb func OnCloseAfterFinishing(proxy: ref<inkAnimProxy>) -> Bool {
         tsd.targetBiocorruptionValues = this.calculatedFutureValues.futureBiocorruptionData[this.m_hoursToSkip - 1];
         tsd.timeSkipType = this.timeSkipType;
 
-        //#if feature:crash
+        //#IF FEATURE:CRASH
         // If blacking out or crashing with appropriate setting enabled, skip any severe need messages from this change.
         tsd.skipSevereNeedMessage = NotEquals(this.Settings.crashAnimationSetting, DFCrashAnimSetting.Off) && tsd.targetBiocorruptionValues.crashOccuredDuringTimeskip;
-        //#endif feature:crash
+        //#ENDIF FEATURE:CRASH
 
-        //#if feature:blackout
+        //#IF FEATURE:BLACKOUT
         if this.Settings.blackoutEnabled && tsd.targetNeedValues.energy.value == 0.0 {
             tsd.skipSevereNeedMessage = true;
         }
-        //#endif feature:blackout
+        //#ENDIF FEATURE:BLACKOUT
 
         this.MainSystem.DispatchTimeSkipFinishedEvent(tsd);
     }
@@ -311,10 +311,10 @@ private final func SetOriginalValuesInUI() -> Void {
     this.UpdateBarLimit(this.nutritionBar, this.NutritionSystem.GetNeedMax());
     this.UpdateBarLimit(this.energyBar, this.EnergySystem.GetNeedMax());
 
-    //#if feature:nerve
+    //#IF FEATURE:NERVE
     this.nerveBar.SetOriginalValue(this.NerveSystem.GetNeedValue());
     this.UpdateBarLimit(this.nerveBar, this.NerveSystem.GetNeedMax());
-    //#endif feature:nerve
+    //#ENDIF FEATURE:NERVE
 }
 
 @addMethod(TimeskipGameController)
@@ -359,7 +359,7 @@ private final func CreateNeedsBarCluster(parent: ref<inkCompoundWidget>) -> Void
 
     let barSetupData: DFNeedsMenuBarSetupData;
 
-    //#if feature:nerve
+    //#IF FEATURE:NERVE
     let nerveIconPath: ResRef = r"base\\gameplay\\gui\\common\\icons\\mappin_icons.inkatlas";
     let nerveIconName: CName = n"illegal";
 
@@ -370,11 +370,11 @@ private final func CreateNeedsBarCluster(parent: ref<inkCompoundWidget>) -> Void
     let energyRow: ref<inkHorizontalPanel> = rowOne;
     let nutritionRightMargin: Float = 0.0;
     let showEmptyEnergyBar: Bool = false;
-    //#else
+    //#ELSE
     //let energyRow: ref<inkHorizontalPanel> = rowTwo;
     //let nutritionRightMargin: Float = 100.0;
     //let showEmptyEnergyBar: Bool = true;
-    //#endif feature:nerve
+    //#ENDIF FEATURE:NERVE
 
     barSetupData = DFNeedsMenuBarSetupData(rowTwo, n"hydrationBar", hydrationIconPath, hydrationIconName, GetLocalizedTextByKey(n"DarkFutureUILabelHydration"), 485.0, 100.0, 0.0, 0.0, true, false, "");
     this.hydrationBar = new DFNeedsMenuBar();
@@ -430,7 +430,7 @@ private final func UpdateUI() -> Void {
     let target: DFNeedsDatum = this.calculatedFutureValues.futureNeedsData[index];
     this.UpdateForecastBars(target, false);
 
-    //#if feature:nerve
+    //#IF FEATURE:NERVE
     if this.Settings.nerveLossIsFatal && target.nerve.value <= 1.0 {
         this.SetTimeskipAvailability(false, n"DarkFutureTimeskipReasonFatal");
         return;
@@ -441,7 +441,7 @@ private final func UpdateUI() -> Void {
         this.SetTimeskipAvailability(false, n"DarkFutureTimeskipReasonEuphoria");
         return;
     }
-    //#endif feature:nerve
+    //#ENDIF FEATURE:NERVE
 
     this.SetTimeskipAvailability(true, this.GetTimeskipWarning(index));
 }
@@ -458,21 +458,21 @@ private final func SetTimeskipAvailability(allowed: Bool, reasonKey: CName) -> V
 private final func GetTimeskipWarning(index: Int32) -> CName {
     //DFProfile();
 
-    //#if feature:blackout
+    //#IF FEATURE:BLACKOUT
     if this.Settings.blackoutEnabled && this.calculatedFutureValues.futureNeedsData[index].energy.value <= 1.0 {
         return n"DarkFutureTimeskipReasonBlackout";
     }
-    //#endif feature:blackout
+    //#ENDIF FEATURE:BLACKOUT
 
     if !DFIsSleeping(this.timeSkipType) {
         return n"";
     }
 
-    //#if feature:nerve
+    //#IF FEATURE:NERVE
     if this.NerveSystem.GetNeedStage() >= this.NerveSystem.insomniaNeedStageThreshold {
         return n"DarkFutureTimeskipReasonNerveNoRecovery";
     }
-    //#endif feature:nerve
+    //#ENDIF FEATURE:NERVE
 
     let hasHungerPangs: Bool = this.NutritionSystem.GetNeedStage() >= this.NutritionSystem.hungerPangNeedStageThreshold;
     let hasThirstPangs: Bool = this.HydrationSystem.GetNeedStage() >= this.HydrationSystem.thirstPangNeedStageThreshold;
@@ -480,13 +480,13 @@ private final func GetTimeskipWarning(index: Int32) -> CName {
         return n"DarkFutureTimeskipReasonNutritionHydrationNoRecovery";
     }
 
-    //#if feature:biocorruption
+    //#IF FEATURE:BIOCORRUPTION
     let isRestless: Bool = this.calculatedFutureValues.futureBiocorruptionData[index].isRestless;
     let energy: Float = this.calculatedFutureValues.futureNeedsData[index].energy.value;
     if isRestless && energy >= this.EnergySystem.GetRestlessEnergyRecoveryLimit() {
         return n"DarkFutureTimeskipReasonRestlessNoRecovery";
     }
-    //#endif feature:biocorruption
+    //#ENDIF FEATURE:BIOCORRUPTION
 
     if Equals(this.timeSkipType, DFTimeSkipType.LimitedSleep) {
         return n"DarkFutureTimeskipReasonLimitedSleepVehicle";
@@ -530,10 +530,10 @@ private final func UpdateAllBarsAppearance() -> Void {
     this.nutritionBar.UpdateAppearance(useProjectE3UI);
     this.energyBar.UpdateAppearance(useProjectE3UI);
 
-    //#if feature:nerve
+    //#IF FEATURE:NERVE
     this.nerveBar.UpdateAppearance(useProjectE3UI);
     this.nerveBar.UpdateOverchargeAppearance(this.NerveSystem.GetOverchargeValue(), useProjectE3UI);
-    //#endif feature:nerve
+    //#ENDIF FEATURE:NERVE
 }
 
 @addMethod(TimeskipGameController)
@@ -549,9 +549,9 @@ private final func UpdateUIDuringTimeskip(remainingHoursToSkip: Int32) -> Void {
     this.nutritionBar.SetOriginalValue(current.nutrition.value);
     this.energyBar.SetOriginalValue(current.energy.value);
 
-    //#if feature:nerve
+    //#IF FEATURE:NERVE
     this.nerveBar.SetOriginalValue(current.nerve.value);
-    //#endif feature:nerve
+    //#ENDIF FEATURE:NERVE
 
     let target: DFNeedsDatum = this.calculatedFutureValues.futureNeedsData[this.m_hoursToSkip - 1];
     this.UpdateForecastBars(target, true);
@@ -571,11 +571,11 @@ private final func UpdateForecastBars(target: DFNeedsDatum, isSkipping: Bool) ->
     this.energyBar.SetUpdatedValue(target.energy.value, target.energy.ceiling, target.energy.showLock);
     this.UpdateBarLimit(this.energyBar, target.energy.ceiling);
 
-    //#if feature:nerve
+    //#IF FEATURE:NERVE
     this.nerveBar.SetUpdatedValue(target.nerve.value, target.nerve.ceiling, target.nerve.showLock);
     this.UpdateBarLimit(this.nerveBar, target.nerve.ceiling);
     this.UpdateNerveBarOvercharge(target.nerve.overcharge);
-    //#endif feature:nerve
+    //#ENDIF FEATURE:NERVE
 }
 
 @addMethod(TimeskipGameController)
@@ -617,7 +617,7 @@ private final func UpdateBarLimit(bar: ref<DFNeedsMenuBar>, newLimitValue: Float
     bar.SetProgressEmpty(currentLimitPct);
 }
 
-//#if feature:nerve
+//#IF FEATURE:NERVE
 @addMethod(TimeskipGameController)
 private final func UpdateNerveBarOvercharge(newOverchargeValue: Float) -> Void {
     //DFProfile();
@@ -625,4 +625,4 @@ private final func UpdateNerveBarOvercharge(newOverchargeValue: Float) -> Void {
     this.nerveBar.SetProgressOvercharge(currentOverchargePct);
     this.nerveBar.UpdateOverchargeAppearance(newOverchargeValue, this.Settings.compatibilityProjectE3UI);
 }
-//#endif feature:nerve
+//#ENDIF FEATURE:NERVE

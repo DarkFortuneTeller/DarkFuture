@@ -12,10 +12,10 @@ import DarkFuture.Logging.*
 import DarkFuture.Settings.DFSettings
 import DarkFuture.Services.{DFNotificationService, DFTutorial}
 
-//#if feature:hud_needs
+//#IF FEATURE:HUD_NEEDS
 import DarkFuture.Services.{DFBarUIDisplay, DFNotification}
 import DarkFuture.UI.DFHUDBarType
-//#endif feature:hud_needs
+//#ENDIF FEATURE:HUD_NEEDS
 
 public abstract class DFStartupMessages {
     public static func ShowActivationMessageAndBars() -> Void {
@@ -26,7 +26,7 @@ public abstract class DFStartupMessages {
             r"darkfuture\\movies\\dark_future_welcome.bk2"
         );
 
-        //#if feature:hud_needs
+        //#IF FEATURE:HUD_NEEDS
         // Requesting the hydration bar forces all bars to display on first startup.
         let uiToShow: DFBarUIDisplay;
         uiToShow.bar = DFHUDBarType.Hydration;
@@ -35,7 +35,7 @@ public abstract class DFStartupMessages {
         oneTimeBarDisplay.allowPlaybackInCombat = false;
         oneTimeBarDisplay.needsUI = uiToShow;
         DFNotificationService.Get().QueueNotification(oneTimeBarDisplay);
-        //#endif feature:hud_needs
+        //#ENDIF FEATURE:HUD_NEEDS
     }
 
     private static func QueueVideoTutorial(titleKey: CName, messageKey: CName, videoPath: ResRef) -> Void {
@@ -50,7 +50,7 @@ public abstract class DFStartupMessages {
         DFNotificationService.Get().QueueTutorial(tutorial);
     }
 
-    //#if feature:basic_needs
+    //#IF FEATURE:BASIC_NEEDS
     //
     //  Basic Needs - Threshold Validation
     //
@@ -69,9 +69,9 @@ public abstract class DFStartupMessages {
         warning.iconID = t"";
         DFNotificationService.Get().QueueTutorial(warning);
     }
-    //#endif feature:basic_needs
+    //#ENDIF FEATURE:BASIC_NEEDS
 
-    //#if feature:update_videos
+    //#IF FEATURE:UPDATE_VIDEOS
     //
     //  Version Upgrade Videos
     //
@@ -92,5 +92,5 @@ public abstract class DFStartupMessages {
             r"darkfuture\\movies\\dark_future_update_3_0.bk2"
         );
     }
-    //#endif feature:update_videos
+    //#ENDIF FEATURE:UPDATE_VIDEOS
 }

@@ -45,7 +45,7 @@ import DarkFuture.Settings.{
     DFSleepQualitySetting
 }
 
-//#if feature:biocorruption
+//#IF FEATURE:BIOCORRUPTION
 import DarkFuture.Main.DFBiocorruptionDatum
 import DarkFuture.Conditions.{
     DFBiocorruptionConditionSystem,
@@ -53,15 +53,15 @@ import DarkFuture.Conditions.{
     DFQueuedCrashType
 }
 import DarkFuture.Settings.DFCrashAnimSetting
-//#endif feature:biocorruption
+//#ENDIF FEATURE:BIOCORRUPTION
 
-//#if feature:blackout
+//#IF FEATURE:BLACKOUT
 import DarkFuture.Services.DFAnimationService
-//#endif feature:blackout
+//#ENDIF FEATURE:BLACKOUT
 
-//#if feature:crash
+//#IF FEATURE:CRASH
 import DarkFuture.Services.DFCrashAnimationService
-//#endif feature:crash
+//#ENDIF FEATURE:CRASH
 
 public enum DFStackCountExceedResult {
     Invalid = 0,
@@ -158,15 +158,15 @@ public final class DFEnergySystem extends DFNeedSystemBase {
         //DFProfile();
         super.InitSpecific(attachedPlayer);
 
-        //#if feature:blackout
+        //#IF FEATURE:BLACKOUT
         this.TryToSetupBlackout();
-        //#endif feature:blackout
+        //#ENDIF FEATURE:BLACKOUT
 
-        //#if feature:crash
+        //#IF FEATURE:CRASH
         if this.GetNeedValue() > 0.0 {
             DFCrashAnimationService.Get().TryToQueueCrashAfterEnergyChange(true, 0u);
         }
-        //#endif feature:crash
+        //#ENDIF FEATURE:CRASH
     }
 
     //
@@ -206,7 +206,7 @@ public final class DFEnergySystem extends DFNeedSystemBase {
         queuedChange.skipSevereNeedMessage = data.skipSevereNeedMessage;
         queuedChange.isFromTimeskip = true;
 
-        //#if feature:biocorruption
+        //#IF FEATURE:BIOCORRUPTION
         queuedChange.finalChangeInEuphoriaDepletion = true;
         queuedChange.highestCrashStackCountOnTimeskip = data.targetBiocorruptionValues.highestCrashStackCount;
 
@@ -214,7 +214,7 @@ public final class DFEnergySystem extends DFNeedSystemBase {
         if data.targetBiocorruptionValues.crashOccuredDuringTimeskip {
             DFBiocorruptionConditionSystem.Get().SetCrashQueued(DFQueuedCrashType.FromTimeskip);
         }
-        //#endif feature:biocorruption
+        //#ENDIF FEATURE:BIOCORRUPTION
 
         this.QueueContextuallyDelayedNeedValueChange(queuedChange);
 
@@ -368,15 +368,15 @@ public final class DFEnergySystem extends DFNeedSystemBase {
         //DFProfile();
         super.ChangeNeedValue(amount, changeValueProps);
 
-        //#if feature:blackout
+        //#IF FEATURE:BLACKOUT
         this.TryToSetupBlackout();
-        //#endif feature:blackout
+        //#ENDIF FEATURE:BLACKOUT
 
-        //#if feature:crash
+        //#IF FEATURE:CRASH
         if this.GetNeedValue() > 0.0 {
             DFCrashAnimationService.Get().TryToQueueCrashAfterEnergyChange(changeValueProps.finalChangeInEuphoriaDepletion, changeValueProps.highestCrashStackCountOnTimeskip);
         }
-        //#endif feature:crash
+        //#ENDIF FEATURE:CRASH
 
         // If the Need Stage is high, enable impaired driving.
         // TODO - Make setting
@@ -651,12 +651,12 @@ public final class DFEnergySystem extends DFNeedSystemBase {
     public final func GetNeedChangeWithRecoverLimit(needValue: Float, timeSkipType: DFTimeSkipType, hasEuphoria: Bool, hasRestless: Bool, alreadyDelayedAmount: Float) -> DFNeedChangeWithRecoverLimit {
         //DFProfile();
 
-        //#if feature:nerve
+        //#IF FEATURE:NERVE
         let nerveSystem: ref<DFNerveSystem> = DFNerveSystem.Get();
         let hasInsomniaNow: Bool = nerveSystem.GetNeedStage() >= nerveSystem.insomniaNeedStageThreshold;
-        //#else
+        //#ELSE
         //let hasInsomniaNow: Bool = false;
-        //#endif feature:nerve
+        //#ENDIF FEATURE:NERVE
 
         let hasHungerThirstPangsNow: Bool = this.NutritionSystem.GetNeedStage() >= this.NutritionSystem.hungerPangNeedStageThreshold || this.HydrationSystem.GetNeedStage() >= this.HydrationSystem.thirstPangNeedStageThreshold;
         let amountToChange: Float = 0.0;
@@ -779,7 +779,7 @@ public final class DFEnergySystem extends DFNeedSystemBase {
         */
     }
 
-    //#if feature:biocorruption
+    //#IF FEATURE:BIOCORRUPTION
     //
     //  Biocorruption - Delayed Energy Loss
     //
@@ -820,9 +820,9 @@ public final class DFEnergySystem extends DFNeedSystemBase {
             }
         }
     }
-    //#endif feature:biocorruption
+    //#ENDIF FEATURE:BIOCORRUPTION
 
-    //#if feature:blackout
+    //#IF FEATURE:BLACKOUT
     //
     //  Blackout Setup
     //
@@ -834,5 +834,5 @@ public final class DFEnergySystem extends DFNeedSystemBase {
             DFAnimationService.Get().TryToQueueBlackoutAnimation();
         }
     }
-    //#endif feature:blackout
+    //#ENDIF FEATURE:BLACKOUT
 }
