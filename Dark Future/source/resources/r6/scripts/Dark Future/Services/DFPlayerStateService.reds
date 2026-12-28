@@ -49,19 +49,19 @@ import DarkFuture.Main.{
     DFTimeSkipType
 }
 import DarkFuture.Utils.HoursToGameTimeSeconds
-//#endif
+//#endif feature:addictions
 
 //#if feature:nerve
 import DarkFuture.Needs.DFNerveSystem
-//#endif
+//#endif feature:nerve
 
 //#if feature:humanity_loss
 import DarkFuture.Conditions.DFHumanityLossConditionSystem
-//#endif
+//#endif feature:humanity_loss
 
 //#if feature:hud_needs
 import DarkFuture.UI.DFHUDSystem
-//#endif
+//#endif feature:hud_needs
 
 enum DFOutOfBreathReason {
     LowHydrationNotification = 0,
@@ -104,7 +104,7 @@ public struct DFManagedEffectItemDefinition {
 
     //#if feature:nerve
     public let nerveChangeWhenApplied: Float;
-    //#endif
+    //#endif feature:nerve
 
     public let stackCountDef: DFManagedEffectStackCountDef;
     public let excessStackDef: DFManagedEffectExcessStackDef;
@@ -168,7 +168,7 @@ public enum DFManagedEffectVFXIntensity {
     AnyToHigh = 5,
     AnyToLow = 6
 }
-//#endif
+//#endif feature:addictions
 
 public struct DFPlayerDangerState {
     public let InCombat: Bool;
@@ -271,7 +271,7 @@ public class PlayerStateServiceAddictionTreatmentEffectAppliedOrRemovedEvent ext
         return new PlayerStateServiceAddictionTreatmentEffectAppliedOrRemovedEvent();
     }
 }
-//#endif
+//#endif feature:addictions
 
 public class PlayerStateServiceAddictionManagedEffectAppliedEvent extends CallbackSystemEvent {
     public let type: DFManagedEffectType;
@@ -404,7 +404,7 @@ public class ManagedEffectVFXRecheckDelayCallback extends DFDelayCallback {
         DFPlayerStateService.Get().OnManagedEffectVFXRecheckCallback();
     }
 }
-//#endif
+//#endif feature:addictions
 
 public final class DFPlayerStateServiceOutOfBreathEffectsFromHydrationNotificationCallback extends DFNotificationCallback {
     public static func Create() -> ref<DFPlayerStateServiceOutOfBreathEffectsFromHydrationNotificationCallback> {
@@ -435,7 +435,7 @@ protected cb func OnStatusEffectApplied(evt: ref<ApplyStatusEffectEvent>) -> Boo
         if ArrayContains(effectTags, n"DarkFutureAddictionProxyEffectAlcohol") {
             playerStateService.HandleAddictionProxyEffectApplied(DFAddictionProxyEffectType.Alcohol, evt.staticData.GetID(), evt.stackCount);
         }
-        //#endif
+        //#endif feature:addictions
 
         // Stamina Costs
         if ArrayContains(effectTags, n"DarkFutureStaminaBooster") {
@@ -467,7 +467,7 @@ protected cb func OnStatusEffectApplied(evt: ref<ApplyStatusEffectEvent>) -> Boo
         // The only way this could have been applied is through the Dum Dum scene. Get rid of it.
         StatusEffectHelper.RemoveStatusEffectsWithTag(this, n"DarkFutureLegacyBlackLaceEffect");
     }
-    //#endif
+    //#endif feature:addictions
 
     return wrappedMethod(evt);
 }
@@ -572,14 +572,14 @@ public final class DFPlayerStateService extends DFSystem {
     //#if feature:addictions
     private persistent let remainingAddictionTreatmentEffectDurationInGameTimeSeconds: Float = 0.0;
     public persistent let hasShownAddictionTutorial: Bool = false;
-    //#endif
+    //#endif feature:addictions
 
     public persistent let hasShownBasicNeedsTutorial: Bool = false;
 
     //#if feature:nerve
     public persistent let hasShownNerveTutorial: Bool = false;
     private persistent let playerInOverdose: Bool = false;
-    //#endif
+    //#endif feature:nerve
 
     private persistent let managedEffectsState: array<DFManagedEffect>;
 
@@ -592,7 +592,7 @@ public final class DFPlayerStateService extends DFSystem {
     private let currentManagedEffectVFXIntensity: DFManagedEffectVFXIntensity = DFManagedEffectVFXIntensity.Off;
     private let currentAlcoholVFXSeverityHigh: Bool = false;
     private let currentNarcoticVFXSeverityHigh: Bool = false;
-    //#endif
+    //#endif feature:addictions
 
     private let BlackboardSystem: ref<BlackboardSystem>;
     private let PreventionSystem: ref<PreventionSystem>;
@@ -607,13 +607,13 @@ public final class DFPlayerStateService extends DFSystem {
     //#if feature:nerve
     private let NerveSystem: ref<DFNerveSystem>;
     private let AudioSystem: ref<AudioSystem>;
-    //#endif
+    //#endif feature:nerve
 
     //#if feature:addictions
     private let NicotineAddictionSystem: ref<DFNicotineAddictionSystem>;
     private let AlcoholAddictionSystem: ref<DFAlcoholAddictionSystem>;
     private let NarcoticAddictionSystem: ref<DFNarcoticAddictionSystem>;
-    //#endif
+    //#endif feature:addictions
 
     public let PSMBlackboard: ref<IBlackboard>;
     private let BlackboardDefs: ref<AllBlackboardDefinitions>;
@@ -631,7 +631,7 @@ public final class DFPlayerStateService extends DFSystem {
 
     public let playerStateEffectsDurationUpdateDelayID: DelayID;
     private let playerStateEffectsDurationUpdateIntervalInGameTimeSeconds: Float = 300.0;
-    //#endif
+    //#endif feature:addictions
 
     // Low Hydration Stamina Costs
     private let playerHydrationPenalty02StaminaCostSprinting: Float = 0.035;
@@ -646,7 +646,7 @@ public final class DFPlayerStateService extends DFSystem {
     //#if feature:addictions
     private let playerSmokingPenaltyStaminaCostSprinting: Float = 0.035;
     private let playerSmokingPenaltyStaminaCostJumping: Float = 2.0;
-    //#endif
+    //#endif feature:addictions
 
     // Out of Breath
     private let playingOutOfBreathFX: Bool = false;
@@ -670,7 +670,7 @@ public final class DFPlayerStateService extends DFSystem {
     private let managedEffectVFXRecheckDelayInterval_Low_NormalLasting: Float = 240.0;
     private let managedEffectVFXRecheckDelayInterval_Low_NormalVariance: Float = 12.0;
     private let managedEffectVFXRecheckDelayInterval_Transition: Float = 4.0;
-    //#endif
+    //#endif feature:addictions
 
     // Impaired Driving
     public const let impairedDrivingEnergyThreshold: Int32 = 4;
@@ -684,7 +684,7 @@ public final class DFPlayerStateService extends DFSystem {
     private let narcoticsBloomLowColorEffect: CName = n"status_drugged_low";
     private let chromaticAbberationHighEffect: CName = n"status_drugged_medium";
     private let narcoticsBloomHighColorEffect: CName = n"status_drugged_heavy";
-    //#endif
+    //#endif feature:addictions
 
     public final static func GetInstance(gameInstance: GameInstance) -> ref<DFPlayerStateService> {
         //DFProfile();
@@ -944,7 +944,7 @@ public final class DFPlayerStateService extends DFSystem {
         ArrayPush(this.managedEffectItemDefinitions, blackLaceV0ItemDef);
         ArrayPush(this.managedEffectItemDefinitions, blackLaceV1ItemDef);
         ArrayPush(this.managedEffectItemDefinitions, compat_juiceItemDef);
-        //#endif
+        //#endif feature:addictions
 
         ArrayPush(this.managedEffectItemDefinitions, mrWhiteyItemDef);
 
@@ -997,7 +997,7 @@ public final class DFPlayerStateService extends DFSystem {
 
         ArrayPush(this.managedEffectDefinitions, alcoholEffectDef);
         ArrayPush(this.managedEffectDefinitions, nicotineEffectDef);
-        //#endif
+        //#endif feature:addictions
 
         let narcoticEffectDef: DFManagedEffectDefinition;
         narcoticEffectDef.type = DFManagedEffectType.Narcotic;
@@ -1012,7 +1012,7 @@ public final class DFPlayerStateService extends DFSystem {
         narcoticEffectDef.lastingToleranceEffectID = t"DarkFutureStatusEffect.NarcoticToleranceLasting";
         narcoticEffectDef.toleranceStacksPerAddictionStage = [0, 1, 3, 4, 5];
         narcoticEffectDef.contributesToEuphoria = true;
-        //#endif
+        //#endif feature:addictions
 
         ArrayPush(this.managedEffectDefinitions, narcoticEffectDef);
 
@@ -1041,7 +1041,7 @@ public final class DFPlayerStateService extends DFSystem {
 
         //#if feature:addictions
         this.RegisterPlayerStateEffectsDurationUpdateCallback();
-        //#endif
+        //#endif feature:addictions
     }
 
     private func UnregisterListeners() -> Void {
@@ -1074,7 +1074,7 @@ public final class DFPlayerStateService extends DFSystem {
         //#if feature:addictions
         this.SetAddictionTreatmentEffectDuration(this.addictionTreatmentEffectDurationInGameHours);
         this.UpdateManagedEffectVFX(true);
-        //#endif
+        //#endif feature:addictions
     }
 
     public func DoPostSuspendActions() -> Void {
@@ -1083,7 +1083,7 @@ public final class DFPlayerStateService extends DFSystem {
         //#if feature:addictions
         this.remainingAddictionTreatmentEffectDurationInGameTimeSeconds = 0.0;
         this.RefreshAddictionTreatmentEffect();
-        //#endif
+        //#endif feature:addictions
 
         this.ClearAllManagedEffects();
 
@@ -1096,11 +1096,11 @@ public final class DFPlayerStateService extends DFSystem {
 
         //#if feature:nerve
         this.StopCriticalNeedEffects(true);
-        //#endif
+        //#endif feature:nerve
 
         //#if feature:addictions
         this.StopManagedEffectVFX();
-        //#endif
+        //#endif feature:addictions
     }
 
     public func GetSystems() -> Void {
@@ -1121,13 +1121,13 @@ public final class DFPlayerStateService extends DFSystem {
         //#if feature:nerve
         this.NerveSystem = DFNerveSystem.GetInstance(gameInstance);
         this.AudioSystem = GameInstance.GetAudioSystem(gameInstance);
-        //#endif
+        //#endif feature:nerve
 
         //#if feature:addictions
         this.NicotineAddictionSystem = DFNicotineAddictionSystem.GetInstance(gameInstance);
         this.AlcoholAddictionSystem = DFAlcoholAddictionSystem.GetInstance(gameInstance);
         this.NarcoticAddictionSystem = DFNarcoticAddictionSystem.GetInstance(gameInstance);
-        //#endif
+        //#endif feature:addictions
     }
 
     public func InitSpecific(attachedPlayer: ref<PlayerPuppet>) -> Void {
@@ -1137,12 +1137,12 @@ public final class DFPlayerStateService extends DFSystem {
 
         //#if feature:humanity_loss
         this.CheckWannabeEdgerunnerIncompatibility();
-        //#endif
+        //#endif feature:humanity_loss
 
         //#if feature:addictions
         this.SetAddictionTreatmentEffectDuration(this.addictionTreatmentEffectDurationInGameHours);
         this.UpdateManagedEffectVFX();
-        //#endif
+        //#endif feature:addictions
 
         this.PrintManagedEffectsState();
     }
@@ -1153,7 +1153,7 @@ public final class DFPlayerStateService extends DFSystem {
         //#if feature:addictions
         this.UnregisterWithdrawalFeedback();
         this.UnregisterPlayerStateEffectsDurationUpdateCallback();
-        //#endif
+        //#endif feature:addictions
 
         this.UnregisterOutOfBreathRecheckDefaultCallback();
         this.UnregisterOutOfBreathRecheckSprintCallback();
@@ -1162,7 +1162,7 @@ public final class DFPlayerStateService extends DFSystem {
 
         //#if feature:addictions
         this.UnregisterManagedEffectVFXRecheckDelayCallback();
-        //#endif
+        //#endif feature:addictions
     }
 
     public func OnTimeSkipStart() -> Void {
@@ -1172,7 +1172,7 @@ public final class DFPlayerStateService extends DFSystem {
 
         //#if feature:addictions
         this.UnregisterPlayerStateEffectsDurationUpdateCallback();
-        //#endif
+        //#endif feature:addictions
     }
 
     public func OnTimeSkipCancelled() -> Void {
@@ -1182,7 +1182,7 @@ public final class DFPlayerStateService extends DFSystem {
 
         //#if feature:addictions
         this.RegisterPlayerStateEffectsDurationUpdateCallback();
-        //#endif
+        //#endif feature:addictions
     }
 
     public func OnTimeSkipBegin() -> Void {}
@@ -1200,7 +1200,7 @@ public final class DFPlayerStateService extends DFSystem {
         if this.GameStateService.IsValidGameState(this, true) {
             this.OnPlayerStateEffectsDurationUpdateFromTimeSkip(data.targetAddictionValues, data.timeSkipType);
         }
-        //#endif
+        //#endif feature:addictions
     }
 
     public func OnSettingChangedSpecific(changedSettings: array<String>) -> Void {
@@ -1210,7 +1210,7 @@ public final class DFPlayerStateService extends DFSystem {
         if ArrayContains(changedSettings, "withdrawalAnimationsEnabled") {
             this.UnregisterWithdrawalFeedback();
         }
-        //#endif
+        //#endif feature:addictions
 
         if ArrayContains(changedSettings, "fastTravelSettingV2") {
             this.UpdateFastTravelState();
@@ -1229,7 +1229,7 @@ public final class DFPlayerStateService extends DFSystem {
         if ArrayContains(changedSettings, "criticalNeedVFXEnabled") {
             this.UpdateCriticalNeedEffects();
         }
-        //#endif
+        //#endif feature:nerve
     }
 
     //
@@ -1297,18 +1297,18 @@ public final class DFPlayerStateService extends DFSystem {
         //#if feature:nerve
         let dangerState: DFPlayerDangerState = this.GetPlayerDangerState();
         this.NerveSystem.OnDangerStateChanged(dangerState);
-        //#endif
+        //#endif feature:nerve
 
         //#if feature:hud_needs
         let hudSystem: ref<DFHUDSystem> = DFHUDSystem.Get();
         if !DFRunGuard(hudSystem, true) {
             hudSystem.RefreshHUDUIVisibility();
         }
-        //#endif
+        //#endif feature:hud_needs
 
         //#if feature:humanity_loss
         DFHumanityLossConditionSystem.Get().OnDangerStateChanged(dangerState);
-        //#endif
+        //#endif feature:humanity_loss
     }
 
     public final func GetPlayerDangerState() -> DFPlayerDangerState {
@@ -1355,7 +1355,7 @@ public final class DFPlayerStateService extends DFSystem {
             totalSprintCost += this.playerSmokingPenaltyStaminaCostSprinting;
             totalJumpCost += this.playerSmokingPenaltyStaminaCostJumping;
         }
-        //#endif
+        //#endif feature:addictions
 
         let hydrationStage: Int32 = this.HydrationSystem.GetNeedStage();
         let hasStaminaBooster: Bool = StatusEffectSystem.ObjectHasStatusEffectWithTag(this.player, n"DarkFutureStaminaBooster");
@@ -1412,16 +1412,8 @@ public final class DFPlayerStateService extends DFSystem {
         return this.playerInOverdose;
         //#else
         //return false;
-        //#endif
+        //#endif feature:nerve
     }
-
-    //#if feature:nerve
-    public final func SetOverdoseState(inOverdose: Bool) -> Void {
-        //DFProfile();
-        this.playerInOverdose = inOverdose;
-        this.UpdateCriticalNeedEffects();
-    }
-    //#endif
 
     //
     //  Breathing Effects
@@ -1437,7 +1429,7 @@ public final class DFPlayerStateService extends DFSystem {
         if this.NerveSystem.currentNerveBreathingFXStage != 0 {
             return false;
         }
-        //#endif
+        //#endif feature:nerve
 
         return true;
     }
@@ -1497,15 +1489,6 @@ public final class DFPlayerStateService extends DFSystem {
         this.playingOutOfBreathFX = false;
     }
 
-    //#if feature:nerve
-    public final func StopOutOfBreathSFXIfBreathingFXPlaying() -> Void {
-        //DFProfile();
-        if this.playingOutOfBreathFX {
-            this.StopOutOfBreathSFX();
-        }
-    }
-    //#endif
-
     public final func StopOutOfBreathSFX() -> Void {
         //DFProfile();
         DFLog(this, "StopOutOfBreathSFX");
@@ -1537,6 +1520,874 @@ public final class DFPlayerStateService extends DFSystem {
         //DFProfile();
         this.StopOutOfBreathEffects();
     }
+
+    //
+    //  Managed Effects
+    //
+    public final func GetRemainingAddictionTreatmentDurationInGameTimeSeconds() -> Float {
+        //DFProfile();
+
+        //#if feature:addictions
+        return this.remainingAddictionTreatmentEffectDurationInGameTimeSeconds;
+        //#else
+        //return 0.0;
+        //#endif feature:addictions
+    }
+
+    public final func DispatchAddictionManagedEffectApplied(type: DFManagedEffectType, stackCount: Int32, activeEffectApplied: Bool) -> Void {
+        //DFProfile();
+        GameInstance.GetCallbackSystem().DispatchEvent(PlayerStateServiceAddictionManagedEffectAppliedEvent.Create(type, stackCount, activeEffectApplied));
+    }
+
+    public final func DispatchAddictionManagedEffectRemoved(type: DFManagedEffectType) -> Void {
+        //DFProfile();
+        GameInstance.GetCallbackSystem().DispatchEvent(PlayerStateServiceAddictionManagedEffectRemovedEvent.Create(type));
+    }
+
+    public final func HasEuphoria() -> Bool {
+        //DFProfile();
+        return DFGetHasEuphoria();
+    }
+
+    public final func GetManagedEffectsState() -> array<DFManagedEffect> {
+        //DFProfile();
+        return this.managedEffectsState;
+    }
+
+    public final func GetManagedEffectByType(type: DFManagedEffectType) -> DFManagedEffect {
+        //DFProfile();
+        for managedEffect in this.managedEffectsState {
+            if Equals(type, managedEffect.type) {
+                return managedEffect;
+            }
+        }
+
+        let emptyEffect: DFManagedEffect;
+        return emptyEffect;
+    }
+
+    public final func GetManagedEffectDefinitionByType(type: DFManagedEffectType) -> DFManagedEffectDefinition {
+        //DFProfile();
+        for def in this.managedEffectDefinitions {
+            if Equals(type, def.type) {
+                return def;
+            }
+        }
+
+        let emptyDefinition: DFManagedEffectDefinition;
+        return emptyDefinition;
+    }
+
+    public func OnItemConsumed(itemRecord: wref<Item_Record>, animateUI: Bool) -> Void {
+        //DFProfile();
+        if DFRunGuard(this) { return; }
+        if !this.GameStateService.IsValidGameState(this, true) { return; }
+        DFLog(this, "OnItemConsumed");
+
+        let itemTags: array<CName> = itemRecord.Tags();
+
+        //#if feature:addictions
+        if ArrayContains(itemTags, n"DarkFutureConsumableAddictionTreatmentDrug") {
+            this.OnAddictionTreatmentDrugConsumed();
+            return;
+        }
+        //#endif feature:addictions
+
+        if ArrayContains(itemTags, n"DarkFutureManagedConsumable") {
+            this.HandleManagedConsumable(itemRecord, animateUI);
+        }
+    }
+
+    public final func GetItemManagedEffectStateIndex(itemRecord: ref<Item_Record>) -> Int32 {
+        //DFProfile();
+        let itemTags: array<CName> = itemRecord.Tags();
+
+        let i: Int32 = 0;
+        while i < ArraySize(this.managedEffectsState) {
+            let def: DFManagedEffectDefinition = this.GetManagedEffectDefinitionByType(this.managedEffectsState[i].type);
+            if ArrayContains(itemTags, def.itemRecordTag) {
+                return i;
+            }
+            i += 1;
+        }
+
+        return -1;
+    }
+
+    public final func GetItemManagedEffectDefinition(itemRecord: ref<Item_Record>) -> DFManagedEffectItemDefinition {
+        //DFProfile();
+        let itemTags: array<CName> = itemRecord.Tags();
+
+        let i: Int32 = 0;
+        while i < ArraySize(this.managedEffectItemDefinitions) {
+            if ArrayContains(itemTags, this.managedEffectItemDefinitions[i].itemRecordTag) {
+                return this.managedEffectItemDefinitions[i];
+            }
+            i += 1;
+        }
+
+        let invalidDef: DFManagedEffectItemDefinition;
+        return invalidDef;
+    }
+
+    public final func ManagedConsumablePipeline(itemRecord: ref<Item_Record>, opt overrideWithMaxStackApplication: Bool) -> DFManagedEffectPipelineResult {
+        //DFProfile();
+        let pipelineResult: DFManagedEffectPipelineResult;
+
+        // Find this item's managed effect in state.
+        let managedEffectStateIdx: Int32 = this.GetItemManagedEffectStateIndex(itemRecord);
+        pipelineResult.managedEffectStateIndex = managedEffectStateIdx;
+        if managedEffectStateIdx == -1 { return pipelineResult; }
+
+        let managedEffect: DFManagedEffect = this.managedEffectsState[managedEffectStateIdx];
+        let managedEffectDef: DFManagedEffectDefinition = this.GetManagedEffectDefinitionByType(managedEffect.type);
+
+        pipelineResult.type = managedEffect.type;
+
+        // Find this item's managed effect item definition.
+        let managedEffectItemDef: DFManagedEffectItemDefinition = this.GetItemManagedEffectDefinition(itemRecord);
+        pipelineResult.managedEffectItemDef = managedEffectItemDef;
+        if Equals(managedEffectItemDef.itemRecordTag, n"") { return pipelineResult; }
+
+        // Determine the max stacks that can be applied, and the tolerance at this addiction stage (if applicable).
+        let stackLimits: DFManagedEffectStackLimits = this.GetManagedEffectStackLimits(managedEffectDef);
+        let maxStacksAllowed: Int32 = stackLimits.maxStacks;
+        let toleranceStacksAtThisStage: Int32 = stackLimits.toleranceStacks;
+        DFLog(this, "maxStacksAllowed: " + ToString(maxStacksAllowed) + ", toleranceStacksAtThisStage: " + ToString(toleranceStacksAtThisStage));
+
+        // How many are already applied?
+        let currentlyAppliedTotalStackCount: Int32 = Cast<Int32>(this.GetManagedEffectTotalStacksByType(managedEffect.type));
+        let currentlyAppliedToleranceCount: Int32 = Cast<Int32>(this.GetManagedEffectToleranceStacksByType(managedEffect.type));
+
+        let toleranceRemaining: Int32 = Max(toleranceStacksAtThisStage - currentlyAppliedToleranceCount, 0);
+        DFLog(this, "currentlyAppliedTotalStackCount: " + ToString(currentlyAppliedTotalStackCount) + ", toleranceRemaining: " + ToString(toleranceRemaining));
+
+        // If there is room, apply stacks. If it would exceed the max, trigger a negative side effect.
+
+        // Special case handling - Return a result that would max out this application.
+        if overrideWithMaxStackApplication {
+            let maxActiveStacks: Int32 = maxStacksAllowed - toleranceStacksAtThisStage;
+            let activeRemaining: Int32 = Max(maxActiveStacks - Cast<Int32>(this.GetManagedEffectActiveStacksByType(managedEffect.type)), 0);
+
+            pipelineResult.toleranceStacksToApply = toleranceRemaining;
+            pipelineResult.activeStacksToApply = activeRemaining;
+            pipelineResult.triggerExcessStackEffect = false;
+            return pipelineResult;
+        }
+
+        // How many stacks would this item apply?
+        let stacksToApplyBeforeTolerance: Int32 = 0;
+        if Equals(managedEffectItemDef.stackCountDef.mode, DFManagedEffectStackCountMode.Specific) {
+            stacksToApplyBeforeTolerance = managedEffectItemDef.stackCountDef.countToApply;
+
+        } else if Equals(managedEffectItemDef.stackCountDef.mode, DFManagedEffectStackCountMode.Random) {
+            stacksToApplyBeforeTolerance = RandRangeInclusive(managedEffectItemDef.stackCountDef.countToApply, managedEffectItemDef.stackCountDef.countToApplyMax);
+        }
+
+        DFLog(this, "stacksToApplyBeforeTolerance: " + ToString(stacksToApplyBeforeTolerance));
+
+        if stacksToApplyBeforeTolerance > 0 {
+            // Apply the effect.
+            // Tolerance takes away from the stacks to apply.
+            let stacksToApplyAfterTolerance: Int32 = Max(stacksToApplyBeforeTolerance - toleranceRemaining, 0);
+            let stacksToApplyAfterToleranceUnclamped: Int32 = stacksToApplyBeforeTolerance - toleranceRemaining;
+            let toleranceStacksToApply: Int32 = stacksToApplyBeforeTolerance - stacksToApplyAfterTolerance;
+
+            DFLog(this, "stacksToApply (after Tolerance): " + ToString(stacksToApplyAfterTolerance));
+
+            if toleranceStacksToApply > 0 {
+                pipelineResult.toleranceStacksToApply = toleranceStacksToApply;
+                currentlyAppliedTotalStackCount += toleranceStacksToApply;
+            }
+
+            let stacksToApplyAfterActive: Int32 = 0;
+            let stacksAvailable: Int32 = Max(maxStacksAllowed - currentlyAppliedTotalStackCount, 0);
+            if stacksToApplyAfterToleranceUnclamped > 0 {
+                stacksToApplyAfterActive = Max(stacksToApplyAfterToleranceUnclamped - stacksAvailable, 0);
+                let activeStacksToApply: Int32 = stacksToApplyAfterToleranceUnclamped - stacksToApplyAfterActive;
+
+                if activeStacksToApply > 0 {
+                    pipelineResult.activeStacksToApply = activeStacksToApply;
+                }
+            }
+
+            DFLog(this, "stacksToApply (after Active): " + ToString(stacksToApplyAfterActive));
+
+            //#if feature:cyberware
+            // Cyberware bonus.
+            if Equals(managedEffect.type, DFManagedEffectType.Narcotic) && stacksAvailable > 0 {
+                stacksToApplyAfterActive -= DFCyberwareService.Get().GetNarcoticExcessStacksAllowedBonus();
+            }
+            //#endif feature:cyberware
+
+            if stacksToApplyAfterActive > 0 {
+                pipelineResult.triggerExcessStackEffect = true;
+            }
+        }
+
+        return pipelineResult;
+    }
+
+    public final func HandleManagedConsumable(itemRecord: ref<Item_Record>, animateUI: Bool, opt suppressExcessStackEffect: Bool, opt overridePipeline: DFManagedEffectPipelineResult) -> Void {
+        //DFProfile();
+        let pipelineResult: DFManagedEffectPipelineResult;
+
+        if !IsDefined(itemRecord) { return; }
+
+        let hasPipelineOverride: Bool = NotEquals(overridePipeline.managedEffectItemDef.itemRecordTag, n"");
+        if hasPipelineOverride {
+            // Allows injecting custom results for special circumstances (like the Dum Dum Black Lace inhaler scene.)
+            pipelineResult = overridePipeline;
+        } else {
+            pipelineResult = this.ManagedConsumablePipeline(itemRecord);
+        }
+
+        if pipelineResult.managedEffectStateIndex == -1 || Equals(pipelineResult.managedEffectItemDef.itemRecordTag, n"") { return; }
+
+        let totalStacksApplied: Int32 = 0;
+        let type: DFManagedEffectType = this.managedEffectsState[pipelineResult.managedEffectStateIndex].type;
+
+        if pipelineResult.toleranceStacksToApply > 0 {
+            // Mutate state.
+            this.managedEffectsState[pipelineResult.managedEffectStateIndex].toleranceEffectCount += pipelineResult.toleranceStacksToApply;
+            totalStacksApplied += pipelineResult.toleranceStacksToApply;
+        }
+
+        if pipelineResult.activeStacksToApply > 0 && NotEquals(pipelineResult.managedEffectItemDef.itemRecordTag, n"") {
+            // Mutate state.
+            this.ApplyManagedEffectStacks(type, pipelineResult.managedEffectItemDef, pipelineResult.managedEffectStateIndex, pipelineResult.activeStacksToApply, animateUI);
+            totalStacksApplied += pipelineResult.activeStacksToApply;
+        }
+
+        if totalStacksApplied > 0 {
+            // If anything was applied, let the Addiction System know.
+            this.DispatchAddictionManagedEffectApplied(type, totalStacksApplied, pipelineResult.activeStacksToApply > 0);
+
+            // If at least one stack was applied, apply any additional debuff status effects now.
+            // They are not added or removed in the same way during status effect reconciliation.
+            let managedEffectDef: DFManagedEffectDefinition = this.GetManagedEffectDefinitionByType(type);
+            if Equals(this.managedEffectsState[pipelineResult.managedEffectStateIndex].effectMode, DFManagedEffectMode.Timed) {
+                if NotEquals(managedEffectDef.timedAdditionalDebuffID, t"") {
+                    StatusEffectHelper.ApplyStatusEffect(this.player, managedEffectDef.timedAdditionalDebuffID);
+                }
+            } else if Equals(this.managedEffectsState[pipelineResult.managedEffectStateIndex].effectMode, DFManagedEffectMode.Lasting) {
+                if NotEquals(managedEffectDef.lastingAdditionalDebuffID, t"") {
+                    StatusEffectHelper.ApplyStatusEffect(this.player, managedEffectDef.lastingAdditionalDebuffID);
+                }
+            }
+        }
+
+        if pipelineResult.triggerExcessStackEffect && !suppressExcessStackEffect {
+            this.TriggerExcessStackEffect(type, pipelineResult.managedEffectItemDef.excessStackDef);
+        }
+
+        this.PrintManagedEffectsState();
+        this.ReconcileManagedStatusEffects();
+    }
+
+    private final func PrintManagedEffectsState() -> Void {
+        //DFProfile();
+        DFLog(this, "===========================================================");
+        DFLog(this, "New Managed Effects State");
+        DFLog(this, "===========================================================");
+        for managedEffect in this.managedEffectsState {
+            DFLog(this, "    -");
+            DFLog(this, "    Type: " + ToString(managedEffect.type));
+            DFLog(this, "    -------------------------------------------------------");
+            DFLog(this, "    effectMode: " + ToString(managedEffect.effectMode));
+            DFLog(this, "    activeEffectEnergyChanges: " + ToString(managedEffect.activeEffectEnergyChanges));
+            DFLog(this, "    toleranceEffectCount: " + ToString(managedEffect.toleranceEffectCount));
+        }
+    }
+
+    public final func GetEnergyChangePerActiveStack(type: DFManagedEffectType, itemDef: DFManagedEffectItemDefinition) -> Float {
+        //DFProfile();
+        let energyToChange: Float = itemDef.energyChangeWhileActive;
+
+        //#if feature:cyberware
+        // Cyberware bonus.
+        if Equals(type, DFManagedEffectType.Alcohol) {
+            energyToChange += DFCyberwareService.Get().GetAlcoholEnergyLossBonus();
+        }
+        //#endif feature:cyberware
+
+        return energyToChange;
+    }
+
+    private final func ApplyManagedEffectStacks(type: DFManagedEffectType, itemDef: DFManagedEffectItemDefinition, stateIdx: Int32, stacksToApply: Int32, animateUI: Bool) -> Void {
+        //DFProfile();
+        let j: Int32 = 0;
+        while j < stacksToApply {
+            let energyToChange: Float = this.GetEnergyChangePerActiveStack(type, itemDef);
+
+            // Handle if the Energy change would exceed the min or the max.
+            let energyValue: Float = this.EnergySystem.GetNeedValue();
+            if energyValue + energyToChange > 100.0 {
+                energyToChange = 100.0 - energyValue;
+            } else if energyValue + energyToChange < 0.0 {
+                energyToChange = -energyValue;
+            }
+
+            // Actually change Needs.
+            let props: DFChangeNeedValueProps;
+            let uiFlags: DFNeedChangeUIFlags;
+            uiFlags.forceMomentaryUIDisplay = true;
+            uiFlags.instantUIChange = !animateUI;
+            uiFlags.forceBright = true;
+            uiFlags.momentaryDisplayIgnoresSceneTier = true;
+            props.uiFlags = uiFlags;
+            this.EnergySystem.ChangeNeedValue(energyToChange, props);
+
+            //#if feature:nerve
+            let nerveToChange: Float = itemDef.nerveChangeWhenApplied;
+            if nerveToChange > 0.0 {
+                this.NerveSystem.ChangeNeedValue(nerveToChange, props);
+            }
+            //#endif feature:nerve
+
+            // Mutate state.
+            ArrayPush(this.managedEffectsState[stateIdx].activeEffectEnergyChanges, energyToChange);
+
+            j += 1;
+        }
+
+        //#if feature:addictions
+        this.UpdateManagedEffectVFX(true);
+        //#endif feature:addictions
+    }
+
+    private final func TriggerExcessStackEffect(type: DFManagedEffectType, excessStackDef: DFManagedEffectExcessStackDef) -> Void {
+        //DFProfile();
+        if Equals(excessStackDef.excessStackItemActionType, DFManagedEffectExcessStackItemActionType.None) {
+            let notificationEvent: ref<UIInGameNotificationEvent> = new UIInGameNotificationEvent();
+            notificationEvent.m_notificationType = UIInGameNotificationType.GenericNotification;
+            notificationEvent.m_title = GetLocalizedTextByKey(n"DarkFutureMaxStacksNotification");
+            notificationEvent.m_overrideCurrentNotification = true;
+
+            GameInstance.GetUISystem(GetGameInstance()).QueueEvent(notificationEvent);
+            return;
+        }
+
+        //#if feature:addictions
+        let addictionSystem: ref<DFAddictionSystemBase> = this.GetAddictionSystemFromManagedEffectType(type);
+        if !IsDefined(addictionSystem) || !IsSystemEnabledAndRunning(addictionSystem) { return; }
+
+        if Equals(excessStackDef.excessStackItemActionType, DFManagedEffectExcessStackItemActionType.Alcohol) {
+            this.TriggerAlcoholExcessStackEffect();
+
+        } else if Equals(excessStackDef.excessStackItemActionType, DFManagedEffectExcessStackItemActionType.Narcotic) {
+            this.TriggerNarcoticExcessStackEffect();
+        }
+        //#endif feature:addictions
+    }
+
+    private final func ReconcileManagedStatusEffects() -> Void {
+        //DFProfile();
+        // Ensures that the State and the actual applied Status Effects match.
+        // Also performs the swap between Timed and Lasting effects.
+        if this.isReconcilingStatusEffects {
+            this.repeatStatusEffectReconciliationOnComplete = true;
+            return;
+        }
+
+        this.isReconcilingStatusEffects = true;
+
+        let i: Int32 = 0;
+        while i < ArraySize(this.managedEffectsState) {
+            let managedEffectDef: DFManagedEffectDefinition = this.GetManagedEffectDefinitionByType(this.managedEffectsState[i].type);
+            let stateActiveEffectCount: Int32 = ArraySize(this.managedEffectsState[i].activeEffectEnergyChanges);
+            let stateToleranceEffectCount: Int32 = this.managedEffectsState[i].toleranceEffectCount;
+
+            let realActiveEffectCount: Int32 = 0;
+            let realToleranceEffectCount: Int32 = 0;
+
+            let activeEffectID: TweakDBID;
+            let toleranceEffectID: TweakDBID;
+            if Equals(this.managedEffectsState[i].effectMode, DFManagedEffectMode.Timed) {
+                activeEffectID = managedEffectDef.timedActiveEffectID;
+                toleranceEffectID = managedEffectDef.timedToleranceEffectID;
+
+            } else if Equals(this.managedEffectsState[i].effectMode, DFManagedEffectMode.Lasting) {
+                activeEffectID = managedEffectDef.lastingActiveEffectID;
+                toleranceEffectID = managedEffectDef.lastingToleranceEffectID;
+            }
+
+            // Clear any real effects of an incorrect mode.
+            if Equals(this.managedEffectsState[i].effectMode, DFManagedEffectMode.Timed) {
+                let lastingActiveEffectStatus: ref<StatusEffect> = StatusEffectHelper.GetStatusEffectByID(this.player, managedEffectDef.lastingActiveEffectID);
+                if IsDefined(lastingActiveEffectStatus) {
+                    StatusEffectHelper.RemoveStatusEffect(this.player, managedEffectDef.lastingActiveEffectID, lastingActiveEffectStatus.GetStackCount());
+                }
+
+                let lastingToleranceEffectStatus: ref<StatusEffect> = StatusEffectHelper.GetStatusEffectByID(this.player, managedEffectDef.lastingToleranceEffectID);
+                if IsDefined(lastingToleranceEffectStatus) {
+                    StatusEffectHelper.RemoveStatusEffect(this.player, managedEffectDef.lastingToleranceEffectID, lastingToleranceEffectStatus.GetStackCount());
+                }
+
+            } else if Equals(this.managedEffectsState[i].effectMode, DFManagedEffectMode.Lasting) {
+                let timedActiveEffectStatus: ref<StatusEffect> = StatusEffectHelper.GetStatusEffectByID(this.player, managedEffectDef.timedActiveEffectID);
+                if IsDefined(timedActiveEffectStatus) {
+                    StatusEffectHelper.RemoveStatusEffect(this.player, managedEffectDef.timedActiveEffectID, timedActiveEffectStatus.GetStackCount());
+                }
+
+                let timedToleranceEffectStatus: ref<StatusEffect> = StatusEffectHelper.GetStatusEffectByID(this.player, managedEffectDef.timedToleranceEffectID);
+                if IsDefined(timedToleranceEffectStatus) {
+                    StatusEffectHelper.RemoveStatusEffect(this.player, managedEffectDef.timedToleranceEffectID, timedToleranceEffectStatus.GetStackCount());
+                }
+            }
+
+            // Store the counts for the correct and applied active effects.
+            let realActiveEffect: ref<StatusEffect> = StatusEffectHelper.GetStatusEffectByID(this.player, activeEffectID);
+            if IsDefined(realActiveEffect) {
+                realActiveEffectCount = Cast<Int32>(realActiveEffect.GetStackCount());
+            }
+
+            let realToleranceEffect: ref<StatusEffect> = StatusEffectHelper.GetStatusEffectByID(this.player, toleranceEffectID);
+            if IsDefined(realToleranceEffect) {
+                realToleranceEffectCount = Cast<Int32>(realToleranceEffect.GetStackCount());
+            }
+
+            if stateActiveEffectCount > 0 {
+                // If State Active Effect count is greater than 0, Tolerance effects should not be active.
+                if realToleranceEffectCount > 0 {
+                    // Nuke them.
+                    StatusEffectHelper.RemoveStatusEffect(this.player, toleranceEffectID, Cast<Uint32>(realToleranceEffectCount));
+                }
+
+                // Ensure that the number of State Active Effects and real Active Effects match.
+                if stateActiveEffectCount != realActiveEffectCount {
+                    if realActiveEffectCount > 0 {
+                        // Nuke them.
+                        StatusEffectHelper.RemoveStatusEffect(this.player, activeEffectID, Cast<Uint32>(realActiveEffectCount));
+                    }
+
+                    // Re-apply all.
+                    let j: Int32 = 0;
+                    while j < ArraySize(this.managedEffectsState[i].activeEffectEnergyChanges) {
+                        StatusEffectHelper.ApplyStatusEffect(this.player, activeEffectID);
+                        j += 1;
+                    }
+                }
+
+            } else {
+                // If State Active Effect Count is 0, we should not have any Active effects.
+                if realActiveEffectCount > 0 {
+                    // Nuke them.
+                    StatusEffectHelper.RemoveStatusEffect(this.player, activeEffectID, Cast<Uint32>(realActiveEffectCount));
+                }
+
+                if stateToleranceEffectCount != realToleranceEffectCount {
+                    if realToleranceEffectCount > 0 {
+                        // Nuke them.
+                        StatusEffectHelper.RemoveStatusEffect(this.player, toleranceEffectID, Cast<Uint32>(realToleranceEffectCount));
+                    }
+
+                    // Re-apply all.
+                    let k: Int32 = 0;
+                    while k < this.managedEffectsState[i].toleranceEffectCount {
+                        StatusEffectHelper.ApplyStatusEffect(this.player, toleranceEffectID);
+                        k += 1;
+                    }
+                }
+            }
+
+            i += 1;
+        }
+
+        this.RegisterManagedEffectReconciliationDebounceDelayCallback();
+    }
+
+    public final func OnManagedEffectRemoved(evt: ref<RemoveStatusEffect>) -> Void {
+        //DFProfile();
+        if DFRunGuard(this) { return; }
+        if this.isReconcilingStatusEffects { return; }
+        if this.EnergySystem.isSkippingTime { return; }
+
+        let realStatusEffect: ref<StatusEffect_Record> = evt.staticData;
+        let realStatusID: TweakDBID = realStatusEffect.GetID();
+
+        this.OnManagedEffectRemovedImpl(realStatusID);
+    }
+
+    private final func OnManagedEffectRemovedImpl(statusEffectID: TweakDBID) {
+        //DFProfile();
+        let stateIdx: Int32 = -1;
+        let wasActiveEffect: Bool = false;
+        let type: DFManagedEffectType;
+
+        // Match this status effect to a Managed Effect.
+        let i: Int32 = 0;
+        while i < ArraySize(this.managedEffectsState) {
+            let managedEffectDef: DFManagedEffectDefinition = this.GetManagedEffectDefinitionByType(this.managedEffectsState[i].type);
+            if Equals(statusEffectID, managedEffectDef.timedActiveEffectID) {
+                DFLog(this, "Effect removed was a Timed Active Effect.");
+                stateIdx = i;
+                type = managedEffectDef.type;
+                wasActiveEffect = true;
+                break;
+            } else if Equals(statusEffectID, managedEffectDef.lastingActiveEffectID) {
+                DFLog(this, "Effect removed was a Lasting Active Effect.");
+                stateIdx = i;
+                type = managedEffectDef.type;
+                wasActiveEffect = true;
+                break;
+            } else if Equals(statusEffectID, managedEffectDef.timedToleranceEffectID) ||
+                      Equals(statusEffectID, managedEffectDef.lastingToleranceEffectID) {
+                DFLog(this, "Effect removed was a Tolerance Effect.");
+                stateIdx = i;
+                type = managedEffectDef.type;
+                break;
+            }
+
+            i += 1;
+        }
+
+        if stateIdx == -1 { return; }
+
+        let stackCount: Int32 = 0;
+        let status: ref<StatusEffect> = StatusEffectHelper.GetStatusEffectByID(this.player, statusEffectID);
+        if IsDefined(status) {
+            stackCount = Cast<Int32>(status.GetStackCount());
+            DFLog(this, "The remaining stack count of this effect is now: " + ToString(stackCount));
+        }
+
+        if wasActiveEffect {
+            let delta: Int32 = ArraySize(this.managedEffectsState[stateIdx].activeEffectEnergyChanges) - stackCount;
+            DFLog(this, "Delta between applied count and state count is: " + ToString(delta));
+            let j: Int32 = 0;
+            while j < delta {
+                let energyToChange: Float = ArrayPop(this.managedEffectsState[stateIdx].activeEffectEnergyChanges);
+
+                let changeNeedValueProps: DFChangeNeedValueProps;
+
+                let uiFlags: DFNeedChangeUIFlags;
+                uiFlags.forceMomentaryUIDisplay = true;
+                uiFlags.instantUIChange = false;
+                uiFlags.forceBright = true;
+
+                changeNeedValueProps.uiFlags = uiFlags;
+
+                if DFGetHasEuphoria() && energyToChange > 0.0 {
+                    // If under Euphoria, instead of removing the amount, add it to the delayed need loss pool.
+                    // TODO - Make sure timeskip also does this
+                    // TODO - Euphoria should be utilizing Lasting effects, verify
+                    this.EnergySystem.currentDelayedNeedLoss -= energyToChange;
+                    DFLog(this, "Adding " + ToString(energyToChange) + " Energy change to the delayed need loss pool.");
+                } else {
+                    DFLog(this, "Changing Energy by: " + ToString(-energyToChange));
+                    this.EnergySystem.ChangeNeedValue(-energyToChange, changeNeedValueProps);
+                }
+                j += 1;
+            }
+
+            if ArraySize(this.managedEffectsState[stateIdx].activeEffectEnergyChanges) == 0 {
+                // Mutate state.
+                this.managedEffectsState[stateIdx].toleranceEffectCount = 0;
+                DFLog(this, "Because the stack count was 0, cleared the Tolerance effect count in state.");
+            }
+        } else {
+            // Mutate state.
+            this.managedEffectsState[stateIdx].toleranceEffectCount = stackCount;
+            DFLog(this, "Updated tolerance stack count in state.");
+        }
+
+        this.PrintManagedEffectsState();
+        this.DispatchAddictionManagedEffectRemoved(type);
+
+        //#if feature:addictions
+        this.UpdateManagedEffectVFX(true);
+        //#endif feature:addictions
+    }
+
+    public final func ClearAllManagedEffects(opt fromTimeskip: Bool) -> Void {
+        //DFProfile();
+        let energyToChange: Float;
+        let i: Int32 = 0;
+        while i < ArraySize(this.managedEffectsState) {
+            DFLog(this, "Checking managedEffectsState " + ToString(i));
+            if !fromTimeskip || Equals(this.managedEffectsState[i].effectMode, DFManagedEffectMode.Timed) {
+                let shouldNotifyAddictionSystem: Bool = false;
+                for activeEffectEnergyChange in this.managedEffectsState[i].activeEffectEnergyChanges {
+                    energyToChange += -activeEffectEnergyChange;
+                    shouldNotifyAddictionSystem = true;
+                }
+
+                // Mutate state.
+                ArrayClear(this.managedEffectsState[i].activeEffectEnergyChanges);
+                this.managedEffectsState[i].toleranceEffectCount = 0;
+
+                if shouldNotifyAddictionSystem {
+                    this.DispatchAddictionManagedEffectRemoved(this.managedEffectsState[i].type);
+                }
+            }
+
+            i += 1;
+        }
+
+        this.PrintManagedEffectsState();
+
+        if !fromTimeskip {
+            let props: DFChangeNeedValueProps;
+            let uiFlags: DFNeedChangeUIFlags;
+            uiFlags.forceMomentaryUIDisplay = true;
+            uiFlags.instantUIChange = false;
+            uiFlags.forceBright = true;
+            uiFlags.momentaryDisplayIgnoresSceneTier = true;
+            props.uiFlags = uiFlags;
+            this.EnergySystem.ChangeNeedValue(energyToChange, props);
+        }
+
+        this.ReconcileManagedStatusEffects();
+
+        //#if feature:addictions
+        this.UpdateManagedEffectVFX(true);
+        //#endif feature:addictions
+    }
+
+    public final func ClearManagedEffectOfTypeAndReturnEnergyToChange(type: DFManagedEffectType) -> Float {
+        //DFProfile();
+        let energyToChange: Float;
+        let i: Int32 = 0;
+        while i < ArraySize(this.managedEffectsState) {
+            if Equals(this.managedEffectsState[i].type, type) {
+                let shouldMutateState: Bool = false;
+                for activeEffectEnergyChange in this.managedEffectsState[i].activeEffectEnergyChanges {
+                    energyToChange += -activeEffectEnergyChange;
+                    shouldMutateState = true;
+                }
+
+                if shouldMutateState {
+                    // Mutate state.
+                    ArrayClear(this.managedEffectsState[i].activeEffectEnergyChanges);
+                    this.managedEffectsState[i].toleranceEffectCount = 0;
+                    this.DispatchAddictionManagedEffectRemoved(type);
+                }
+                break;
+            }
+
+            i += 1;
+        }
+
+        this.PrintManagedEffectsState();
+        this.ReconcileManagedStatusEffects();
+
+        //#if feature:addictions
+        this.UpdateManagedEffectVFX(true);
+        //#endif feature:addictions
+
+        return energyToChange;
+    }
+
+    public final func GetManagedEffectTotalStacksByType(type: DFManagedEffectType) -> Uint32 {
+        //DFProfile();
+        for managedEffect in this.managedEffectsState {
+            if Equals(type, managedEffect.type) {
+                return Cast<Uint32>(ArraySize(managedEffect.activeEffectEnergyChanges)) + Cast<Uint32>(managedEffect.toleranceEffectCount);
+            }
+        }
+
+        return 0u;
+    }
+
+    public final func GetManagedEffectActiveStacksByType(type: DFManagedEffectType) -> Uint32 {
+        //DFProfile();
+        for managedEffect in this.managedEffectsState {
+            if Equals(type, managedEffect.type) {
+                return Cast<Uint32>(ArraySize(managedEffect.activeEffectEnergyChanges));
+            }
+        }
+
+        return 0u;
+    }
+
+    public final func GetAllManagedEffectEuphoriaActiveStacks() -> Uint32 {
+        //DFProfile();
+        let stacks: Uint32;
+
+        for managedEffect in this.managedEffectsState {
+            let def: DFManagedEffectDefinition = this.GetManagedEffectDefinitionByType(managedEffect.type);
+            if def.contributesToEuphoria {
+                stacks += Cast<Uint32>(ArraySize(managedEffect.activeEffectEnergyChanges));
+            }
+        }
+
+        return stacks;
+    }
+
+    public final func GetManagedEffectToleranceStacksByType(type: DFManagedEffectType) -> Uint32 {
+        //DFProfile();
+        for managedEffect in this.managedEffectsState {
+            if Equals(type, managedEffect.type) {
+                return Cast<Uint32>(managedEffect.toleranceEffectCount);
+            }
+        }
+
+        return 0u;
+    }
+
+    public final func GetManagedEffectItemDefinitionByTag(itemRecordTag: CName) -> DFManagedEffectItemDefinition {
+        //DFProfile();
+        for def in this.managedEffectItemDefinitions {
+            if Equals(def.itemRecordTag, itemRecordTag) {
+                return def;
+            }
+        }
+
+        let emptyDefinition: DFManagedEffectItemDefinition;
+        return emptyDefinition;
+    }
+
+    private final func GetManagedEffectStackLimits(managedEffectDef: DFManagedEffectDefinition) -> DFManagedEffectStackLimits {
+        //DFProfile();
+        let limits: DFManagedEffectStackLimits;
+
+        //#if feature:addictions
+        let addictionSystem: ref<DFAddictionSystemBase> = this.GetAddictionSystemFromManagedEffectType(managedEffectDef.type);
+        if IsDefined(addictionSystem) && IsSystemEnabledAndRunning(addictionSystem) {
+            let addictionStage: Int32 = addictionSystem.GetAddictionStage();
+            limits.maxStacks = managedEffectDef.maxStacksPerAddictionStage[addictionStage];
+            limits.toleranceStacks = managedEffectDef.toleranceStacksPerAddictionStage[addictionStage];
+            return limits;
+        }
+        //#endif feature:addictions
+
+        // Caffeine and effects without an active addiction system use a fixed limit.
+        limits.maxStacks = managedEffectDef.maxStacks;
+        limits.toleranceStacks = 0;
+        return limits;
+    }
+
+    private final func GetManagedEffectStackLimitsByType(type: DFManagedEffectType) -> DFManagedEffectStackLimits {
+        //DFProfile();
+        for managedEffect in this.managedEffectsState {
+            if Equals(type, managedEffect.type) {
+                let managedEffectDef: DFManagedEffectDefinition = this.GetManagedEffectDefinitionByType(type);
+                return this.GetManagedEffectStackLimits(managedEffectDef);
+            }
+        }
+
+        let emptyLimits: DFManagedEffectStackLimits;
+        return emptyLimits;
+    }
+
+    public final func GetManagedEffectMaxStacksByType(type: DFManagedEffectType) -> Uint32 {
+        //DFProfile();
+        let limits: DFManagedEffectStackLimits = this.GetManagedEffectStackLimitsByType(type);
+        return Cast<Uint32>(limits.maxStacks);
+    }
+
+    public final func GetManagedEffectToleranceStacksAtThisAddictionStageByType(type: DFManagedEffectType) -> Uint32 {
+        //DFProfile();
+        let limits: DFManagedEffectStackLimits = this.GetManagedEffectStackLimitsByType(type);
+        return Cast<Uint32>(limits.toleranceStacks);
+    }
+
+    public final func GetManagedEffectActiveStacksAtThisAddictionStageByType(type: DFManagedEffectType) -> Uint32 {
+        //DFProfile();
+        let limits: DFManagedEffectStackLimits = this.GetManagedEffectStackLimitsByType(type);
+        let maxActiveStacks: Int32 = limits.maxStacks - limits.toleranceStacks;
+        return Cast<Uint32>(maxActiveStacks);
+    }
+
+    public final func OnManagedEffectReconciliationDebounceCallback() -> Void {
+        //DFProfile();
+        this.isReconcilingStatusEffects = false;
+
+        if this.repeatStatusEffectReconciliationOnComplete {
+            this.repeatStatusEffectReconciliationOnComplete = false;
+            this.ReconcileManagedStatusEffects();
+        }
+    }
+
+    //#if feature:nerve
+    //
+    //  Nerve - Overdose, Breathing and Managed Effects
+    //
+    public final func SetOverdoseState(inOverdose: Bool) -> Void {
+        //DFProfile();
+        this.playerInOverdose = inOverdose;
+        this.UpdateCriticalNeedEffects();
+    }
+
+    public final func StopOutOfBreathSFXIfBreathingFXPlaying() -> Void {
+        //DFProfile();
+        if this.playingOutOfBreathFX {
+            this.StopOutOfBreathSFX();
+        }
+    }
+
+    public final func GetManagedEffectsStateAtIndex(idx: Int32) -> DFManagedEffect {
+        //DFProfile();
+        return this.managedEffectsState[idx];
+    }
+
+    //
+    //  Critical Need Effects
+    //
+    private const let criticalNeedFXThreshold: Float = 10.0;
+    private let playingCriticalNeedFX: Bool = false;
+    private let updateCriticalNeedEffectsLock: RWLock;
+
+    public final func UpdateCriticalNeedEffects() -> Void {
+        //DFProfile();
+        RWLock.Acquire(this.updateCriticalNeedEffectsLock);
+        if this.GameStateService.IsValidGameState(this, true) {
+            let shouldPlayCriticalFX: Bool = false;
+            let nerveValue: Float = this.NerveSystem.GetNeedValue();
+
+            if this.Settings.nerveLossIsFatal && nerveValue <= this.criticalNeedFXThreshold && nerveValue != -1.0 {
+                shouldPlayCriticalFX = true;
+            }
+
+            if this.GetInOverdose() && nerveValue != -1.0 {
+                shouldPlayCriticalFX = true;
+            }
+
+            if shouldPlayCriticalFX {
+                this.PlayCriticalNeedEffects();
+            } else {
+                if this.playingCriticalNeedFX {
+                    this.StopCriticalNeedEffects();
+                }
+            }
+        } else {
+            if this.playingCriticalNeedFX {
+                this.StopCriticalNeedEffects();
+            }
+        }
+        RWLock.Release(this.updateCriticalNeedEffectsLock);
+    }
+
+    public final func PlayCriticalNeedEffects() -> Void {
+        //DFProfile();
+        if !this.playingCriticalNeedFX {
+            this.playingCriticalNeedFX = true;
+            this.AudioSystem.NotifyGameTone(n"InLowHealth");
+            this.PlayCriticalNeedVFX();
+        }
+    }
+
+    public final func StopCriticalNeedEffects(opt force: Bool) -> Void {
+        //DFProfile();
+        if this.playingCriticalNeedFX || force {
+            this.playingCriticalNeedFX = false;
+            this.AudioSystem.NotifyGameTone(n"InNormalHealth");
+            this.StopCriticalNeedVFX();
+        }
+    }
+
+    private final func PlayCriticalNeedVFX() -> Void {
+        //DFProfile();
+        if this.Settings.criticalNeedVFXEnabled {
+            GameObjectEffectHelper.StartEffectEvent(this.player, n"cool_perk_focused_state_fullscreen", false, null, false);
+        }
+    }
+
+    private final func StopCriticalNeedVFX() -> Void {
+        //DFProfile();
+        GameObjectEffectHelper.BreakEffectLoopEvent(this.player, n"cool_perk_focused_state_fullscreen");
+    }
+    //#endif feature:nerve
 
     //#if feature:addictions
     //
@@ -1697,142 +2548,10 @@ public final class DFPlayerStateService extends DFSystem {
         //DFProfile();
         return this.playerStateEffectsDurationUpdateIntervalInGameTimeSeconds;
     }
-    //#endif
-
-    public final func GetRemainingAddictionTreatmentDurationInGameTimeSeconds() -> Float {
-        //DFProfile();
-
-        //#if feature:addictions
-        return this.remainingAddictionTreatmentEffectDurationInGameTimeSeconds;
-        //#else
-        //return 0.0;
-        //#endif
-    }
-
-    public final func DispatchAddictionManagedEffectApplied(type: DFManagedEffectType, stackCount: Int32, activeEffectApplied: Bool) -> Void {
-        //DFProfile();
-        GameInstance.GetCallbackSystem().DispatchEvent(PlayerStateServiceAddictionManagedEffectAppliedEvent.Create(type, stackCount, activeEffectApplied));
-    }
-
-    public final func DispatchAddictionManagedEffectRemoved(type: DFManagedEffectType) -> Void {
-        //DFProfile();
-        GameInstance.GetCallbackSystem().DispatchEvent(PlayerStateServiceAddictionManagedEffectRemovedEvent.Create(type));
-    }
-
-    public final func HasEuphoria() -> Bool {
-        //DFProfile();
-        return DFGetHasEuphoria();
-    }
-
-    //#if feature:nerve
-    //
-    // Critical Need Effects
-    //
-    private const let criticalNeedFXThreshold: Float = 10.0;
-    private let playingCriticalNeedFX: Bool = false;
-    private let updateCriticalNeedEffectsLock: RWLock;
-
-    public final func UpdateCriticalNeedEffects() -> Void {
-        //DFProfile();
-        RWLock.Acquire(this.updateCriticalNeedEffectsLock);
-        if this.GameStateService.IsValidGameState(this, true) {
-            let shouldPlayCriticalFX: Bool = false;
-            let nerveValue: Float = this.NerveSystem.GetNeedValue();
-
-            if this.Settings.nerveLossIsFatal && nerveValue <= this.criticalNeedFXThreshold && nerveValue != -1.0 {
-                shouldPlayCriticalFX = true;
-            }
-
-            if this.GetInOverdose() && nerveValue != -1.0 {
-                shouldPlayCriticalFX = true;
-            }
-
-            if shouldPlayCriticalFX {
-                this.PlayCriticalNeedEffects();
-            } else {
-                if this.playingCriticalNeedFX {
-                    this.StopCriticalNeedEffects();
-                }
-            }
-        } else {
-            if this.playingCriticalNeedFX {
-                this.StopCriticalNeedEffects();
-            }
-        }
-        RWLock.Release(this.updateCriticalNeedEffectsLock);
-    }
-
-    public final func PlayCriticalNeedEffects() -> Void {
-        //DFProfile();
-        if !this.playingCriticalNeedFX {
-            this.playingCriticalNeedFX = true;
-            this.AudioSystem.NotifyGameTone(n"InLowHealth");
-            this.PlayCriticalNeedVFX();
-        }
-    }
-
-    public final func StopCriticalNeedEffects(opt force: Bool) -> Void {
-        //DFProfile();
-        if this.playingCriticalNeedFX || force {
-            this.playingCriticalNeedFX = false;
-            this.AudioSystem.NotifyGameTone(n"InNormalHealth");
-            this.StopCriticalNeedVFX();
-        }
-    }
-
-    private final func PlayCriticalNeedVFX() -> Void {
-        //DFProfile();
-        if this.Settings.criticalNeedVFXEnabled {
-            GameObjectEffectHelper.StartEffectEvent(this.player, n"cool_perk_focused_state_fullscreen", false, null, false);
-        }
-    }
-
-    private final func StopCriticalNeedVFX() -> Void {
-        //DFProfile();
-        GameObjectEffectHelper.BreakEffectLoopEvent(this.player, n"cool_perk_focused_state_fullscreen");
-    }
-    //#endif
 
     //
-    // Managed Effects
+    //  Addiction Managed Effects
     //
-    public final func GetManagedEffectsState() -> array<DFManagedEffect> {
-        //DFProfile();
-        return this.managedEffectsState;
-    }
-
-    //#if feature:nerve
-    public final func GetManagedEffectsStateAtIndex(idx: Int32) -> DFManagedEffect {
-        //DFProfile();
-        return this.managedEffectsState[idx];
-    }
-    //#endif
-
-    public final func GetManagedEffectByType(type: DFManagedEffectType) -> DFManagedEffect {
-        //DFProfile();
-        for managedEffect in this.managedEffectsState {
-            if Equals(type, managedEffect.type) {
-                return managedEffect;
-            }
-        }
-
-        let emptyEffect: DFManagedEffect;
-        return emptyEffect;
-    }
-
-    public final func GetManagedEffectDefinitionByType(type: DFManagedEffectType) -> DFManagedEffectDefinition {
-        //DFProfile();
-        for def in this.managedEffectDefinitions {
-            if Equals(type, def.type) {
-                return def;
-            }
-        }
-
-        let emptyDefinition: DFManagedEffectDefinition;
-        return emptyDefinition;
-    }
-
-    //#if feature:addictions
     public final func HandleAddictionProxyEffectApplied(type: DFAddictionProxyEffectType, id: TweakDBID, stackCount: Uint32) {
         //DFProfile();
         // Handle this as if an item of that type had been consumed.
@@ -1842,312 +2561,7 @@ public final class DFPlayerStateService extends DFSystem {
             this.HandleManagedConsumable(TweakDBInterface.GetItemRecord(t"Items.LowQualityAlcohol1"), true);
         }
     }
-    //#endif
 
-    public func OnItemConsumed(itemRecord: wref<Item_Record>, animateUI: Bool) -> Void {
-        //DFProfile();
-        if DFRunGuard(this) { return; }
-        if !this.GameStateService.IsValidGameState(this, true) { return; }
-        DFLog(this, "OnItemConsumed");
-
-        let itemTags: array<CName> = itemRecord.Tags();
-
-        //#if feature:addictions
-        if ArrayContains(itemTags, n"DarkFutureConsumableAddictionTreatmentDrug") {
-            this.OnAddictionTreatmentDrugConsumed();
-            return;
-        }
-        //#endif
-
-        if ArrayContains(itemTags, n"DarkFutureManagedConsumable") {
-            this.HandleManagedConsumable(itemRecord, animateUI);
-        }
-    }
-
-    public final func GetItemManagedEffectStateIndex(itemRecord: ref<Item_Record>) -> Int32 {
-        //DFProfile();
-        let itemTags: array<CName> = itemRecord.Tags();
-
-        let i: Int32 = 0;
-        while i < ArraySize(this.managedEffectsState) {
-            let def: DFManagedEffectDefinition = this.GetManagedEffectDefinitionByType(this.managedEffectsState[i].type);
-            if ArrayContains(itemTags, def.itemRecordTag) {
-                return i;
-            }
-            i += 1;
-        }
-
-        return -1;
-    }
-
-    public final func GetItemManagedEffectDefinition(itemRecord: ref<Item_Record>) -> DFManagedEffectItemDefinition {
-        //DFProfile();
-        let itemTags: array<CName> = itemRecord.Tags();
-
-        let i: Int32 = 0;
-        while i < ArraySize(this.managedEffectItemDefinitions) {
-            if ArrayContains(itemTags, this.managedEffectItemDefinitions[i].itemRecordTag) {
-                return this.managedEffectItemDefinitions[i];
-            }
-            i += 1;
-        }
-
-        let invalidDef: DFManagedEffectItemDefinition;
-        return invalidDef;
-    }
-
-    public final func ManagedConsumablePipeline(itemRecord: ref<Item_Record>, opt overrideWithMaxStackApplication: Bool) -> DFManagedEffectPipelineResult {
-        //DFProfile();
-        let pipelineResult: DFManagedEffectPipelineResult;
-
-        // Find this item's managed effect in state.
-        let managedEffectStateIdx: Int32 = this.GetItemManagedEffectStateIndex(itemRecord);
-        pipelineResult.managedEffectStateIndex = managedEffectStateIdx;
-        if managedEffectStateIdx == -1 { return pipelineResult; }
-
-        let managedEffect: DFManagedEffect = this.managedEffectsState[managedEffectStateIdx];
-        let managedEffectDef: DFManagedEffectDefinition = this.GetManagedEffectDefinitionByType(managedEffect.type);
-
-        pipelineResult.type = managedEffect.type;
-
-        // Find this item's managed effect item definition.
-        let managedEffectItemDef: DFManagedEffectItemDefinition = this.GetItemManagedEffectDefinition(itemRecord);
-        pipelineResult.managedEffectItemDef = managedEffectItemDef;
-        if Equals(managedEffectItemDef.itemRecordTag, n"") { return pipelineResult; }
-
-        // Determine the max stacks that can be applied, and the tolerance at this addiction stage (if applicable).
-        let stackLimits: DFManagedEffectStackLimits = this.GetManagedEffectStackLimits(managedEffectDef);
-        let maxStacksAllowed: Int32 = stackLimits.maxStacks;
-        let toleranceStacksAtThisStage: Int32 = stackLimits.toleranceStacks;
-        DFLog(this, "maxStacksAllowed: " + ToString(maxStacksAllowed) + ", toleranceStacksAtThisStage: " + ToString(toleranceStacksAtThisStage));
-
-        // How many are already applied?
-        let currentlyAppliedTotalStackCount: Int32 = Cast<Int32>(this.GetManagedEffectTotalStacksByType(managedEffect.type));
-        let currentlyAppliedToleranceCount: Int32 = Cast<Int32>(this.GetManagedEffectToleranceStacksByType(managedEffect.type));
-
-        let toleranceRemaining: Int32 = Max(toleranceStacksAtThisStage - currentlyAppliedToleranceCount, 0);
-        DFLog(this, "currentlyAppliedTotalStackCount: " + ToString(currentlyAppliedTotalStackCount) + ", toleranceRemaining: " + ToString(toleranceRemaining));
-
-        // If there is room, apply stacks. If it would exceed the max, trigger a negative side effect.
-
-        // Special case handling - Return a result that would max out this application.
-        if overrideWithMaxStackApplication {
-            let maxActiveStacks: Int32 = maxStacksAllowed - toleranceStacksAtThisStage;
-            let activeRemaining: Int32 = Max(maxActiveStacks - Cast<Int32>(this.GetManagedEffectActiveStacksByType(managedEffect.type)), 0);
-
-            pipelineResult.toleranceStacksToApply = toleranceRemaining;
-            pipelineResult.activeStacksToApply = activeRemaining;
-            pipelineResult.triggerExcessStackEffect = false;
-            return pipelineResult;
-        }
-
-        // How many stacks would this item apply?
-        let stacksToApplyBeforeTolerance: Int32 = 0;
-        if Equals(managedEffectItemDef.stackCountDef.mode, DFManagedEffectStackCountMode.Specific) {
-            stacksToApplyBeforeTolerance = managedEffectItemDef.stackCountDef.countToApply;
-
-        } else if Equals(managedEffectItemDef.stackCountDef.mode, DFManagedEffectStackCountMode.Random) {
-            stacksToApplyBeforeTolerance = RandRangeInclusive(managedEffectItemDef.stackCountDef.countToApply, managedEffectItemDef.stackCountDef.countToApplyMax);
-        }
-
-        DFLog(this, "stacksToApplyBeforeTolerance: " + ToString(stacksToApplyBeforeTolerance));
-
-        if stacksToApplyBeforeTolerance > 0 {
-            // Apply the effect.
-            // Tolerance takes away from the stacks to apply.
-            let stacksToApplyAfterTolerance: Int32 = Max(stacksToApplyBeforeTolerance - toleranceRemaining, 0);
-            let stacksToApplyAfterToleranceUnclamped: Int32 = stacksToApplyBeforeTolerance - toleranceRemaining;
-            let toleranceStacksToApply: Int32 = stacksToApplyBeforeTolerance - stacksToApplyAfterTolerance;
-
-            DFLog(this, "stacksToApply (after Tolerance): " + ToString(stacksToApplyAfterTolerance));
-
-            if toleranceStacksToApply > 0 {
-                pipelineResult.toleranceStacksToApply = toleranceStacksToApply;
-                currentlyAppliedTotalStackCount += toleranceStacksToApply;
-            }
-
-            let stacksToApplyAfterActive: Int32 = 0;
-            let stacksAvailable: Int32 = Max(maxStacksAllowed - currentlyAppliedTotalStackCount, 0);
-            if stacksToApplyAfterToleranceUnclamped > 0 {
-                stacksToApplyAfterActive = Max(stacksToApplyAfterToleranceUnclamped - stacksAvailable, 0);
-                let activeStacksToApply: Int32 = stacksToApplyAfterToleranceUnclamped - stacksToApplyAfterActive;
-
-                if activeStacksToApply > 0 {
-                    pipelineResult.activeStacksToApply = activeStacksToApply;
-                }
-            }
-
-            DFLog(this, "stacksToApply (after Active): " + ToString(stacksToApplyAfterActive));
-
-            //#if feature:cyberware
-            // Cyberware bonus.
-            if Equals(managedEffect.type, DFManagedEffectType.Narcotic) && stacksAvailable > 0 {
-                stacksToApplyAfterActive -= DFCyberwareService.Get().GetNarcoticExcessStacksAllowedBonus();
-            }
-            //#endif
-
-            if stacksToApplyAfterActive > 0 {
-                pipelineResult.triggerExcessStackEffect = true;
-            }
-        }
-
-        return pipelineResult;
-    }
-
-    public final func HandleManagedConsumable(itemRecord: ref<Item_Record>, animateUI: Bool, opt suppressExcessStackEffect: Bool, opt overridePipeline: DFManagedEffectPipelineResult) -> Void {
-        //DFProfile();
-        let pipelineResult: DFManagedEffectPipelineResult;
-
-        if !IsDefined(itemRecord) { return; }
-
-        let hasPipelineOverride: Bool = NotEquals(overridePipeline.managedEffectItemDef.itemRecordTag, n"");
-        if hasPipelineOverride {
-            // Allows injecting custom results for special circumstances (like the Dum Dum Black Lace inhaler scene.)
-            pipelineResult = overridePipeline;
-        } else {
-            pipelineResult = this.ManagedConsumablePipeline(itemRecord);
-        }
-
-        if pipelineResult.managedEffectStateIndex == -1 || Equals(pipelineResult.managedEffectItemDef.itemRecordTag, n"") { return; }
-
-        let totalStacksApplied: Int32 = 0;
-        let type: DFManagedEffectType = this.managedEffectsState[pipelineResult.managedEffectStateIndex].type;
-
-        if pipelineResult.toleranceStacksToApply > 0 {
-            // Mutate state.
-            this.managedEffectsState[pipelineResult.managedEffectStateIndex].toleranceEffectCount += pipelineResult.toleranceStacksToApply;
-            totalStacksApplied += pipelineResult.toleranceStacksToApply;
-        }
-
-        if pipelineResult.activeStacksToApply > 0 && NotEquals(pipelineResult.managedEffectItemDef.itemRecordTag, n"") {
-            // Mutate state.
-            this.ApplyManagedEffectStacks(type, pipelineResult.managedEffectItemDef, pipelineResult.managedEffectStateIndex, pipelineResult.activeStacksToApply, animateUI);
-            totalStacksApplied += pipelineResult.activeStacksToApply;
-        }
-
-        if totalStacksApplied > 0 {
-            // If anything was applied, let the Addiction System know.
-            this.DispatchAddictionManagedEffectApplied(type, totalStacksApplied, pipelineResult.activeStacksToApply > 0);
-
-            // If at least one stack was applied, apply any additional debuff status effects now.
-            // They are not added or removed in the same way during status effect reconciliation.
-            let managedEffectDef: DFManagedEffectDefinition = this.GetManagedEffectDefinitionByType(type);
-            if Equals(this.managedEffectsState[pipelineResult.managedEffectStateIndex].effectMode, DFManagedEffectMode.Timed) {
-                if NotEquals(managedEffectDef.timedAdditionalDebuffID, t"") {
-                    StatusEffectHelper.ApplyStatusEffect(this.player, managedEffectDef.timedAdditionalDebuffID);
-                }
-            } else if Equals(this.managedEffectsState[pipelineResult.managedEffectStateIndex].effectMode, DFManagedEffectMode.Lasting) {
-                if NotEquals(managedEffectDef.lastingAdditionalDebuffID, t"") {
-                    StatusEffectHelper.ApplyStatusEffect(this.player, managedEffectDef.lastingAdditionalDebuffID);
-                }
-            }
-        }
-
-        if pipelineResult.triggerExcessStackEffect && !suppressExcessStackEffect {
-            this.TriggerExcessStackEffect(type, pipelineResult.managedEffectItemDef.excessStackDef);
-        }
-
-        this.PrintManagedEffectsState();
-        this.ReconcileManagedStatusEffects();
-    }
-
-    private final func PrintManagedEffectsState() -> Void {
-        //DFProfile();
-        DFLog(this, "===========================================================");
-        DFLog(this, "New Managed Effects State");
-        DFLog(this, "===========================================================");
-        for managedEffect in this.managedEffectsState {
-            DFLog(this, "    -");
-            DFLog(this, "    Type: " + ToString(managedEffect.type));
-            DFLog(this, "    -------------------------------------------------------");
-            DFLog(this, "    effectMode: " + ToString(managedEffect.effectMode));
-            DFLog(this, "    activeEffectEnergyChanges: " + ToString(managedEffect.activeEffectEnergyChanges));
-            DFLog(this, "    toleranceEffectCount: " + ToString(managedEffect.toleranceEffectCount));
-        }
-    }
-
-    public final func GetEnergyChangePerActiveStack(type: DFManagedEffectType, itemDef: DFManagedEffectItemDefinition) -> Float {
-        //DFProfile();
-        let energyToChange: Float = itemDef.energyChangeWhileActive;
-
-        //#if feature:cyberware
-        // Cyberware bonus.
-        if Equals(type, DFManagedEffectType.Alcohol) {
-            energyToChange += DFCyberwareService.Get().GetAlcoholEnergyLossBonus();
-        }
-        //#endif
-
-        return energyToChange;
-    }
-
-    private final func ApplyManagedEffectStacks(type: DFManagedEffectType, itemDef: DFManagedEffectItemDefinition, stateIdx: Int32, stacksToApply: Int32, animateUI: Bool) -> Void {
-        //DFProfile();
-        let j: Int32 = 0;
-        while j < stacksToApply {
-            let energyToChange: Float = this.GetEnergyChangePerActiveStack(type, itemDef);
-
-            // Handle if the Energy change would exceed the min or the max.
-            let energyValue: Float = this.EnergySystem.GetNeedValue();
-            if energyValue + energyToChange > 100.0 {
-                energyToChange = 100.0 - energyValue;
-            } else if energyValue + energyToChange < 0.0 {
-                energyToChange = -energyValue;
-            }
-
-            // Actually change Needs.
-            let props: DFChangeNeedValueProps;
-            let uiFlags: DFNeedChangeUIFlags;
-            uiFlags.forceMomentaryUIDisplay = true;
-            uiFlags.instantUIChange = !animateUI;
-            uiFlags.forceBright = true;
-            uiFlags.momentaryDisplayIgnoresSceneTier = true;
-            props.uiFlags = uiFlags;
-            this.EnergySystem.ChangeNeedValue(energyToChange, props);
-
-            //#if feature:nerve
-            let nerveToChange: Float = itemDef.nerveChangeWhenApplied;
-            if nerveToChange > 0.0 {
-                this.NerveSystem.ChangeNeedValue(nerveToChange, props);
-            }
-            //#endif
-
-            // Mutate state.
-            ArrayPush(this.managedEffectsState[stateIdx].activeEffectEnergyChanges, energyToChange);
-
-            j += 1;
-        }
-
-        //#if feature:addictions
-        this.UpdateManagedEffectVFX(true);
-        //#endif
-    }
-
-    private final func TriggerExcessStackEffect(type: DFManagedEffectType, excessStackDef: DFManagedEffectExcessStackDef) -> Void {
-        //DFProfile();
-        if Equals(excessStackDef.excessStackItemActionType, DFManagedEffectExcessStackItemActionType.None) {
-            let notificationEvent: ref<UIInGameNotificationEvent> = new UIInGameNotificationEvent();
-            notificationEvent.m_notificationType = UIInGameNotificationType.GenericNotification;
-            notificationEvent.m_title = GetLocalizedTextByKey(n"DarkFutureMaxStacksNotification");
-            notificationEvent.m_overrideCurrentNotification = true;
-
-            GameInstance.GetUISystem(GetGameInstance()).QueueEvent(notificationEvent);
-            return;
-        }
-
-        //#if feature:addictions
-        let addictionSystem: ref<DFAddictionSystemBase> = this.GetAddictionSystemFromManagedEffectType(type);
-        if !IsDefined(addictionSystem) || !IsSystemEnabledAndRunning(addictionSystem) { return; }
-
-        if Equals(excessStackDef.excessStackItemActionType, DFManagedEffectExcessStackItemActionType.Alcohol) {
-            this.TriggerAlcoholExcessStackEffect();
-
-        } else if Equals(excessStackDef.excessStackItemActionType, DFManagedEffectExcessStackItemActionType.Narcotic) {
-            this.TriggerNarcoticExcessStackEffect();
-        }
-        //#endif
-    }
-
-    //#if feature:addictions
     private final func TriggerAlcoholExcessStackEffect() -> Void {
         //DFProfile();
         // Hydration and Nutrition loss, vomiting.
@@ -2180,143 +2594,7 @@ public final class DFPlayerStateService extends DFSystem {
 
         this.NerveSystem.SetOverdoseBehavior(true, this.GetManagedEffectTotalStacksByType(DFManagedEffectType.Narcotic));
     }
-    //#endif
 
-    private final func ReconcileManagedStatusEffects() -> Void {
-        //DFProfile();
-        // Ensures that the State and the actual applied Status Effects match.
-        // Also performs the swap between Timed and Lasting effects.
-        if this.isReconcilingStatusEffects {
-            this.repeatStatusEffectReconciliationOnComplete = true;
-            return;
-        }
-
-        this.isReconcilingStatusEffects = true;
-
-        let i: Int32 = 0;
-        while i < ArraySize(this.managedEffectsState) {
-            let managedEffectDef: DFManagedEffectDefinition = this.GetManagedEffectDefinitionByType(this.managedEffectsState[i].type);
-            let stateActiveEffectCount: Int32 = ArraySize(this.managedEffectsState[i].activeEffectEnergyChanges);
-            let stateToleranceEffectCount: Int32 = this.managedEffectsState[i].toleranceEffectCount;
-
-            let realActiveEffectCount: Int32 = 0;
-            let realToleranceEffectCount: Int32 = 0;
-
-            let activeEffectID: TweakDBID;
-            let toleranceEffectID: TweakDBID;
-            if Equals(this.managedEffectsState[i].effectMode, DFManagedEffectMode.Timed) {
-                activeEffectID = managedEffectDef.timedActiveEffectID;
-                toleranceEffectID = managedEffectDef.timedToleranceEffectID;
-
-            } else if Equals(this.managedEffectsState[i].effectMode, DFManagedEffectMode.Lasting) {
-                activeEffectID = managedEffectDef.lastingActiveEffectID;
-                toleranceEffectID = managedEffectDef.lastingToleranceEffectID;
-            }
-
-            // Clear any real effects of an incorrect mode.
-            if Equals(this.managedEffectsState[i].effectMode, DFManagedEffectMode.Timed) {
-                let lastingActiveEffectStatus: ref<StatusEffect> = StatusEffectHelper.GetStatusEffectByID(this.player, managedEffectDef.lastingActiveEffectID);
-                if IsDefined(lastingActiveEffectStatus) {
-                    StatusEffectHelper.RemoveStatusEffect(this.player, managedEffectDef.lastingActiveEffectID, lastingActiveEffectStatus.GetStackCount());
-                }
-
-                let lastingToleranceEffectStatus: ref<StatusEffect> = StatusEffectHelper.GetStatusEffectByID(this.player, managedEffectDef.lastingToleranceEffectID);
-                if IsDefined(lastingToleranceEffectStatus) {
-                    StatusEffectHelper.RemoveStatusEffect(this.player, managedEffectDef.lastingToleranceEffectID, lastingToleranceEffectStatus.GetStackCount());
-                }
-
-            } else if Equals(this.managedEffectsState[i].effectMode, DFManagedEffectMode.Lasting) {
-                let timedActiveEffectStatus: ref<StatusEffect> = StatusEffectHelper.GetStatusEffectByID(this.player, managedEffectDef.timedActiveEffectID);
-                if IsDefined(timedActiveEffectStatus) {
-                    StatusEffectHelper.RemoveStatusEffect(this.player, managedEffectDef.timedActiveEffectID, timedActiveEffectStatus.GetStackCount());
-                }
-
-                let timedToleranceEffectStatus: ref<StatusEffect> = StatusEffectHelper.GetStatusEffectByID(this.player, managedEffectDef.timedToleranceEffectID);
-                if IsDefined(timedToleranceEffectStatus) {
-                    StatusEffectHelper.RemoveStatusEffect(this.player, managedEffectDef.timedToleranceEffectID, timedToleranceEffectStatus.GetStackCount());
-                }
-            }
-
-            // Store the counts for the correct and applied active effects.
-            let realActiveEffect: ref<StatusEffect> = StatusEffectHelper.GetStatusEffectByID(this.player, activeEffectID);
-            if IsDefined(realActiveEffect) {
-                realActiveEffectCount = Cast<Int32>(realActiveEffect.GetStackCount());
-            }
-
-            let realToleranceEffect: ref<StatusEffect> = StatusEffectHelper.GetStatusEffectByID(this.player, toleranceEffectID);
-            if IsDefined(realToleranceEffect) {
-                realToleranceEffectCount = Cast<Int32>(realToleranceEffect.GetStackCount());
-            }
-
-            if stateActiveEffectCount > 0 {
-                // If State Active Effect count is greater than 0, Tolerance effects should not be active.
-                if realToleranceEffectCount > 0 {
-                    // Nuke them.
-                    StatusEffectHelper.RemoveStatusEffect(this.player, toleranceEffectID, Cast<Uint32>(realToleranceEffectCount));
-                }
-
-                // Ensure that the number of State Active Effects and real Active Effects match.
-                if stateActiveEffectCount != realActiveEffectCount {
-                    if realActiveEffectCount > 0 {
-                        // Nuke them.
-                        StatusEffectHelper.RemoveStatusEffect(this.player, activeEffectID, Cast<Uint32>(realActiveEffectCount));
-                    }
-
-                    // Re-apply all.
-                    let j: Int32 = 0;
-                    while j < ArraySize(this.managedEffectsState[i].activeEffectEnergyChanges) {
-                        StatusEffectHelper.ApplyStatusEffect(this.player, activeEffectID);
-                        j += 1;
-                    }
-                }
-
-            } else {
-                // If State Active Effect Count is 0, we should not have any Active effects.
-                if realActiveEffectCount > 0 {
-                    // Nuke them.
-                    StatusEffectHelper.RemoveStatusEffect(this.player, activeEffectID, Cast<Uint32>(realActiveEffectCount));
-                }
-
-                if stateToleranceEffectCount != realToleranceEffectCount {
-                    if realToleranceEffectCount > 0 {
-                        // Nuke them.
-                        StatusEffectHelper.RemoveStatusEffect(this.player, toleranceEffectID, Cast<Uint32>(realToleranceEffectCount));
-                    }
-
-                    // Re-apply all.
-                    let k: Int32 = 0;
-                    while k < this.managedEffectsState[i].toleranceEffectCount {
-                        StatusEffectHelper.ApplyStatusEffect(this.player, toleranceEffectID);
-                        k += 1;
-                    }
-                }
-            }
-
-            i += 1;
-        }
-
-        this.RegisterManagedEffectReconciliationDebounceDelayCallback();
-    }
-
-    //#if feature:biocorruption
-    public final func SwitchManagedEffectModeOfType(mode: DFManagedEffectMode, type: DFManagedEffectType, opt skipStatusEffectReconcile: Bool) -> Void {
-        //DFProfile();
-        let i: Int32 = 0;
-        while i < ArraySize(this.managedEffectsState) {
-            if Equals(type, this.managedEffectsState[i].type) {
-                this.managedEffectsState[i].effectMode = mode;
-                break;
-            }
-            i += 1;
-        }
-
-        if !skipStatusEffectReconcile {
-            this.ReconcileManagedStatusEffects();
-        }
-    }
-    //#endif
-
-    //#if feature:addictions
     public final func GetAddictionSystemFromManagedEffectType(type: DFManagedEffectType) -> ref<DFAddictionSystemBase> {
         //DFProfile();
         if Equals(type, DFManagedEffectType.Alcohol) {
@@ -2346,311 +2624,10 @@ public final class DFPlayerStateService extends DFSystem {
 
         this.ReconcileManagedStatusEffects();
     }
-    //#endif
 
-    public final func OnManagedEffectRemoved(evt: ref<RemoveStatusEffect>) -> Void {
-        //DFProfile();
-        if DFRunGuard(this) { return; }
-        if this.isReconcilingStatusEffects { return; }
-        if this.EnergySystem.isSkippingTime { return; }
-
-        let realStatusEffect: ref<StatusEffect_Record> = evt.staticData;
-        let realStatusID: TweakDBID = realStatusEffect.GetID();
-
-        this.OnManagedEffectRemovedImpl(realStatusID);
-    }
-
-    private final func OnManagedEffectRemovedImpl(statusEffectID: TweakDBID) {
-        //DFProfile();
-        let stateIdx: Int32 = -1;
-        let wasActiveEffect: Bool = false;
-        let type: DFManagedEffectType;
-
-        // Match this status effect to a Managed Effect.
-        let i: Int32 = 0;
-        while i < ArraySize(this.managedEffectsState) {
-            let managedEffectDef: DFManagedEffectDefinition = this.GetManagedEffectDefinitionByType(this.managedEffectsState[i].type);
-            if Equals(statusEffectID, managedEffectDef.timedActiveEffectID) {
-                DFLog(this, "Effect removed was a Timed Active Effect.");
-                stateIdx = i;
-                type = managedEffectDef.type;
-                wasActiveEffect = true;
-                break;
-            } else if Equals(statusEffectID, managedEffectDef.lastingActiveEffectID) {
-                DFLog(this, "Effect removed was a Lasting Active Effect.");
-                stateIdx = i;
-                type = managedEffectDef.type;
-                wasActiveEffect = true;
-                break;
-            } else if Equals(statusEffectID, managedEffectDef.timedToleranceEffectID) ||
-                      Equals(statusEffectID, managedEffectDef.lastingToleranceEffectID) {
-                DFLog(this, "Effect removed was a Tolerance Effect.");
-                stateIdx = i;
-                type = managedEffectDef.type;
-                break;
-            }
-
-            i += 1;
-        }
-
-        if stateIdx == -1 { return; }
-
-        let stackCount: Int32 = 0;
-        let status: ref<StatusEffect> = StatusEffectHelper.GetStatusEffectByID(this.player, statusEffectID);
-        if IsDefined(status) {
-            stackCount = Cast<Int32>(status.GetStackCount());
-            DFLog(this, "The remaining stack count of this effect is now: " + ToString(stackCount));
-        }
-
-        if wasActiveEffect {
-            let delta: Int32 = ArraySize(this.managedEffectsState[stateIdx].activeEffectEnergyChanges) - stackCount;
-            DFLog(this, "Delta between applied count and state count is: " + ToString(delta));
-            let j: Int32 = 0;
-            while j < delta {
-                let energyToChange: Float = ArrayPop(this.managedEffectsState[stateIdx].activeEffectEnergyChanges);
-
-                let changeNeedValueProps: DFChangeNeedValueProps;
-
-                let uiFlags: DFNeedChangeUIFlags;
-                uiFlags.forceMomentaryUIDisplay = true;
-                uiFlags.instantUIChange = false;
-                uiFlags.forceBright = true;
-
-                changeNeedValueProps.uiFlags = uiFlags;
-
-                if DFGetHasEuphoria() && energyToChange > 0.0 {
-                    // If under Euphoria, instead of removing the amount, add it to the delayed need loss pool.
-                    // TODO - Make sure timeskip also does this
-                    // TODO - Euphoria should be utilizing Lasting effects, verify
-                    this.EnergySystem.currentDelayedNeedLoss -= energyToChange;
-                    DFLog(this, "Adding " + ToString(energyToChange) + " Energy change to the delayed need loss pool.");
-                } else {
-                    DFLog(this, "Changing Energy by: " + ToString(-energyToChange));
-                    this.EnergySystem.ChangeNeedValue(-energyToChange, changeNeedValueProps);
-                }
-                j += 1;
-            }
-
-            if ArraySize(this.managedEffectsState[stateIdx].activeEffectEnergyChanges) == 0 {
-                // Mutate state.
-                this.managedEffectsState[stateIdx].toleranceEffectCount = 0;
-                DFLog(this, "Because the stack count was 0, cleared the Tolerance effect count in state.");
-            }
-        } else {
-            // Mutate state.
-            this.managedEffectsState[stateIdx].toleranceEffectCount = stackCount;
-            DFLog(this, "Updated tolerance stack count in state.");
-        }
-
-        this.PrintManagedEffectsState();
-        this.DispatchAddictionManagedEffectRemoved(type);
-
-        //#if feature:addictions
-        this.UpdateManagedEffectVFX(true);
-        //#endif
-    }
-
-    public final func ClearAllManagedEffects(opt fromTimeskip: Bool) -> Void {
-        //DFProfile();
-        let energyToChange: Float;
-        let i: Int32 = 0;
-        while i < ArraySize(this.managedEffectsState) {
-            DFLog(this, "Checking managedEffectsState " + ToString(i));
-            if !fromTimeskip || Equals(this.managedEffectsState[i].effectMode, DFManagedEffectMode.Timed) {
-                let shouldNotifyAddictionSystem: Bool = false;
-                for activeEffectEnergyChange in this.managedEffectsState[i].activeEffectEnergyChanges {
-                    energyToChange += -activeEffectEnergyChange;
-                    shouldNotifyAddictionSystem = true;
-                }
-
-                // Mutate state.
-                ArrayClear(this.managedEffectsState[i].activeEffectEnergyChanges);
-                this.managedEffectsState[i].toleranceEffectCount = 0;
-
-                if shouldNotifyAddictionSystem {
-                    this.DispatchAddictionManagedEffectRemoved(this.managedEffectsState[i].type);
-                }
-            }
-
-            i += 1;
-        }
-
-        this.PrintManagedEffectsState();
-
-        if !fromTimeskip {
-            let props: DFChangeNeedValueProps;
-            let uiFlags: DFNeedChangeUIFlags;
-            uiFlags.forceMomentaryUIDisplay = true;
-            uiFlags.instantUIChange = false;
-            uiFlags.forceBright = true;
-            uiFlags.momentaryDisplayIgnoresSceneTier = true;
-            props.uiFlags = uiFlags;
-            this.EnergySystem.ChangeNeedValue(energyToChange, props);
-        }
-
-        this.ReconcileManagedStatusEffects();
-
-        //#if feature:addictions
-        this.UpdateManagedEffectVFX(true);
-        //#endif
-    }
-
-    public final func ClearManagedEffectOfTypeAndReturnEnergyToChange(type: DFManagedEffectType) -> Float {
-        //DFProfile();
-        let energyToChange: Float;
-        let i: Int32 = 0;
-        while i < ArraySize(this.managedEffectsState) {
-            if Equals(this.managedEffectsState[i].type, type) {
-                let shouldMutateState: Bool = false;
-                for activeEffectEnergyChange in this.managedEffectsState[i].activeEffectEnergyChanges {
-                    energyToChange += -activeEffectEnergyChange;
-                    shouldMutateState = true;
-                }
-
-                if shouldMutateState {
-                    // Mutate state.
-                    ArrayClear(this.managedEffectsState[i].activeEffectEnergyChanges);
-                    this.managedEffectsState[i].toleranceEffectCount = 0;
-                    this.DispatchAddictionManagedEffectRemoved(type);
-                }
-                break;
-            }
-
-            i += 1;
-        }
-
-        this.PrintManagedEffectsState();
-        this.ReconcileManagedStatusEffects();
-
-        //#if feature:addictions
-        this.UpdateManagedEffectVFX(true);
-        //#endif
-
-        return energyToChange;
-    }
-
-    public final func GetManagedEffectTotalStacksByType(type: DFManagedEffectType) -> Uint32 {
-        //DFProfile();
-        for managedEffect in this.managedEffectsState {
-            if Equals(type, managedEffect.type) {
-                return Cast<Uint32>(ArraySize(managedEffect.activeEffectEnergyChanges)) + Cast<Uint32>(managedEffect.toleranceEffectCount);
-            }
-        }
-
-        return 0u;
-    }
-
-    public final func GetManagedEffectActiveStacksByType(type: DFManagedEffectType) -> Uint32 {
-        //DFProfile();
-        for managedEffect in this.managedEffectsState {
-            if Equals(type, managedEffect.type) {
-                return Cast<Uint32>(ArraySize(managedEffect.activeEffectEnergyChanges));
-            }
-        }
-
-        return 0u;
-    }
-
-    public final func GetAllManagedEffectEuphoriaActiveStacks() -> Uint32 {
-        //DFProfile();
-        let stacks: Uint32;
-
-        for managedEffect in this.managedEffectsState {
-            let def: DFManagedEffectDefinition = this.GetManagedEffectDefinitionByType(managedEffect.type);
-            if def.contributesToEuphoria {
-                stacks += Cast<Uint32>(ArraySize(managedEffect.activeEffectEnergyChanges));
-            }
-        }
-
-        return stacks;
-    }
-
-    public final func GetManagedEffectToleranceStacksByType(type: DFManagedEffectType) -> Uint32 {
-        //DFProfile();
-        for managedEffect in this.managedEffectsState {
-            if Equals(type, managedEffect.type) {
-                return Cast<Uint32>(managedEffect.toleranceEffectCount);
-            }
-        }
-
-        return 0u;
-    }
-
-    public final func GetManagedEffectItemDefinitionByTag(itemRecordTag: CName) -> DFManagedEffectItemDefinition {
-        //DFProfile();
-        for def in this.managedEffectItemDefinitions {
-            if Equals(def.itemRecordTag, itemRecordTag) {
-                return def;
-            }
-        }
-
-        let emptyDefinition: DFManagedEffectItemDefinition;
-        return emptyDefinition;
-    }
-
-    private final func GetManagedEffectStackLimits(managedEffectDef: DFManagedEffectDefinition) -> DFManagedEffectStackLimits {
-        //DFProfile();
-        let limits: DFManagedEffectStackLimits;
-
-        //#if feature:addictions
-        let addictionSystem: ref<DFAddictionSystemBase> = this.GetAddictionSystemFromManagedEffectType(managedEffectDef.type);
-        if IsDefined(addictionSystem) && IsSystemEnabledAndRunning(addictionSystem) {
-            let addictionStage: Int32 = addictionSystem.GetAddictionStage();
-            limits.maxStacks = managedEffectDef.maxStacksPerAddictionStage[addictionStage];
-            limits.toleranceStacks = managedEffectDef.toleranceStacksPerAddictionStage[addictionStage];
-            return limits;
-        }
-        //#endif
-
-        // Caffeine and effects without an active addiction system use a fixed limit.
-        limits.maxStacks = managedEffectDef.maxStacks;
-        limits.toleranceStacks = 0;
-        return limits;
-    }
-
-    private final func GetManagedEffectStackLimitsByType(type: DFManagedEffectType) -> DFManagedEffectStackLimits {
-        //DFProfile();
-        for managedEffect in this.managedEffectsState {
-            if Equals(type, managedEffect.type) {
-                let managedEffectDef: DFManagedEffectDefinition = this.GetManagedEffectDefinitionByType(type);
-                return this.GetManagedEffectStackLimits(managedEffectDef);
-            }
-        }
-
-        let emptyLimits: DFManagedEffectStackLimits;
-        return emptyLimits;
-    }
-
-    public final func GetManagedEffectMaxStacksByType(type: DFManagedEffectType) -> Uint32 {
-        //DFProfile();
-        let limits: DFManagedEffectStackLimits = this.GetManagedEffectStackLimitsByType(type);
-        return Cast<Uint32>(limits.maxStacks);
-    }
-
-    public final func GetManagedEffectToleranceStacksAtThisAddictionStageByType(type: DFManagedEffectType) -> Uint32 {
-        //DFProfile();
-        let limits: DFManagedEffectStackLimits = this.GetManagedEffectStackLimitsByType(type);
-        return Cast<Uint32>(limits.toleranceStacks);
-    }
-
-    public final func GetManagedEffectActiveStacksAtThisAddictionStageByType(type: DFManagedEffectType) -> Uint32 {
-        //DFProfile();
-        let limits: DFManagedEffectStackLimits = this.GetManagedEffectStackLimitsByType(type);
-        let maxActiveStacks: Int32 = limits.maxStacks - limits.toleranceStacks;
-        return Cast<Uint32>(maxActiveStacks);
-    }
-
-    public final func OnManagedEffectReconciliationDebounceCallback() -> Void {
-        //DFProfile();
-        this.isReconcilingStatusEffects = false;
-
-        if this.repeatStatusEffectReconciliationOnComplete {
-            this.repeatStatusEffectReconciliationOnComplete = false;
-            this.ReconcileManagedStatusEffects();
-        }
-    }
-
-    //#if feature:addictions
+    //
+    //  Managed Effect VFX
+    //
     public final func OnManagedEffectVFXRecheckCallback() -> Void {
         //DFProfile();
         this.UpdateManagedEffectVFX();
@@ -2887,13 +2864,33 @@ public final class DFPlayerStateService extends DFSystem {
         GameObject.SetAudioParameter(this.player, n"vfx_fullscreen_drunk_level", 0.00);
         GameObject.SetAudioParameter(this.player, n"vfx_fullscreen_drugged_level", 0.00);
     }
-    //#endif
+    //#endif feature:addictions
+
+    //#if feature:biocorruption
+    //
+    //  Biocorruption - Managed Effect Mode
+    //
+    public final func SwitchManagedEffectModeOfType(mode: DFManagedEffectMode, type: DFManagedEffectType, opt skipStatusEffectReconcile: Bool) -> Void {
+        //DFProfile();
+        let i: Int32 = 0;
+        while i < ArraySize(this.managedEffectsState) {
+            if Equals(type, this.managedEffectsState[i].type) {
+                this.managedEffectsState[i].effectMode = mode;
+                break;
+            }
+            i += 1;
+        }
+
+        if !skipStatusEffectReconcile {
+            this.ReconcileManagedStatusEffects();
+        }
+    }
+    //#endif feature:biocorruption
 
     //#if feature:humanity_loss
     //
-    // Compatibility
+    //  Humanity Loss - Wannabe Edgerunner Compatibility
     //
-    // Wannabe Edgerunner Compatibility
     @if(ModuleExists("Edgerunning.System"))
     private func DFIsWannabeEdgerunnerInstalled() -> Bool {
         //DFProfile();
@@ -2925,7 +2922,7 @@ public final class DFPlayerStateService extends DFSystem {
         warning.iconID = t"";
         DFNotificationService.Get().QueueTutorial(warning);
     }
-    //#endif
+    //#endif feature:humanity_loss
 
     //
     //  Registration
@@ -2988,7 +2985,7 @@ public final class DFPlayerStateService extends DFSystem {
         //DFProfile();
         RegisterDFDelayCallback(this.DelaySystem, WithdrawalFeedbackDelayCallback.Create(addictionData, timeSkipType), this.withdrawalFeedbackDelayID, this.withdrawalFeedbackDelayInterval);
     }
-    //#endif
+    //#endif feature:addictions
 
     //
     //  Unregistration
@@ -3028,7 +3025,7 @@ public final class DFPlayerStateService extends DFSystem {
         //DFProfile();
         UnregisterDFDelayCallback(this.DelaySystem, this.withdrawalFeedbackDelayID);
     }
-    //#endif
+    //#endif feature:addictions
 }
 
 //

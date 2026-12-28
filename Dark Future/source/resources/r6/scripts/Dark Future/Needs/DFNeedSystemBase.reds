@@ -52,7 +52,7 @@ import DarkFuture.Conditions.{
     BiocorruptionApplyDelayedNeedLossEvent,
     DFBiocorruptionDelayedNeedLossDatum
 }
-//#endif
+//#endif feature:biocorruption
 
 public enum DFNeedType {
   None = 0,
@@ -133,7 +133,7 @@ public func DFGetHasNausea() -> Bool {
     return DFNerveSystem.Get().GetHasNausea();
     //#else
     //return false;
-    //#endif
+    //#endif feature:nerve
 }
 
 //  Euphoria defers basic need loss while Nerve is overcharged.
@@ -145,7 +145,7 @@ public func DFGetHasEuphoria() -> Bool {
     return DFNerveSystem.Get().GetOverchargeValue() > 0.0;
     //#else
     //return false;
-    //#endif
+    //#endif feature:nerve
 }
 
 public class NeedUpdateDelayCallback extends DFDelayCallback {
@@ -395,7 +395,7 @@ public abstract class DFNeedSystemEventListener extends DFSystemEventListener {
 
         //#if feature:biocorruption
         GameInstance.GetCallbackSystem().RegisterCallback(NameOf<BiocorruptionApplyDelayedNeedLossEvent>(), this, n"OnBiocorruptionApplyDelayedNeedLossEvent", true);
-        //#endif
+        //#endif feature:biocorruption
     }
 
     private cb func OnMainSystemItemConsumedEvent(event: ref<MainSystemItemConsumedEvent>) {
@@ -428,7 +428,7 @@ public abstract class DFNeedSystemEventListener extends DFSystemEventListener {
         //DFProfile();
         this.GetSystemInstance().ApplyDelayedNeedLoss(event.data);
     }
-    //#endif
+    //#endif feature:biocorruption
 }
 
 public abstract class DFNeedSystemBase extends DFSystem {
@@ -743,7 +743,7 @@ public abstract class DFNeedSystemBase extends DFSystem {
         return this.GetCalculatedBasicNeedMaxInProvidedState(crashStacks, suppressionStacks, hasEuphoria);
         //#else
         //return 100.0;
-        //#endif
+        //#endif feature:biocorruption
     }
 
     private func HandleOverchargeDepleted() -> Void {}
@@ -753,7 +753,7 @@ public abstract class DFNeedSystemBase extends DFSystem {
     private func OnTimeSkipTargetApplied(changeValueProps: DFChangeNeedValueProps, oldOvercharge: Float) -> Void {}
 
     public func ApplyDelayedNeedLoss(data: DFBiocorruptionDelayedNeedLossDatum) -> Void {}
-    //#endif
+    //#endif feature:biocorruption
 
     //
     //  RunGuard Protected Methods
@@ -887,7 +887,7 @@ public abstract class DFNeedSystemBase extends DFSystem {
             if changeValueProps.isFromTimeskip {
                 this.OnTimeSkipTargetApplied(changeValueProps, oldOvercharge);
             }
-            //#endif
+            //#endif feature:biocorruption
 
             // Re-check the Need Max; due to Overcharge, it could be different now.
             needMax = changeValueProps.maxOverride > 0.0 ? changeValueProps.maxOverride : this.GetCalculatedNeedMax();
@@ -1253,7 +1253,7 @@ public abstract class DFNeedSystemBase extends DFSystem {
 
         //#if feature:nerve
         this.PlayerStateService.UpdateCriticalNeedEffects();
-        //#endif
+        //#endif feature:nerve
     }
 
     public func ReapplyFX() -> Void {
@@ -1265,7 +1265,7 @@ public abstract class DFNeedSystemBase extends DFSystem {
 
         //#if feature:nerve
         this.PlayerStateService.UpdateCriticalNeedEffects();
-        //#endif
+        //#endif feature:nerve
     }
 
     public func UpdateNeedFX(opt suppressRecoveryNotification: Bool) -> Void {
@@ -1343,7 +1343,7 @@ public abstract class DFNeedSystemBase extends DFSystem {
 
         //#if feature:nerve
         this.PlayerStateService.UpdateCriticalNeedEffects();
-        //#endif
+        //#endif feature:nerve
 
         if this.GameStateService.IsValidGameState(this, true) {
             // TODOFUTURE - Blink the bar, make more visually apparent
@@ -1419,7 +1419,7 @@ public abstract class DFNeedSystemBase extends DFSystem {
 
         //#if feature:nerve
         this.PlayerStateService.PlayCriticalNeedEffects();
-        //#endif
+        //#endif feature:nerve
 
         this.PlayerStateService.StopOutOfBreathSFX();
 

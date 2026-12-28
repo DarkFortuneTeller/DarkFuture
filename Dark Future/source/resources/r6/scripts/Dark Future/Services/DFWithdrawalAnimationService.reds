@@ -305,11 +305,11 @@ public final class DFWithdrawalAnimationService extends DFSystem {
 
         //#if feature:blackout
         if this.AnimationService.IsBlackoutQueued() { return true; }
-        //#endif
+        //#endif feature:blackout
 
         //#if feature:crash
         if this.AnimationService.IsCrashQueued() { return true; }
-        //#endif
+        //#endif feature:crash
 
         this.AnimationService.QueueWithdrawalAnim(withdrawalAnim);
         return true;

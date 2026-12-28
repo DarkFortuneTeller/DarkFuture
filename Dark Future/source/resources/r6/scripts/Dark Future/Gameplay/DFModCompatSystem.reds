@@ -27,7 +27,7 @@ import DarkFuture.Services.{
     DFGameStateService,
     DFManagedEffectPipelineResult
 }
-//#endif
+//#endif feature:nerve
 
 //#if feature:crash
 import DarkFuture.Needs.DFGetHasNausea
@@ -35,7 +35,7 @@ import DarkFuture.Services.{
     DFAnimationService,
     DFCrashAnimMode
 }
-//#endif
+//#endif feature:crash
 
 @if(ModuleExists("ConsumableAnimations.Settings"))
 import ConsumableAnimations.Settings.{
@@ -62,14 +62,14 @@ public final class DFModCompatSystem extends DFSystem {
     private let GameStateService: ref<DFGameStateService>;
     private let IASmokeFactListener: Uint32;
     private let IASmokeFactLastValue: Int32 = 0;
-    //#endif
+    //#endif feature:nerve
 
     // Idle Anywhere
 
     //#if feature:addictions
     private let IAAlcoholFactListener: Uint32;
     private let IAAlcoholFactLastValue: Int32 = 0;
-    //#endif
+    //#endif feature:addictions
 
     private let IAEatFactListener: Uint32;
     private let IADrinkFactListener: Uint32;
@@ -140,7 +140,7 @@ public final class DFModCompatSystem extends DFSystem {
         this.InteractionSystem = DFInteractionSystem.GetInstance(gameInstance);
         this.PlayerStateService = DFPlayerStateService.GetInstance(gameInstance);
         this.GameStateService = DFGameStateService.GetInstance(gameInstance);
-        //#endif
+        //#endif feature:nerve
     }
 
     private func GetBlackboards(attachedPlayer: ref<PlayerPuppet>) -> Void {}
@@ -152,11 +152,11 @@ public final class DFModCompatSystem extends DFSystem {
 
         //#if feature:addictions
         this.IAAlcoholFactLastValue = this.QuestsSystem.GetFact(n"dec_dark_alco");
-        //#endif
+        //#endif feature:addictions
 
         //#if feature:nerve
         this.IASmokeFactLastValue = this.QuestsSystem.GetFact(n"dec_dark_smoke");
-        //#endif
+        //#endif feature:nerve
 
         this.IATriggerFactLastValue = this.QuestsSystem.GetFact(n"deceptious_idle");
         this.IFVEatDrinkFactLastValue = this.QuestsSystem.GetFact(n"dec_dark_foodvendor");
@@ -171,11 +171,11 @@ public final class DFModCompatSystem extends DFSystem {
 
         //#if feature:addictions
         this.IAAlcoholFactListener = this.QuestsSystem.RegisterListener(n"dec_dark_alco", this, n"OnIAAlcoholFactChanged");
-        //#endif
+        //#endif feature:addictions
 
         //#if feature:nerve
         this.IASmokeFactListener = this.QuestsSystem.RegisterListener(n"dec_dark_smoke", this, n"OnIASmokeFactChanged");
-        //#endif
+        //#endif feature:nerve
 
         // Immersive Food Vendors
         this.IFVEatDrinkFactListener = this.QuestsSystem.RegisterListener(n"dec_dark_foodvendor", this, n"OnIFVEatDrinkFactChanged");
@@ -205,12 +205,12 @@ public final class DFModCompatSystem extends DFSystem {
         //#if feature:addictions
         this.QuestsSystem.UnregisterListener(n"dec_dark_alco", this.IAAlcoholFactListener);
         this.IAAlcoholFactListener = 0u;
-        //#endif
+        //#endif feature:addictions
 
         //#if feature:nerve
         this.QuestsSystem.UnregisterListener(n"dec_dark_smoke", this.IASmokeFactListener);
         this.IASmokeFactListener = 0u;
-        //#endif
+        //#endif feature:nerve
 
         this.QuestsSystem.UnregisterListener(n"dec_dark_foodvendor", this.IFVEatDrinkFactListener);
         this.IFVEatDrinkFactListener = 0u;
@@ -236,7 +236,7 @@ public final class DFModCompatSystem extends DFSystem {
             DFAnimationService.Get().TryToQueueCrashAnimation(DFCrashAnimMode.ForceVomit);
             return;
         }
-        //#endif
+        //#endif feature:crash
 
         if Equals(foodTDBID, t"") { return; }
 
@@ -306,7 +306,7 @@ public final class DFModCompatSystem extends DFSystem {
 
         this.IAAlcoholFactLastValue = value;
     }
-    //#endif
+    //#endif feature:addictions
 
     //#if feature:nerve
     private final func OnIASmokeFactChanged(value: Int32) -> Void {
@@ -345,7 +345,7 @@ public final class DFModCompatSystem extends DFSystem {
 
         this.IASmokeFactLastValue = value;
     }
-    //#endif
+    //#endif feature:nerve
 
     private final func OnIFVEatDrinkFactChanged(value: Int32) -> Void {
         //DFProfile();

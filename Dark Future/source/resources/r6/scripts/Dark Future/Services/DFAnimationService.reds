@@ -26,15 +26,15 @@ import DarkFuture.Gameplay.{
     DFBlackoutSystem,
     DFBlackoutAnimDatum
 }
-//#endif
+//#endif feature:blackout
 
 //#if feature:relax
 import DarkFuture.Gameplay.DFRelaxActionSystem
-//#endif
+//#endif feature:relax
 
 //#if feature:basic_needs
 import DarkFuture.Needs.DFGetHasNausea
-//#endif
+//#endif feature:basic_needs
 
 // AudioSystem - Don't play item action sounds immediately, instead allow the Animation Service
 // to attempt to play them. If we don't play the animation, the Animation Service will play
@@ -130,7 +130,7 @@ public func DFIsConsumptionAllowed() -> Bool {
     if isFood && hasNausea {
         return false;
     }
-    //#endif
+    //#endif feature:basic_needs
 
     return true;
 }
@@ -251,7 +251,7 @@ protected cb func OnUnmountingEvent(evt: ref<UnmountingEvent>) -> Bool {
 
     return r;
 }
-//#endif
+//#endif feature:blackout
 
 private enum DFAnimQuestPhaseGraphDebugMessageID {
     None = 0,
@@ -281,15 +281,15 @@ private struct DFAnimationQueue {
 
     //#if feature:blackout
     let blackout: DFBlackoutAnimDatum;
-    //#endif
+    //#endif feature:blackout
 
     //#if feature:crash
     let crash: DFCrashAnimDatum;
-    //#endif
+    //#endif feature:crash
 
     //#if feature:addictions
     let withdrawal: DFWithdrawalAnimDatum;
-    //#endif
+    //#endif feature:addictions
 }
 
 public class ProcessAnimQueueDelayCallback extends DFDelayCallback {
@@ -351,7 +351,7 @@ public final class DFAnimationService extends DFSystem {
 
     //#if feature:relax
     private let RelaxActionSystem: ref<DFRelaxActionSystem>;
-    //#endif
+    //#endif feature:relax
 
     private let currentlyPlayingAnimType: DFAnimType;
     private let animQueue: DFAnimationQueue;
@@ -423,7 +423,7 @@ public final class DFAnimationService extends DFSystem {
 
         //#if feature:relax
         this.RelaxActionSystem = DFRelaxActionSystem.GetInstance(gameInstance);
-        //#endif
+        //#endif feature:relax
     }
     private func GetBlackboards(attachedPlayer: ref<PlayerPuppet>) -> Void {}
 
@@ -491,7 +491,7 @@ public final class DFAnimationService extends DFSystem {
         return this.RelaxActionSystem.GetInRelaxActionMode();
         //#else
         //return false;
-        //#endif
+        //#endif feature:relax
     }
 
     //
@@ -677,7 +677,7 @@ public final class DFAnimationService extends DFSystem {
         //DFProfile();
         return n"df_fact_next_blackout_include_vomit";
     }
-    //#endif
+    //#endif feature:blackout
 
     //
     // Terrain checks shared by blackout and crash animations
@@ -729,7 +729,7 @@ public final class DFAnimationService extends DFSystem {
         let invalidAnim: DFCrashAnimDatum;
         this.animQueue.crash = invalidAnim;
     }
-    //#endif
+    //#endif feature:crash
 
     //#if feature:addictions
     //
@@ -746,7 +746,7 @@ public final class DFAnimationService extends DFSystem {
         let invalidAnim: DFWithdrawalAnimDatum;
         this.animQueue.withdrawal = invalidAnim;
     }
-    //#endif
+    //#endif feature:addictions
 
     //
     //  System-Specific Functions
@@ -801,7 +801,7 @@ public final class DFAnimationService extends DFSystem {
             // Signal to the Relax Action system that playback is finished. This will
             // trigger other actions.
             this.RelaxActionSystem.OnConsumeAnimFinished();
-            //#endif
+            //#endif feature:relax
         }
     }
 
@@ -1436,14 +1436,14 @@ public final class DFAnimationService extends DFSystem {
         if NotEquals(animType, DFAnimType.Consumable) {
             this.RelaxActionSystem.ForceStopRelaxActionMode();
         }
-        //#endif
+        //#endif feature:relax
 
         //#if feature:blackout
         if Equals(animType, DFAnimType.Blackout) {
             // This type of notification feels out of place after waking up, so clear it now.
             DFNotificationService.Get().ClearOverdoseNotificationFromBlackout();
         }
-        //#endif
+        //#endif feature:blackout
 
         DFLog(this, "OnAnimationQueued: " + ToString(animType) + ", queue: " + ToString(this.animQueue));
         let debounce: Bool = false;
@@ -1457,7 +1457,7 @@ public final class DFAnimationService extends DFSystem {
 
         // Use the slow update here to debounce against Blackout and Crash.
         debounce = Equals(animType, DFAnimType.Withdrawal);
-        //#endif
+        //#endif feature:addictions
 
         this.RegisterProcessAnimQueueCallback(debounce);
     }
@@ -1501,7 +1501,7 @@ public final class DFAnimationService extends DFSystem {
             this.ClearQueuedBlackout();
             return;
         }
-        //#endif
+        //#endif feature:blackout
 
         //#if feature:crash
         if this.IsCrashQueued() {
@@ -1511,7 +1511,7 @@ public final class DFAnimationService extends DFSystem {
             this.ClearQueuedCrash();
             return;
         }
-        //#endif
+        //#endif feature:crash
 
         //#if feature:addictions
         let invalidAnim: DFWithdrawalAnimDatum;
@@ -1523,7 +1523,7 @@ public final class DFAnimationService extends DFSystem {
             withdrawalAnimService.Play(this.animQueue.withdrawal);
             this.ClearQueuedWithdrawalAnim();
         }
-        //#endif
+        //#endif feature:addictions
     }
 
     //

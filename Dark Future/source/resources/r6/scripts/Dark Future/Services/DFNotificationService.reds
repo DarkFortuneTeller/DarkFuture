@@ -20,7 +20,7 @@ import DarkFuture.UI.{
 
 //#if feature:conditions_base
 import DarkFuture.Conditions.DFConditionSystemBase
-//#endif
+//#endif feature:conditions_base
 
 /*
     General guidelines for notifications to help ensure good UX:
@@ -99,7 +99,7 @@ public struct DFNotification {
 
     //#if feature:conditions_base
     public let progression: DFProgressionNotification;
-    //#endif
+    //#endif feature:conditions_base
 
     public let callback: ref<DFNotificationCallback>;
     public let audioSceneFact: DFFactNameValue;
@@ -120,7 +120,7 @@ public struct DFProgressionNotification {
     public let isLevelMaxed: Bool;
     public let source: ref<DFConditionSystemBase>;
 }
-//#endif
+//#endif feature:conditions_base
 
 public class DFProgressionViewData extends ProgressionViewData {
     public let actualDelta: Int32;
@@ -140,7 +140,7 @@ public struct DFNotificationPlaybackSet {
 
     //#if feature:conditions_base
     public let progressionsToShow: DFProgressionNotificationPlaybackSet;
-    //#endif
+    //#endif feature:conditions_base
 
     public let factsToSet: array<DFFactNameValue>;
     public let callbacks: array<ref<DFNotificationCallback>>;
@@ -152,7 +152,7 @@ public struct DFProgressionNotificationPlaybackSet {
     public let humanityLoss: DFProgressionNotification;
     public let biocorruption: DFProgressionNotification;
 }
-//#endif
+//#endif feature:conditions_base
 
 public struct DFTutorial {
     public let title: String;
@@ -400,7 +400,7 @@ public final class DFNotificationService extends DFSystem {
             i -= 1;
         }
     }
-    //#endif
+    //#endif feature:addictions
 
     public final func QueueNotification(notification: DFNotification, opt forceImmediatePlayback: Bool) -> Void {
         //DFProfile();
@@ -547,7 +547,7 @@ public final class DFNotificationService extends DFSystem {
                     }
                 }
             }
-            //#endif
+            //#endif feature:conditions_base
 
             // Message
             if NotEquals(notification.message.key, n"") {
@@ -588,7 +588,7 @@ public final class DFNotificationService extends DFSystem {
                 nps.progressionsToShow.biocorruption = emptyNotification;
             }
         }
-        //#endif
+        //#endif feature:conditions_base
 
         this.PlayNotificationPlaybackSet(nps);
     }
@@ -629,7 +629,7 @@ public final class DFNotificationService extends DFSystem {
         this.PushProgressionNotification(nps.progressionsToShow.injury);
         this.PushProgressionNotification(nps.progressionsToShow.humanityLoss);
         this.PushProgressionNotification(nps.progressionsToShow.biocorruption);
-        //#endif
+        //#endif feature:conditions_base
 
         // Set any facts.
         for fact in nps.factsToSet {
@@ -789,7 +789,7 @@ public final class DFNotificationService extends DFSystem {
             notification.source.SetLastDisplayedProgressionNotificationValue(notification.value);
         }
     }
-    //#endif
+    //#endif feature:conditions_base
 
     public final func PlayDarkFutureProgressionNotificationSFXNegative() -> Void {
         //DFProfile();
@@ -834,7 +834,7 @@ public final class DFNotificationService extends DFSystem {
             i -= 1;
         }
     }
-    //#endif
+    //#endif feature:blackout
 
     //
     //  Registration

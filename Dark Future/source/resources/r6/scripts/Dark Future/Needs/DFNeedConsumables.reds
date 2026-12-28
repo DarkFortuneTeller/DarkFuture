@@ -240,7 +240,7 @@ public func DFHasBiocorruptionFeature() -> Bool {
     return true;
     //#else
     //return false;
-    //#endif
+    //#endif feature:biocorruption
 }
 
 public func DFApplyOverdriveDescriptions(settings: ref<DFSettings>) -> Void {
@@ -253,7 +253,7 @@ public func DFApplyOverdriveDescriptions(settings: ref<DFSettings>) -> Void {
     //#else
     //TweakDBManager.SetFlat(t"DarkFutureStatusEffect.Narcotic_UIData.intValues", [energyPerStack]);
     //TweakDBManager.SetFlat(t"DarkFutureStatusEffect.MrWhitey_OnEquip_UIData.intValues", [1, 4, energyPerStack]);
-    //#endif
+    //#endif feature:addictions
 
     TweakDBManager.UpdateRecord(t"DarkFutureStatusEffect.Narcotic_UIData");
     TweakDBManager.UpdateRecord(t"DarkFutureStatusEffect.MrWhitey_OnEquip_UIData");
@@ -695,4 +695,4 @@ private func GetAlcoholRecordFromIdleAnywhereFactValue(value: Int32) -> TweakDBI
             return t"";
     }
 }
-//#endif
+//#endif feature:addictions

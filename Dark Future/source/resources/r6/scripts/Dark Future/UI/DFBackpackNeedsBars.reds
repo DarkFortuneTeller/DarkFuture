@@ -23,7 +23,7 @@ import DarkFuture.Needs.{
 //#if feature:nerve
 import DarkFuture.Main.DFNerveChangePreview
 import DarkFuture.Needs.DFNerveSystem
-//#endif
+//#endif feature:nerve
 
 public final class DFBackpackNeedsBars extends IScriptable {
     private let Settings: wref<DFSettings>;
@@ -41,7 +41,7 @@ public final class DFBackpackNeedsBars extends IScriptable {
     private let NerveSystem: wref<DFNerveSystem>;
     private let nerveBar: ref<DFNeedsMenuBar>;
     private let startedInOvercharge: Bool;
-    //#endif
+    //#endif feature:nerve
 
     public final func Init(cluster: ref<inkVerticalPanel>, rowName: CName, settings: ref<DFSettings>) -> Void {
         //DFProfile();
@@ -73,13 +73,13 @@ public final class DFBackpackNeedsBars extends IScriptable {
         barSetupData = DFNeedsMenuBarSetupData(rowOne, n"nerveBar", nerveIconPath, nerveIconName, GetLocalizedTextByKey(n"DarkFutureUILabelNerve"), 400.0, 100.0, 0.0, 0.0, true, false, GetLocalizedTextByKey(n"DarkFutureEuphoriaResourceName"));
         this.nerveBar = new DFNeedsMenuBar();
         this.nerveBar.Init(barSetupData);
-        //#endif
+        //#endif feature:nerve
 
         //#if feature:biocorruption
         let showBasicNeedLimits: Bool = true;
         //#else
         //let showBasicNeedLimits: Bool = false;
-        //#endif
+        //#endif feature:biocorruption
 
         let hydrationIconPath: ResRef = r"base\\gameplay\\gui\\widgets\\healthbar\\atlas_buffinfo.inkatlas";
         let hydrationIconName: CName = n"hydrated";
@@ -116,7 +116,7 @@ public final class DFBackpackNeedsBars extends IScriptable {
         //#if feature:nerve
         this.SetCurrentValue(this.nerveBar, this.NerveSystem.GetNeedValue(), this.NerveSystem.GetNeedMax());
         this.UpdateNerveBarOvercharge(this.NerveSystem.GetOverchargeValue());
-        //#endif
+        //#endif feature:nerve
     }
 
     private final func SetCurrentValue(bar: ref<DFNeedsMenuBar>, value: Float, maximum: Float) -> Void {
@@ -152,7 +152,7 @@ public final class DFBackpackNeedsBars extends IScriptable {
 
         //#if feature:nerve
         this.PreviewNerve(itemRecord, needsData.nerve);
-        //#endif
+        //#endif feature:nerve
     }
 
     private final func PreviewBasicNeed(bar: ref<DFNeedsMenuBar>, current: Float, maximum: Float, change: DFNeedChangeDatum) -> Void {
@@ -205,7 +205,7 @@ public final class DFBackpackNeedsBars extends IScriptable {
         this.nerveBar.SetProgressOvercharge(currentOverchargePct);
         this.nerveBar.UpdateOverchargeAppearance(newOverchargeValue, this.Settings.compatibilityProjectE3UI, !this.startedInOvercharge && currentOverchargePct > 0.0, showIndeterminateValue);
     }
-    //#endif
+    //#endif feature:nerve
 
     private final func UpdateBarLimit(bar: ref<DFNeedsMenuBar>, newLimitValue: Float) -> Void {
         //DFProfile();
@@ -223,7 +223,7 @@ public final class DFBackpackNeedsBars extends IScriptable {
         //#if feature:nerve
         this.nerveBar.UpdateAppearance(useProjectE3UI);
         this.nerveBar.UpdateOverchargeAppearance(this.NerveSystem.GetOverchargeValue(), useProjectE3UI);
-        //#endif
+        //#endif feature:nerve
     }
 
     public final func SetVisible(visible: Bool, opt immediate: Bool) -> Void {

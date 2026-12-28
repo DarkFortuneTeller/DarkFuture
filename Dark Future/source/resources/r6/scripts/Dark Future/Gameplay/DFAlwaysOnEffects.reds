@@ -18,7 +18,7 @@ public abstract class DFAlwaysOnEffects {
         return ArrayContains(changedSettings, "reducedCarryWeight");
         //#else
         //return false;
-        //#endif
+        //#endif feature:carry_weight
     }
 
     public static func Refresh(player: ref<PlayerPuppet>, debugEnabled: Bool) -> Void {
@@ -28,11 +28,11 @@ public abstract class DFAlwaysOnEffects {
         if DFSettings.Get().mainSystemEnabled {
             StatusEffectHelper.ApplyStatusEffect(player, t"DarkFutureStatusEffect.DarkFutureAlwaysOnStaminaRegen");
         }
-        //#endif
+        //#endif feature:stamina_recovery
 
         //#if feature:carry_weight
         DFCarryWeight.RefreshCapacity(player);
         DFCarryWeight.UpdateStrengthSkillBonuses(player, debugEnabled);
-        //#endif
+        //#endif feature:carry_weight
     }
 }

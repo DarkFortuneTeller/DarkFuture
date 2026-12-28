@@ -18,7 +18,7 @@ import DarkFuture.Needs.{
 
 //#if feature:biocorruption
 import DarkFuture.Conditions.DFBiocorruptionConditionSystem
-//#endif
+//#endif feature:biocorruption
 
 import DarkFuture.System.{
     DFSystem,
@@ -36,7 +36,7 @@ import DarkFuture.Services.{
 
 //#if feature:cyberware
 import DarkFuture.Services.DFCyberwareService
-//#endif
+//#endif feature:cyberware
 
 public struct DFStatsBarData {
     public let percentage: Float;
@@ -45,7 +45,7 @@ public struct DFStatsBarData {
     //#if feature:addictions
     public let overLimit: Bool;
     public let overLimitRisk: Bool;
-    //#endif
+    //#endif feature:addictions
 }
 
 //  Whether the Euphoria build-up bar should show on Alcohol and Narcotic item stat bars. False without Biocorruption.
@@ -58,7 +58,7 @@ public func DFShouldShowEuphoriaBuildUpBar(hideIfEuphoric: Bool) -> Bool {
     return IsSystemEnabledAndRunning(BiocorruptionCondition) && BiocorruptionCondition.GetConditionLevel() > 0u && (!hideIfEuphoric || !BiocorruptionCondition.GetHasEuphoria());
     //#else
     //return false;
-    //#endif
+    //#endif feature:biocorruption
 }
 
 //  The extra Narcotic stacks that cyberware allows before the stack limit is exceeded. 0 without Cyberware.
@@ -70,7 +70,7 @@ public func DFGetNarcoticExcessStacksAllowedBonus() -> Int32 {
     return DFCyberwareService.Get().GetNarcoticExcessStacksAllowedBonus();
     //#else
     //return 0;
-    //#endif
+    //#endif feature:cyberware
 }
 
 //  UIInventoryItem - Method that returns whether or not this is an item that should
@@ -629,7 +629,7 @@ private final func DarkFutureGetAnimateBarActiveStackPercentages(type: DFManaged
         r.overLimit = percentage + rawComparedPercentage > 1.0;
         r.overLimitRisk = percentage + rawComparedPercentageMax > 1.0;
     }
-    //#endif
+    //#endif feature:addictions
 
     return r;
 }
@@ -672,7 +672,7 @@ private final func AnimateBars(barType: WeaponBarType, percentage: Float, compar
             tint = HDRColor(1.28, 0.32, 0.0, 1.0);
             label = GetLocalizedTextByKey(n"DarkFutureBarLabelStackLimitRisk");
         }
-        //#endif
+        //#endif feature:addictions
 
         inkWidgetRef.Get(this.m_statValue).SetTintColor(tint);
         inkTextRef.SetText(this.m_statValue, label);

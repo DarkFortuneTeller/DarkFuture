@@ -53,15 +53,15 @@ import DarkFuture.Conditions.{
     DFQueuedCrashType
 }
 import DarkFuture.Settings.DFCrashAnimSetting
-//#endif
+//#endif feature:biocorruption
 
 //#if feature:blackout
 import DarkFuture.Services.DFAnimationService
-//#endif
+//#endif feature:blackout
 
 //#if feature:crash
 import DarkFuture.Services.DFCrashAnimationService
-//#endif
+//#endif feature:crash
 
 public enum DFStackCountExceedResult {
     Invalid = 0,
@@ -160,13 +160,13 @@ public final class DFEnergySystem extends DFNeedSystemBase {
 
         //#if feature:blackout
         this.TryToSetupBlackout();
-        //#endif
+        //#endif feature:blackout
 
         //#if feature:crash
         if this.GetNeedValue() > 0.0 {
             DFCrashAnimationService.Get().TryToQueueCrashAfterEnergyChange(true, 0u);
         }
-        //#endif
+        //#endif feature:crash
     }
 
     //
@@ -214,7 +214,7 @@ public final class DFEnergySystem extends DFNeedSystemBase {
         if data.targetBiocorruptionValues.crashOccuredDuringTimeskip {
             DFBiocorruptionConditionSystem.Get().SetCrashQueued(DFQueuedCrashType.FromTimeskip);
         }
-        //#endif
+        //#endif feature:biocorruption
 
         this.QueueContextuallyDelayedNeedValueChange(queuedChange);
 
@@ -383,7 +383,7 @@ public final class DFEnergySystem extends DFNeedSystemBase {
             }
         }
     }
-    //#endif
+    //#endif feature:biocorruption
 
     public final func GetNeedMaxAfterItemUse(itemRecord: wref<Item_Record>) -> Float {
         //DFProfile();
@@ -410,13 +410,13 @@ public final class DFEnergySystem extends DFNeedSystemBase {
 
         //#if feature:blackout
         this.TryToSetupBlackout();
-        //#endif
+        //#endif feature:blackout
 
         //#if feature:crash
         if this.GetNeedValue() > 0.0 {
             DFCrashAnimationService.Get().TryToQueueCrashAfterEnergyChange(changeValueProps.finalChangeInEuphoriaDepletion, changeValueProps.highestCrashStackCountOnTimeskip);
         }
-        //#endif
+        //#endif feature:crash
 
         // If the Need Stage is high, enable impaired driving.
         // TODO - Make setting
@@ -436,7 +436,7 @@ public final class DFEnergySystem extends DFNeedSystemBase {
             DFAnimationService.Get().TryToQueueBlackoutAnimation();
         }
     }
-    //#endif
+    //#endif feature:blackout
 
     public final func ReduceEnergyFromItem(energyAmount: Float, animateUI: Bool, opt unclampedEnergyAmount: Float) -> Void {
         //DFProfile();
@@ -707,7 +707,7 @@ public final class DFEnergySystem extends DFNeedSystemBase {
         let hasInsomniaNow: Bool = nerveSystem.GetNeedStage() >= nerveSystem.insomniaNeedStageThreshold;
         //#else
         //let hasInsomniaNow: Bool = false;
-        //#endif
+        //#endif feature:nerve
 
         let hasHungerThirstPangsNow: Bool = this.NutritionSystem.GetNeedStage() >= this.NutritionSystem.hungerPangNeedStageThreshold || this.HydrationSystem.GetNeedStage() >= this.HydrationSystem.thirstPangNeedStageThreshold;
         let amountToChange: Float = 0.0;

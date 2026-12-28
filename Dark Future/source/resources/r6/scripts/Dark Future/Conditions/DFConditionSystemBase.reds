@@ -165,13 +165,13 @@ public abstract class DFConditionSystemBase extends DFSystem {
         if settings.injuryConditionEnabled {
             return true;
         }
-        //#endif
+        //#endif feature:injury
 
         //#if feature:humanity_loss
         if settings.humanityLossConditionEnabled {
             return true;
         }
-        //#endif
+        //#endif feature:humanity_loss
 
         return false;
     }

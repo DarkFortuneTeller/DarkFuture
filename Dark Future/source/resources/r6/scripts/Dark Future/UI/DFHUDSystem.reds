@@ -27,7 +27,7 @@ import DarkFuture.Services.{
 import DarkFuture.Conditions.UpdateConditionsHUDUIEvent
 import DarkFuture.Services.DFSegmentedIndicatorUIDisplay
 import DarkFuture.Utils.DFRunGuard
-//#endif
+//#endif feature:hud_conditions_indicator
 
 import DarkFuture.Settings.{
     DFSettings,
@@ -215,7 +215,7 @@ private final func OnStatusEffectUsedHealingItemOrCyberwareApplied() -> Void {
         HUDSystem.conditionsIndicator.PulseInjurySegmentIfInjured();
     }
 }
-//#endif
+//#endif feature:hud_conditions_indicator
 
 @addField(RadialWheelController)
 private let DFPrevActiveEffectType: InputHintData;
@@ -370,7 +370,7 @@ protected cb func OnInitialize() -> Bool {
 
     //#if feature:conditions_base
     ArrayPush(contentTabArray, this.DFCreateActiveEffectTab(carousel, n"tabThree", DFRadialMenuActiveEffectType.Conditions, n"DarkFutureConditionsMenuItem"));
-    //#endif
+    //#endif feature:conditions_base
 
     // Content Tabs End
 
@@ -490,7 +490,7 @@ public struct DFHUDSegmentedIndicatorUIUpdate {
     public let active: Bool;
     public let pulse: Bool;
 }
-//#endif
+//#endif feature:hud_conditions_indicator
 
 public enum DFRadialMenuActiveEffectType {
     StatusEffects = 0,
@@ -552,7 +552,7 @@ class DFHUDSystemEventListeners extends DFSystemEventListener {
 
         //#if feature:hud_conditions_indicator
         GameInstance.GetCallbackSystem().RegisterCallback(NameOf<UpdateConditionsHUDUIEvent>(), this, n"OnUpdateConditionsHUDUIEvent", true);
-        //#endif
+        //#endif feature:hud_conditions_indicator
     }
 
     private cb func OnUpdateNeedsHUDUIEvent(event: ref<UpdateNeedsHUDUIEvent>) {
@@ -570,7 +570,7 @@ class DFHUDSystemEventListeners extends DFSystemEventListener {
         //DFProfile();
         this.GetSystemInstance().UpdateConditionsUI(event.GetData());
     }
-    //#endif
+    //#endif feature:hud_conditions_indicator
 }
 
 public final class DFHUDSystem extends DFSystem {
@@ -582,13 +582,13 @@ public final class DFHUDSystem extends DFSystem {
 
     //#if feature:nerve
     public let nerveBar: ref<DFNeedsHUDBar>;
-    //#endif
+    //#endif feature:nerve
 
     //#if feature:hud_conditions_indicator
     public let conditionsIndicator: ref<DFHUDSegmentedIndicator>;
     public let healthBarController: ref<healthbarWidgetGameController>;
     public let staminaBarController: ref<StaminabarWidgetGameController>;
-    //#endif
+    //#endif feature:hud_conditions_indicator
 
     public let cooldownController: ref<inkCooldownGameController>;
     private let cooldownContentTabs: array<DFRadialMenuActiveEffectTab>;
@@ -712,7 +712,7 @@ public final class DFHUDSystem extends DFSystem {
                 this.nerveBar.SetPulseContinuouslyAtLowThreshold(false);
             }
         }
-        //#endif
+        //#endif feature:nerve
 
         if ArrayContains(changedSettings, "hydrationHUDUIColorTheme") && IsDefined(this.hydrationBar) {
             this.hydrationBar.UpdateColorTheme(this.Settings.hydrationHUDUIColorTheme);
@@ -751,7 +751,7 @@ public final class DFHUDSystem extends DFSystem {
                 this.conditionsIndicator.EvaluateBarGroupVisibility(false);
             }
         }
-        //#endif
+        //#endif feature:hud_conditions_indicator
 
         if ArrayContains(changedSettings, "hudUIScale") || ArrayContains(changedSettings, "hudUIPosX") || ArrayContains(changedSettings, "hudUIPosY") {
             this.UpdateHUDWidgetPositionAndScale();
@@ -778,11 +778,11 @@ public final class DFHUDSystem extends DFSystem {
 
             //#if feature:nerve
             if IsDefined(this.nerveBar) { this.nerveBar.UpdateShear(shouldShear); }
-            //#endif
+            //#endif feature:nerve
 
             //#if feature:hud_conditions_indicator
             if IsDefined(this.conditionsIndicator) { this.conditionsIndicator.UpdateShear(shouldShear); }
-            //#endif
+            //#endif feature:hud_conditions_indicator
         }
     }
 
@@ -852,7 +852,7 @@ public final class DFHUDSystem extends DFSystem {
             conditionsIndicatorGroup.AddBarToGroup(this.conditionsIndicator);
             conditionsIndicatorGroup.BarGroupSetupDone();
         }
-        //#endif
+        //#endif feature:hud_conditions_indicator
 
         //#if feature:nerve
         let nerveIconPath: ResRef = r"base\\gameplay\\gui\\common\\icons\\mappin_icons.inkatlas";
@@ -881,7 +881,7 @@ public final class DFHUDSystem extends DFSystem {
         //let hasEnergyLock: Bool = false;
         //let hydrationIconPath: ResRef = r"base\\gameplay\\gui\\common\\icons\\mappin_icons.inkatlas";
         //let hydrationIconName: CName = n"bar";
-        //#endif
+        //#endif feature:nerve
 
         let hydrationBarSetupData: DFNeedsHUDBarSetupData = DFNeedsHUDBarSetupData(slot, n"hydrationBar", hydrationIconPath, hydrationIconName, GetDarkFutureBarColorTheme(DFBarColorThemeName.PigeonPost), 231.6, 198.3, 33.0, physicalNeedsOffsetY, showEmptyBars, false);
         this.hydrationBar = new DFNeedsHUDBar();
@@ -908,7 +908,7 @@ public final class DFHUDSystem extends DFSystem {
         //#if feature:nerve
         // The Physical Needs Bar Group is the Parent Group of the Nerve Bar Group. When the Physical Needs Bars display, so should the Nerve Bar.
         physicalNeedsBarGroup.AddGroupToChildren(nerveBarGroup);
-        //#endif
+        //#endif feature:nerve
 
         physicalNeedsBarGroup.BarGroupSetupDone();
     }
@@ -926,7 +926,7 @@ public final class DFHUDSystem extends DFSystem {
             //#if feature:nerve
             case DFHUDBarType.Nerve:
                 return this.nerveBar;
-            //#endif
+            //#endif feature:nerve
 
             default:
                 return null;
@@ -971,7 +971,7 @@ public final class DFHUDSystem extends DFSystem {
         if Equals(update.bar, DFHUDBarType.Nerve) {
             this.RefreshHUDConditionsUIVisibilityFromNerve();
         }
-        //#endif
+        //#endif feature:hud_conditions_indicator
     }
 
     public final func SendUpdateAllUIRequest() -> Void {
@@ -1026,7 +1026,7 @@ public final class DFHUDSystem extends DFSystem {
                 //#if feature:hud_conditions_indicator
                 let segmentedIndicatorToShow: DFSegmentedIndicatorUIDisplay;
                 this.DisplayConditionsUI(segmentedIndicatorToShow);
-                //#endif
+                //#endif feature:hud_conditions_indicator
             } else {
                 // A menu was opened, but it was not the Radial Menu. Block the HUD UI.
                 this.HUDUIBlockedDueToMenuOpen = true;
@@ -1359,7 +1359,7 @@ public final class DFHUDSystem extends DFSystem {
         //DFProfile();
         return this.nerveBar.m_lockShown;
     }
-    //#endif
+    //#endif feature:hud_conditions_indicator
 
     //
     //  Registration

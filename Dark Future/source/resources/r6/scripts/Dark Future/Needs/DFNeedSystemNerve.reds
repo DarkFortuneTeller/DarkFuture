@@ -441,7 +441,7 @@ public final class DFNerveSystem extends DFNeedSystemBase {
             GameInstance.GetCallbackSystem().DispatchEvent(NerveSystemEuphoriaDepletedFromTimeSkipEvent.Create());
         }
     }
-    //#endif
+    //#endif feature:biocorruption
 
     private final func HandleOverchargeDepleted() -> Void {
         //DFProfile();
@@ -907,7 +907,7 @@ public final class DFNerveSystem extends DFNeedSystemBase {
         return this.HumanityLossConditionSystem.GetNerveSoftCapFromHumanityLossAtLevel(humanityLossLevel);
         //#else
         //return 100.0;
-        //#endif
+        //#endif feature:humanity_loss
     }
 
     public final func CalculateTimeSkipState(

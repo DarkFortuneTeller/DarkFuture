@@ -156,7 +156,7 @@ protected cb func OnLateInit(evt: ref<LateInit>) -> Bool {
     //#if feature:hud_needs
     let widgetSlot: ref<inkWidget> = inkWidgetRef.Get(this.statusEffects.slotAnchorRef);
     DFHUDSystem.Get().SetRadialWheelStatusEffectListWidget(widgetSlot);
-    //#endif
+    //#endif feature:hud_needs
 
     return val;
 }
@@ -355,7 +355,7 @@ public final class DFMainSystem extends ScriptableSystem {
 
                 //#if feature:dark_future_general
                 this.RefreshAlwaysOnEffects();
-                //#endif
+                //#endif feature:dark_future_general
             }
         }
     }
@@ -368,7 +368,7 @@ public final class DFMainSystem extends ScriptableSystem {
 
             //#if feature:dark_future_general
             this.RefreshAlwaysOnEffects();
-            //#endif
+            //#endif feature:dark_future_general
         }
     }
 
@@ -448,7 +448,7 @@ public final class DFMainSystem extends ScriptableSystem {
         //#if feature:dark_future_general
         // Perform pre-start tasks.
         this.DoPreStartUpTasks();
-        //#endif
+        //#endif feature:dark_future_general
 
         for system in this.GetManagedSystems(gameInstance) {
             system.Init(this.player);
@@ -463,7 +463,7 @@ public final class DFMainSystem extends ScriptableSystem {
         //#if feature:basic_needs
         // Invalid Config Check
         this.CheckForInvalidConfiguration();
-        //#endif
+        //#endif feature:basic_needs
 
         //#if feature:dark_future_general
         // Codex Entries
@@ -480,19 +480,19 @@ public final class DFMainSystem extends ScriptableSystem {
             this.Perform20UpgradeTasks();
             this.TryToInfer20Upgrade();
         }
-        //#endif
+        //#endif feature:dark_future_general
 
         //#if feature:update_videos
         if this.lastKnownVersion < 3.0 {
             this.Perform30UpgradeTasks();
         }
-        //#endif
+        //#endif feature:update_videos
 
         this.lastKnownVersion = this.version;
 
         //#if feature:dark_future_general
         this.SetDarkFutureEnabledFact(gameInstance, true);
-        //#endif
+        //#endif feature:dark_future_general
     }
 
     private final func ResumeAll() -> Void {
@@ -513,11 +513,11 @@ public final class DFMainSystem extends ScriptableSystem {
         //#if feature:basic_needs
         // Invalid Config Check
         this.CheckForInvalidConfiguration();
-        //#endif
+        //#endif feature:basic_needs
 
         //#if feature:dark_future_general
         this.SetDarkFutureEnabledFact(gameInstance, true);
-        //#endif
+        //#endif feature:dark_future_general
     }
 
     private final func SuspendAll() -> Void {
@@ -541,7 +541,7 @@ public final class DFMainSystem extends ScriptableSystem {
 
         //#if feature:dark_future_general
         this.SetDarkFutureEnabledFact(gameInstance, false);
-        //#endif
+        //#endif feature:dark_future_general
     }
 
     public final func OnSettingChanged(changedSettings: array<String>) -> Void {
@@ -552,7 +552,7 @@ public final class DFMainSystem extends ScriptableSystem {
         if DFAlwaysOnEffects.ShouldRefresh(changedSettings) {
             this.RefreshAlwaysOnEffects();
         }
-        //#endif
+        //#endif feature:dark_future_general
 
         if ArrayContains(changedSettings, "mainSystemEnabled") {
             if settings.mainSystemEnabled {
@@ -563,7 +563,7 @@ public final class DFMainSystem extends ScriptableSystem {
 
             //#if feature:dark_future_general
             this.RefreshAlwaysOnEffects();
-            //#endif
+            //#endif feature:dark_future_general
         }
     }
 
@@ -738,7 +738,7 @@ public final class DFMainSystem extends ScriptableSystem {
             DFStartupMessages.ShowActivationMessageAndBars();
         }
     }
-    //#endif
+    //#endif feature:dark_future_general
 
     //#if feature:update_videos
     //
@@ -768,7 +768,7 @@ public final class DFMainSystem extends ScriptableSystem {
             DFStartupMessages.ShowUpgradeMessage_30();
         }
     }
-    //#endif
+    //#endif feature:update_videos
 
     //#if feature:carry_weight
     //
@@ -778,7 +778,7 @@ public final class DFMainSystem extends ScriptableSystem {
         //DFProfile();
         DFCarryWeight.UpdateStrengthSkillBonuses(this.player, this.debugEnabled);
     }
-    //#endif
+    //#endif feature:carry_weight
 
     //#if feature:basic_needs
     //
@@ -788,5 +788,5 @@ public final class DFMainSystem extends ScriptableSystem {
         //DFProfile();
         DFStartupMessages.CheckNeedThresholds();
     }
-    //#endif
+    //#endif feature:basic_needs
 }

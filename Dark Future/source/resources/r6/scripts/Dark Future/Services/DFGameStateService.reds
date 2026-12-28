@@ -471,7 +471,7 @@ public final class DFGameStateService extends DFSystem {
             return StatusEffectSystem.ObjectHasStatusEffect(this.player, t"BaseStatusEffect.NewPsychosisEffectNormalFx") ||
                    StatusEffectSystem.ObjectHasStatusEffect(this.player, t"BaseStatusEffect.NewPsychosisEffectLightFx");
         }
-        //#endif
+        //#endif feature:dark_future_general
 
         return false;
     }
@@ -504,7 +504,7 @@ public final class DFGameStateService extends DFSystem {
         if this.Settings.compatibilityWannabeEdgerunner {
             return Equals(id, t"BaseStatusEffect.NewPsychosisEffectNormalFx") || Equals(id, t"BaseStatusEffect.NewPsychosisEffectLightFx");
         }
-        //#endif
+        //#endif feature:dark_future_general
 
         return false;
     }

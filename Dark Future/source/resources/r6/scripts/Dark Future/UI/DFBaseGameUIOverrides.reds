@@ -523,7 +523,7 @@ protected cb func OnEffectUpdate(v: Variant) -> Bool {
         if statusEffectSize == 0 && longTermEffectSize == 0 && conditionsSize > 0 {
             typeToShowOnOpen = DFRadialMenuActiveEffectType.Conditions;
         }
-        //#endif
+        //#endif feature:conditions_base
 
         if Equals(typeToShowOnOpen, DFRadialMenuActiveEffectType.StatusEffects) {
             filteredBuffs = statusEffectBuffs;

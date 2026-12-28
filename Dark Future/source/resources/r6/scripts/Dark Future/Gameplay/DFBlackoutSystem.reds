@@ -37,7 +37,7 @@ import DarkFuture.Conditions.{
     DFBiocorruptionConditionSystem,
     DFQueuedCrashType
 }
-//#endif
+//#endif feature:crash
 
 private enum DFBlackoutAnimType {
     Invalid = 0,
@@ -238,7 +238,7 @@ public final class DFBlackoutSystem extends DFSystem {
 
             //#if feature:crash
             this.AnimationService.ClearQueuedCrash();
-            //#endif
+            //#endif feature:crash
 
             this.CheckIfPlayerShouldBlackOut();
         }
@@ -265,7 +265,7 @@ public final class DFBlackoutSystem extends DFSystem {
         }
         //#else
         //this.QuestsSystem.SetFact(this.AnimationService.GetNextBlackoutShouldIncludeCrashFact(), 0);
-        //#endif
+        //#endif feature:crash
 
         this.TryToQueueBlackoutAnimation();
     }

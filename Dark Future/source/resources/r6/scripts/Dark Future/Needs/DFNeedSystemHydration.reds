@@ -39,7 +39,7 @@ import DarkFuture.Settings.DFSettings
 //#if feature:biocorruption
 import DarkFuture.Conditions.DFBiocorruptionDelayedNeedLossDatum
 import DarkFuture.Settings.DFCrashAnimSetting
-//#endif
+//#endif feature:biocorruption
 
 @wrapMethod(PlayerPuppet)
 protected cb func OnStatusEffectApplied(evt: ref<ApplyStatusEffectEvent>) -> Bool {
@@ -274,7 +274,7 @@ public final class DFHydrationSystem extends DFNeedSystemBase {
             this.currentDelayedNeedLoss = 0.0;
         }
     }
-    //#endif
+    //#endif feature:biocorruption
 
     //
     //  Overrides

@@ -15,7 +15,7 @@ import DarkFuture.Services.{DFNotificationService, DFTutorial}
 //#if feature:hud_needs
 import DarkFuture.Services.{DFBarUIDisplay, DFNotification}
 import DarkFuture.UI.DFHUDBarType
-//#endif
+//#endif feature:hud_needs
 
 public abstract class DFStartupMessages {
     //#if feature:basic_needs
@@ -34,7 +34,7 @@ public abstract class DFStartupMessages {
         warning.iconID = t"";
         DFNotificationService.Get().QueueTutorial(warning);
     }
-    //#endif
+    //#endif feature:basic_needs
 
     public static func ShowActivationMessageAndBars() -> Void {
         //DFProfile();
@@ -53,7 +53,7 @@ public abstract class DFStartupMessages {
         oneTimeBarDisplay.allowPlaybackInCombat = false;
         oneTimeBarDisplay.needsUI = uiToShow;
         DFNotificationService.Get().QueueNotification(oneTimeBarDisplay);
-        //#endif
+        //#endif feature:hud_needs
     }
 
     //#if feature:update_videos
@@ -74,7 +74,7 @@ public abstract class DFStartupMessages {
             r"darkfuture\\movies\\dark_future_update_3_0.bk2"
         );
     }
-    //#endif
+    //#endif feature:update_videos
 
     private static func QueueVideoTutorial(titleKey: CName, messageKey: CName, videoPath: ResRef) -> Void {
         //DFProfile();

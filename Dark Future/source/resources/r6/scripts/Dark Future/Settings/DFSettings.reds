@@ -13,14 +13,14 @@ import DarkFuture.Logging.*
 import DarkFuture.Utils.{
     DFBarColorThemeName
 }
-//#endif
+//#endif feature:hud_needs
 
 //#if feature:vehicle_sleep
 import DarkFuture.Gameplay.{
     EnhancedVehicleSystemCompatPowerBehaviorDriver,
     EnhancedVehicleSystemCompatPowerBehaviorPassenger
 }
-//#endif
+//#endif feature:vehicle_sleep
 
 public enum DFReducedCarryWeightAmount {
     Full = 0,
@@ -223,7 +223,7 @@ public class DFSettings extends ScriptableSystem {
             TweakDBManager.UpdateRecord(t"DarkFuturePrice.AmmoSniperBuyMult");
             TweakDBManager.UpdateRecord(t"DarkFuturePrice.AmmoSellMult");
         }
-        //#endif
+        //#endif feature:ammo
 
         //#if feature:consumable_items
         // Consumable Basic Needs
@@ -336,7 +336,7 @@ public class DFSettings extends ScriptableSystem {
             TweakDBManager.UpdateRecord(t"DarkFuturePrice.Pharmaceuticals");
             TweakDBManager.UpdateRecord(t"DarkFuturePrice.IllegalDrugs");
         }
-        //#endif
+        //#endif feature:consumable_items
 
         //#if feature:nerve
         TweakDBManager.SetFlat(t"DarkFutureStatusEffect.CigaretteStatusEffect_UIData.intValues", [Cast<Int32>(this.energyNicotineTier1), 50]);
@@ -349,7 +349,7 @@ public class DFSettings extends ScriptableSystem {
             TweakDBManager.SetFlat(t"DarkFuturePrice.Cigarettes.value", this.priceCigarettes);
             TweakDBManager.UpdateRecord(t"DarkFuturePrice.Cigarettes");
         }
-        //#endif
+        //#endif feature:nerve
 
         //#if feature:addictions
         TweakDBManager.SetFlat(t"DarkFutureStatusEffect.Drunk_UIData.intValues", [5, Cast<Int32>(this.energyAlcoholTier1)]);
@@ -392,7 +392,7 @@ public class DFSettings extends ScriptableSystem {
             TweakDBManager.UpdateRecord(t"DarkFuturePrice.MrWhitey");
             TweakDBManager.UpdateRecord(t"DarkFuturePrice.EndotrisineMult");
         }
-        //#endif
+        //#endif feature:addictions
 
         //#if feature:injury
         // Trauma Kit
@@ -411,7 +411,7 @@ public class DFSettings extends ScriptableSystem {
         }
         TweakDBManager.SetFlat(t"Items.HealthBooster.OnEquip", newHealthBoosterOnEquip);
         TweakDBManager.UpdateRecord(t"Items.HealthBooster");
-        //#endif
+        //#endif feature:injury
 
         //#if feature:humanity_loss
         // Immunosuppressant
@@ -443,7 +443,7 @@ public class DFSettings extends ScriptableSystem {
         TweakDBManager.SetFlat(t"DarkFutureItem.ImmunosuppressantDrug.OnEquip", newImmunosuppressantOnEquip);
         TweakDBManager.UpdateRecord(t"DarkFutureItem.ImmunosuppressantDrug");
         TweakDBManager.UpdateRecord(t"DarkFutureStatusEffect.Immunosuppressant_UIData");
-        //#endif
+        //#endif feature:humanity_loss
 
         //#if feature:biocorruption
         // Hangover Treatment
@@ -469,7 +469,7 @@ public class DFSettings extends ScriptableSystem {
         this.ApplyHangoverCureFoodDescriptions();
         this.ApplyHangoverCureDrinkDescriptions();
         */
-        //#endif
+        //#endif feature:biocorruption
     }
 
     //#if feature:biocorruption
@@ -578,7 +578,7 @@ public class DFSettings extends ScriptableSystem {
             TweakDBManager.UpdateRecord(drinkTDBID);
         }
     }
-    //#endif
+    //#endif feature:biocorruption
 
     //#if feature:ammo
     private final func ToggleAmmoCrafting(craftingEnabled: Bool) {
@@ -591,7 +591,7 @@ public class DFSettings extends ScriptableSystem {
         playerCraftBook.HideRecipe(t"Ammo.RifleAmmo", !this.ammoCraftingEnabled);
         playerCraftBook.HideRecipe(t"Ammo.SniperRifleAmmo", !this.ammoCraftingEnabled);
     }
-    //#endif
+    //#endif feature:ammo
 
     //
     //  CHANGE TRACKING
@@ -1034,7 +1034,7 @@ public class DFSettings extends ScriptableSystem {
         //#if feature:ammo
         DFLogNoSystem(this.debugEnabled, this, "        ...updating ammo crafting recipe availability...");
         this.ToggleAmmoCrafting(this.ammoCraftingEnabled);
-        //#endif
+        //#endif feature:ammo
 
         DFLogNoSystem(this.debugEnabled, this, "        ...done!");
     }
