@@ -80,11 +80,6 @@ public func RandRangeInclusive(min: Uint32, max: Uint32) -> Uint32 {
     return Cast<Uint32>(RandRange(Cast<Int32>(min), Cast<Int32>(max + 1u)));
 }
 
-public func DFGetPlayer() -> ref<PlayerPuppet> {
-    //DFProfile();
-    return DFMainSystem.Get().player;
-}
-
 public func DFRunGuard(system: ref<DFSystem>, opt suppressLog: Bool) -> Bool {
     //DFProfile();
     //  Protects functions that should only be called when a given system is running.

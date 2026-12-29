@@ -7,7 +7,6 @@
 //
 
 import DarkFuture.Utils.{
-    DFGetPlayer,
     GetDarkFutureHDRColor,
     DFHDRColor
 }
