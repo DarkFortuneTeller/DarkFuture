@@ -25,6 +25,7 @@ public func DFSystemlessDebugEnabled() -> Bool {
 public func IsDarkFutureProfilingEnabled() -> Bool { return false; }
 
 public func DFProfile() -> Void {
+    //#IF ENV:REDSCRIPT
     if IsDarkFutureProfilingEnabled() {
         let entries: array<StackTraceEntry> = GetStackTrace(1, true);
         let entry: StackTraceEntry = entries[0];
@@ -37,9 +38,11 @@ public func DFProfile() -> Void {
         }
         //FTLog("[DarkFuture][Profile] " + trace);
     }
+    //#ENDIF ENV:REDSCRIPT
 }
 
 public func DFLog(class: ref<DFSystem>, message: String, opt level: DFLogLevel) -> Void {
+    //#IF ENV:REDSCRIPT
     if class.IsDebugEnabled() {
         let entries: array<StackTraceEntry> = GetStackTrace(1, true);
         let entry: StackTraceEntry = entries[0];
@@ -63,9 +66,11 @@ public func DFLog(class: ref<DFSystem>, message: String, opt level: DFLogLevel) 
                 break;
         }
     }
+    //#ENDIF ENV:REDSCRIPT
 }
 
 public func DFLogNoSystem(enabled: Bool, const class: ref<IScriptable>, message: String, opt level: DFLogLevel) -> Void {
+    //#IF ENV:REDSCRIPT
     if enabled {
         let entries: array<StackTraceEntry> = GetStackTrace(1, true);
         let entry: StackTraceEntry = entries[0];
@@ -89,4 +94,5 @@ public func DFLogNoSystem(enabled: Bool, const class: ref<IScriptable>, message:
                 break;
         }
     }
+    //#ENDIF ENV:REDSCRIPT
 }

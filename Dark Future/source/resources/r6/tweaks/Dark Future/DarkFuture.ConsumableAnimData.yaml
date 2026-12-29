@@ -482,7 +482,7 @@ DarkFutureProps.tequila_especial:
   $type: gamedataProp_Record
   friendlyName: df_tequila_especial
   # #IF !ENV:REDSCRIPT
-  #  entityTemplatePath: base\items\interactive\food\int_food_001__drink_bottle_h_tequila.ent
+  #  entityTemplatePath: base\items\interactive\food\int_food_001__drink_bottle_o_rum.ent
   # #ELSE
   entityTemplatePath: darkfuture\consumable_anims\props\entities\tequila_especial_open.ent
   # #ENDIF
@@ -542,7 +542,7 @@ DarkFutureProps.blue_grass:
   $type: gamedataProp_Record
   friendlyName: df_blue_grass
   # #IF !ENV:REDSCRIPT
-  #  entityTemplatePath: base\items\interactive\food\int_food_001__drink_bottle_o_rum.ent
+  #  entityTemplatePath: base\items\quest\q005_drink_bottle_h_tequila.ent
   # #ELSE
   entityTemplatePath: darkfuture\consumable_anims\props\entities\blue_grass.ent
   # #ENDIF
@@ -1230,7 +1230,11 @@ DarkFutureProps.pierogi:
 DarkFutureProps.cupcake:
   $type: gamedataProp_Record
   friendlyName: df_cupcake
+  # #IF !ENV:REDSCRIPT
+  #  entityTemplatePath: base\items\interactive\dining_accessories\int_dining_accessories_001__glass_c_sundae_a.ent
+  # #ELSE
   entityTemplatePath: darkfuture\consumable_anims\props\entities\cupcake.ent
+  # #ENDIF
   priority: SpawnableObjectPriority.Regular
   savable: False
   multiplayerTemplatePaths: []

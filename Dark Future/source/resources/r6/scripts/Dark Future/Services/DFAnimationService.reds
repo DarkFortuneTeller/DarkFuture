@@ -280,7 +280,9 @@ public struct DFAnimDatum {
 private struct DFAnimationQueue {
     let consumables: array<DFAnimDatum>;
 
+    //#IF FEATURE:BLACKOUT || FEATURE:CRASH || FEATURE:ADDICTIONS
     // Special animations play after consumables and don't count toward queue depth.
+    //#ENDIF FEATURE:BLACKOUT || FEATURE:CRASH || FEATURE:ADDICTIONS
 
     //#IF FEATURE:BLACKOUT
     let blackout: DFBlackoutAnimDatum;
@@ -400,9 +402,9 @@ public final class DFAnimationService extends DFSystem {
         //DFProfile();
 
         //#IF !ENV:REDSCRIPT
-        //
-        // Mod.io Support
-        //
+        ////
+        //// Mod.io Support
+        ////
         //if this.questsSystem.GetFact(n"df_fact_modio_consumableanim_is_initialized") == 0 {
         //    this.questsSystem.SetFact(n"df_fact_action_modio_consumableanim_init", 1);
         //}
@@ -659,6 +661,7 @@ public final class DFAnimationService extends DFSystem {
         }
     }
 
+    //#IF FEATURE:BLACKOUT || FEATURE:CRASH
     //
     //  Terrain checks shared by blackout and crash animations
     //
@@ -671,6 +674,7 @@ public final class DFAnimationService extends DFSystem {
         }
         return false;
     }
+    //#ENDIF FEATURE:BLACKOUT || FEATURE:CRASH
 
     //
     //  System-Specific Functions
