@@ -964,6 +964,7 @@ protected cb func OnPlayerAttach(playerPuppet: ref<GameObject>) -> Bool {
     wrappedMethod(playerPuppet);
 }
 
+//#IF FEATURE:CONDITIONS_BASE
 // ItemsNotificationQueue - Method for pushing Dark Future Progress Notifications for Conditions.
 //
 @addMethod(ItemsNotificationQueue)
@@ -994,6 +995,7 @@ public final func PushDarkFutureProgressNotification(value: Int32, remainingPoin
     notificationData.notificationData = userData;
     this.AddNewNotificationData(notificationData);
 }
+//#ENDIF FEATURE:CONDITIONS_BASE
 
 // InitializationSoundController - If an ExpPopup, wait for ProgressionNotification to tell us what to play.
 //

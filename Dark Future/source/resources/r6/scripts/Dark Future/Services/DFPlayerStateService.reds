@@ -69,12 +69,14 @@ enum DFOutOfBreathReason {
     SprintingDashingAfterSmoking = 2
 }
 
+//#IF FEATURE:ADDICTIONS
 public enum DFAddictionType {
     None = 0,
     Alcohol = 1,
     Nicotine = 2,
     Narcotic = 3
 }
+//#ENDIF FEATURE:ADDICTIONS
 
 public struct DFManagedEffect {
     public persistent let type: DFManagedEffectType;
@@ -175,6 +177,7 @@ public struct DFPlayerDangerState {
     public let BeingRevealed: Bool;
 }
 
+//#IF FEATURE:INJURY
 public class PlayerStateServiceOnDamageReceivedEvent extends CallbackSystemEvent {
     let data: ref<gameDamageReceivedEvent>;
 
@@ -190,6 +193,7 @@ public class PlayerStateServiceOnDamageReceivedEvent extends CallbackSystemEvent
         return self;
     }
 }
+//#ENDIF FEATURE:INJURY
 
 //#IF FEATURE:ADDICTIONS
 public class WithdrawalFeedbackDelayCallback extends DFDelayCallback {
@@ -271,7 +275,6 @@ public class PlayerStateServiceAddictionTreatmentEffectAppliedOrRemovedEvent ext
         return new PlayerStateServiceAddictionTreatmentEffectAppliedOrRemovedEvent();
     }
 }
-//#ENDIF FEATURE:ADDICTIONS
 
 public class PlayerStateServiceAddictionManagedEffectAppliedEvent extends CallbackSystemEvent {
     public let type: DFManagedEffectType;
@@ -318,6 +321,7 @@ public class PlayerStateServiceAddictionManagedEffectRemovedEvent extends Callba
         return event;
     }
 }
+//#ENDIF FEATURE:ADDICTIONS
 
 public class OutOfBreathStopCallback extends DFDelayCallback {
     public static func Create() -> ref<DFDelayCallback> {
@@ -1373,6 +1377,7 @@ public final class DFPlayerStateService extends DFSystem {
         //#ENDIF FEATURE:ADDICTIONS
     }
 
+    //#IF FEATURE:ADDICTIONS
     public final func DispatchAddictionManagedEffectApplied(type: DFManagedEffectType, stackCount: Int32, activeEffectApplied: Bool) -> Void {
         //DFProfile();
         GameInstance.GetCallbackSystem().DispatchEvent(PlayerStateServiceAddictionManagedEffectAppliedEvent.Create(type, stackCount, activeEffectApplied));
@@ -1382,6 +1387,7 @@ public final class DFPlayerStateService extends DFSystem {
         //DFProfile();
         GameInstance.GetCallbackSystem().DispatchEvent(PlayerStateServiceAddictionManagedEffectRemovedEvent.Create(type));
     }
+    //#ENDIF FEATURE:ADDICTIONS
 
     public final func HasEuphoria() -> Bool {
         //DFProfile();
@@ -1599,8 +1605,10 @@ public final class DFPlayerStateService extends DFSystem {
         }
 
         if totalStacksApplied > 0 {
+            //#IF FEATURE:ADDICTIONS
             // If anything was applied, let the Addiction System know.
             this.DispatchAddictionManagedEffectApplied(type, totalStacksApplied, pipelineResult.activeStacksToApply > 0);
+            //#ENDIF FEATURE:ADDICTIONS
 
             // If at least one stack was applied, apply any additional debuff status effects now.
             // They are not added or removed in the same way during status effect reconciliation.
@@ -1931,9 +1939,9 @@ public final class DFPlayerStateService extends DFSystem {
         }
 
         this.PrintManagedEffectsState();
-        this.DispatchAddictionManagedEffectRemoved(type);
 
         //#IF FEATURE:ADDICTIONS
+        this.DispatchAddictionManagedEffectRemoved(type);
         this.UpdateManagedEffectVFX(true);
         //#ENDIF FEATURE:ADDICTIONS
     }
@@ -1945,19 +1953,23 @@ public final class DFPlayerStateService extends DFSystem {
         while i < ArraySize(this.managedEffectsState) {
             DFLog(this, "Checking managedEffectsState " + ToString(i));
             if !fromTimeskip || Equals(this.managedEffectsState[i].effectMode, DFManagedEffectMode.Timed) {
-                let shouldNotifyAddictionSystem: Bool = false;
+                //#IF FEATURE:ADDICTIONS
+                let shouldNotifyAddictionSystem: Bool = ArraySize(this.managedEffectsState[i].activeEffectEnergyChanges) > 0;
+                //#ENDIF FEATURE:ADDICTIONS
+
                 for activeEffectEnergyChange in this.managedEffectsState[i].activeEffectEnergyChanges {
                     energyToChange += -activeEffectEnergyChange;
-                    shouldNotifyAddictionSystem = true;
                 }
 
                 // Mutate state.
                 ArrayClear(this.managedEffectsState[i].activeEffectEnergyChanges);
                 this.managedEffectsState[i].toleranceEffectCount = 0;
 
+                //#IF FEATURE:ADDICTIONS
                 if shouldNotifyAddictionSystem {
                     this.DispatchAddictionManagedEffectRemoved(this.managedEffectsState[i].type);
                 }
+                //#ENDIF FEATURE:ADDICTIONS
             }
 
             i += 1;
@@ -1999,7 +2011,10 @@ public final class DFPlayerStateService extends DFSystem {
                     // Mutate state.
                     ArrayClear(this.managedEffectsState[i].activeEffectEnergyChanges);
                     this.managedEffectsState[i].toleranceEffectCount = 0;
+
+                    //#IF FEATURE:ADDICTIONS
                     this.DispatchAddictionManagedEffectRemoved(type);
+                    //#ENDIF FEATURE:ADDICTIONS
                 }
                 break;
             }
@@ -3076,6 +3091,7 @@ public final func UpdateProgressBarActive(active: Bool) -> Void {
     DFPlayerStateService.Get().ReportDangerStateChanged();
 }
 
+//#IF FEATURE:INJURY
 //  GameObject - Let other systems know that a player OnDamageReceived event occurred. (Used by the Injury system.)
 //
 // TODOLOCK
@@ -3089,6 +3105,7 @@ protected final func ProcessDamageReceived(evt: ref<gameDamageReceivedEvent>) ->
         GameInstance.GetCallbackSystem().DispatchEvent(PlayerStateServiceOnDamageReceivedEvent.Create(evt));
     }
 }
+//#ENDIF FEATURE:INJURY
 
 //
 //  FAST TRAVEL

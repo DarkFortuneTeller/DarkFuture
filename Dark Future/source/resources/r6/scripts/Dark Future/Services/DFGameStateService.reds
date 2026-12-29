@@ -72,6 +72,7 @@ protected cb func OnStatusEffectRemoved(evt: ref<RemoveStatusEffect>) -> Bool {
     wrappedMethod(evt);
 }
 
+//#IF FEATURE:BASIC_NEEDS
 public class DFGameStateServiceFuryChangedEvent extends CallbackSystemEvent {
     private let data: Bool;
 
@@ -120,7 +121,6 @@ public class DFGameStateServiceSceneTierChangedEvent extends CallbackSystemEvent
     }
 }
 
-//#IF FEATURE:BASIC_NEEDS
 public class DFGameStateServiceSleepCinematicExitDelayCallback extends DFDelayCallback {
     public static func Create() -> ref<DFDelayCallback> {
         //DFProfile();
@@ -356,7 +356,10 @@ public final class DFGameStateService extends DFSystem {
 
         if NotEquals(IntEnum<GameplayTier>(value), GameplayTier.Undefined) {
             this.gameplayTier = IntEnum<GameplayTier>(value);
+
+            //#IF FEATURE:BASIC_NEEDS
             GameInstance.GetCallbackSystem().DispatchEvent(DFGameStateServiceSceneTierChangedEvent.Create(this.gameplayTier));
+            //#ENDIF FEATURE:BASIC_NEEDS
         }
     }
 
@@ -406,9 +409,11 @@ public final class DFGameStateService extends DFSystem {
         DFLog(this, "OnFuryStateChanged value = " + ToString(value));
         this.isInFury = value;
 
+        //#IF FEATURE:BASIC_NEEDS
         if !noEvent {
             GameInstance.GetCallbackSystem().DispatchEvent(DFGameStateServiceFuryChangedEvent.Create(value));
         }
+        //#ENDIF FEATURE:BASIC_NEEDS
     }
 
     public final func OnCyberspaceStateChanged(value: Bool, opt noEvent: Bool) -> Void {
@@ -416,9 +421,11 @@ public final class DFGameStateService extends DFSystem {
         DFLog(this, "OnCyberspaceStateChanged value = " + ToString(value));
         this.isInCyberspace = value;
 
+        //#IF FEATURE:BASIC_NEEDS
         if !noEvent {
             GameInstance.GetCallbackSystem().DispatchEvent(DFGameStateServiceCyberspaceChangedEvent.Create(value));
         }
+        //#ENDIF FEATURE:BASIC_NEEDS
     }
 
     public final func GetGameState(caller: ref<IScriptable>, opt ignoreTemporarilyInvalid: Bool, opt allowLimitedGameplay: Bool) -> GameState {

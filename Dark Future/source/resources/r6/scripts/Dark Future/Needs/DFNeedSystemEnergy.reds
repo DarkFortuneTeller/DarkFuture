@@ -765,10 +765,12 @@ public final class DFEnergySystem extends DFNeedSystemBase {
         return (totalPointRecoveryInRange / targetSleepingHoursInRange) / 12.0;
     }
 
+    //#IF FEATURE:BIOCORRUPTION
     public final func GetRestlessEnergyRecoveryLimit() -> Float {
         //DFProfile();
         return this.restlessEnergyRecoveryLimit;
     }
+    //#ENDIF FEATURE:BIOCORRUPTION
 
     public final func RemoveCrashDurationByHours(hours: Int32) -> Void {
         //DFProfile();

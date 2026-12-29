@@ -25,6 +25,7 @@ import DarkFuture.Settings.{
     SettingChangedEvent
 }
 
+//#IF FEATURE:HUMANITY_LOSS
 public class DFVehicleSleepFinishedEvent extends CallbackSystemEvent {
     public let encounterSpawned: Bool;
 
@@ -35,6 +36,7 @@ public class DFVehicleSleepFinishedEvent extends CallbackSystemEvent {
         return self;
     }
 }
+//#ENDIF FEATURE:HUMANITY_LOSS
 
 public enum DFCanPlayerSleepInVehicleResult {
     No_SystemDisabled = 0,
@@ -359,8 +361,12 @@ public final class DFVehicleSleepSystem extends DFSystem {
     public func OnTimeSkipFinished(data: DFTimeSkipData) -> Void {
         //DFProfile();
         if this.GameStateService.GetSleepingInVehicle() {
+            //#IF FEATURE:HUMANITY_LOSS
             let encounterSpawned: Bool = this.RandomEncounterSystem.TryToSpawnRandomEncounterAroundPlayer();
             GameInstance.GetCallbackSystem().DispatchEvent(DFVehicleSleepFinishedEvent.Create(encounterSpawned));
+            //#ELSE
+            //this.RandomEncounterSystem.TryToSpawnRandomEncounterAroundPlayer();
+            //#ENDIF FEATURE:HUMANITY_LOSS
         }
     }
 
