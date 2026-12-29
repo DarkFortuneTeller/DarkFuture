@@ -13,7 +13,10 @@ import DarkFuture.System.{
     DFSystem,
     DFSystemState
 }
+
+//#IF FEATURE:BASIC_NEEDS
 import DarkFuture.Main.DFTimeSkipType
+//#ENDIF FEATURE:BASIC_NEEDS
 
 //#IF FEATURE:NERVE
 public enum DFGeneralVoiceLine {
@@ -104,6 +107,7 @@ public func DFRunGuard(system: ref<DFSystem>, opt suppressLog: Bool) -> Bool {
     }
 }
 
+//#IF FEATURE:BASIC_NEEDS
 public func DFIsSleeping(timeSkipType: DFTimeSkipType) -> Bool {
     //DFProfile();
     return Equals(timeSkipType, DFTimeSkipType.FullSleep) || Equals(timeSkipType, DFTimeSkipType.LimitedSleep) || Equals(timeSkipType, DFTimeSkipType.Blackout);
@@ -133,6 +137,7 @@ public func GetTopLevelParentDistrictNameRecursive(districtRecord: wref<District
 
     return topLevelDistrictRecord;
 }
+//#ENDIF FEATURE:BASIC_NEEDS
 
 public func DarkFutureSendRadioEvent(player: ref<PlayerPuppet>, toggle: Bool, setStation: Bool, stationIndex: Int32) -> Void {
     //DFProfile();

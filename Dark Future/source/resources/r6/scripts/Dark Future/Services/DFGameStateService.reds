@@ -17,11 +17,14 @@ module DarkFuture.Services
 import DarkFuture.Logging.*
 import DarkFuture.System.*
 import DarkFuture.Settings.*
-import DarkFuture.DelayHelper.*
 import DarkFuture.Main.{
     DFMainSystem,
     DFTimeSkipData
 }
+
+//#IF FEATURE:BASIC_NEEDS
+import DarkFuture.DelayHelper.*
+//#ENDIF FEATURE:BASIC_NEEDS
 
 public enum GameState {
     Valid = 0,
@@ -117,6 +120,7 @@ public class DFGameStateServiceSceneTierChangedEvent extends CallbackSystemEvent
     }
 }
 
+//#IF FEATURE:BASIC_NEEDS
 public class DFGameStateServiceSleepCinematicExitDelayCallback extends DFDelayCallback {
     public static func Create() -> ref<DFDelayCallback> {
         //DFProfile();
@@ -134,6 +138,7 @@ public class DFGameStateServiceSleepCinematicExitDelayCallback extends DFDelayCa
         DFGameStateService.Get().SetInSleepCinematic(false);
     }
 }
+//#ENDIF FEATURE:BASIC_NEEDS
 
 class DFGameStateServiceEventListener extends DFSystemEventListener {
     private func GetSystemInstance() -> wref<DFGameStateService> {
@@ -177,8 +182,10 @@ public final class DFGameStateService extends DFSystem {
     public let isInFury: Bool = false;
     private let isInCyberspace: Bool = false;
 
+    //#IF FEATURE:BASIC_NEEDS
     public let sleepCinematicExitDelayID: DelayID;
     private let sleepCinematicExitDelayInterval: Float = 1.0;
+    //#ENDIF FEATURE:BASIC_NEEDS
 
     public final static func GetInstance(gameInstance: GameInstance) -> ref<DFGameStateService> {
         //DFProfile();
@@ -198,7 +205,10 @@ public final class DFGameStateService extends DFSystem {
 
     public func UnregisterAllDelayCallbacks() -> Void {
         //DFProfile();
+
+        //#IF FEATURE:BASIC_NEEDS
         this.UnregisterDelayedSleepCinematicExit();
+        //#ENDIF FEATURE:BASIC_NEEDS
     }
 
     public func SetupData() -> Void {}
@@ -320,6 +330,7 @@ public final class DFGameStateService extends DFSystem {
         this.isInSleepCinematic = value;
     }
 
+    //#IF FEATURE:VEHICLE_SLEEP
     public final func SetSleepingInVehicle(value: Bool) -> Void {
         //DFProfile();
         this.isSleepingInVehicle = value;
@@ -328,11 +339,14 @@ public final class DFGameStateService extends DFSystem {
         // against a game state check while the vehicle sleeping sequence was running.
         this.OnSceneTierChange(this.player.GetPlayerStateMachineBlackboard().GetInt(GetAllBlackboardDefs().PlayerStateMachine.SceneTier));
     }
+    //#ENDIF FEATURE:VEHICLE_SLEEP
 
+    //#IF FEATURE:BASIC_NEEDS
     public final func GetSleepingInVehicle() -> Bool {
         //DFProfile();
         return this.isSleepingInVehicle;
     }
+    //#ENDIF FEATURE:BASIC_NEEDS
 
     protected cb func OnSceneTierChange(value: Int32) -> Void {
         //DFProfile();
@@ -482,6 +496,7 @@ public final class DFGameStateService extends DFSystem {
         return this.isInMenu;
     }
 
+    //#IF FEATURE:BASIC_NEEDS
     //
     //  Registration
     //
@@ -494,6 +509,7 @@ public final class DFGameStateService extends DFSystem {
         //DFProfile();
         UnregisterDFDelayCallback(this.delaySystem, this.sleepCinematicExitDelayID);
     }
+    //#ENDIF FEATURE:BASIC_NEEDS
 
     //
     //  Wannabe Edgerunner
