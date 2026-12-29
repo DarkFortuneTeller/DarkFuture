@@ -15,6 +15,7 @@ import DarkFuture.System.{
 }
 import DarkFuture.Main.DFTimeSkipType
 
+//#IF FEATURE:NERVE
 public enum DFGeneralVoiceLine {
     CyberpsychosisExitFromKill = 1,
     CyberpsychosisExitFromImmunosuppressant = 2,
@@ -32,6 +33,7 @@ public enum DFGeneralVoiceLine {
     Euphoria = 14,
     HumanityLossRestoreRadio = 15
 }
+//#ENDIF FEATURE:NERVE
 
 public func HoursToGameTimeSeconds(hours: Int32) -> Float {
     //DFProfile();
@@ -149,8 +151,10 @@ public func DarkFutureSendRadioEvent(player: ref<PlayerPuppet>, toggle: Bool, se
     player.QueueEvent(vehRadioEvent);
 }
 
+//#IF FEATURE:STASH_CRAFTING
 @if(ModuleExists("RevisedBackpack"))
 public func IsRevisedBackpackInstalled() -> Bool { return true; }
 
 @if(!ModuleExists("RevisedBackpack"))
 public func IsRevisedBackpackInstalled() -> Bool { return false; }
+//#ENDIF FEATURE:STASH_CRAFTING

@@ -54,6 +54,7 @@ import DarkFuture.UI.{
     DFRevisedBackpackUISystem
 }
 
+//#IF FEATURE:DARK_FUTURE_GENERAL
 public struct DFNeedChangeDatum {
     public let value: Float;
     public let delayedValue: Float;
@@ -61,17 +62,6 @@ public struct DFNeedChangeDatum {
     public let ceiling: Float;
     public let showLock: Bool;
     public let overcharge: Float;
-}
-
-public struct DFEnergyChangePreview {
-    public let change: Float;
-    public let wouldCrash: Bool;
-    public let indeterminate: Bool;
-}
-
-public struct DFNerveChangePreview {
-    public let change: Float;
-    public let indeterminate: Bool;
 }
 
 public struct DFNeedsDatum {
@@ -111,6 +101,14 @@ public struct DFBiocorruptionDatum {
     public let isRestless: Bool;
     public let crashOccuredDuringTimeskip: Bool;
 }
+//#ENDIF FEATURE:DARK_FUTURE_GENERAL
+
+//#IF FEATURE:BASIC_NEEDS
+public struct DFEnergyChangePreview {
+    public let change: Float;
+    public let wouldCrash: Bool;
+    public let indeterminate: Bool;
+}
 
 public struct DFFutureHoursData {
     public let futureNeedsData: array<DFNeedsDatum>;
@@ -118,6 +116,14 @@ public struct DFFutureHoursData {
     public let futureHumanityLossData: array<DFHumanityLossDatum>;
     public let futureBiocorruptionData: array<DFBiocorruptionDatum>;
 }
+//#ENDIF FEATURE:BASIC_NEEDS
+
+//#IF FEATURE:NERVE
+public struct DFNerveChangePreview {
+    public let change: Float;
+    public let indeterminate: Bool;
+}
+//#ENDIF FEATURE:NERVE
 
 public enum DFTimeSkipType {
     None = 0,
@@ -128,21 +134,26 @@ public enum DFTimeSkipType {
 }
 
 public struct DFTimeSkipData {
+    //#IF FEATURE:DARK_FUTURE_GENERAL
     public let targetNeedValues: DFNeedsDatum;
     public let targetAddictionValues: DFAddictionDatum;
     public let targetHumanityLossValues: DFHumanityLossDatum;
     public let targetBiocorruptionValues: DFBiocorruptionDatum;
+    //#ENDIF FEATURE:DARK_FUTURE_GENERAL
+
     public let hoursSkipped: Int32;
     public let timeSkipType: DFTimeSkipType;
     public let skipSevereNeedMessage: Bool;
 }
 
+//#IF FEATURE:ADDICTIONS
 public enum DFAddictionProxyEffectType {
     Invalid = 0,
     Nicotine = 1,
     Alcohol = 2,
     Narcotic = 3
 }
+//#ENDIF FEATURE:ADDICTIONS
 
 @wrapMethod(RadialWheelController)
 protected cb func OnLateInit(evt: ref<LateInit>) -> Bool {

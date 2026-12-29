@@ -22,27 +22,19 @@ import DarkFuture.Gameplay.{
 }
 //#ENDIF FEATURE:VEHICLE_SLEEP
 
+//#IF FEATURE:CARRY_WEIGHT
 public enum DFReducedCarryWeightAmount {
     Full = 0,
     Half = 1,
     Off = 2
 }
+//#ENDIF FEATURE:CARRY_WEIGHT
 
+//#IF FEATURE:AMMO
 public enum DFAmmoWeightSetting {
     Disabled = 0,
     EnabledLimitedAmmo = 1,
     EnabledUnlimitedAmmo = 2
-}
-
-public enum DFSleepQualitySetting {
-    Limited = 0,
-    Full = 1
-}
-
-public enum DFFastTravelSetting {
-    Disabled = 0,
-    DisabledAllowMetro = 1,
-    Enabled = 2
 }
 
 public enum DFAmmoHandicapSetting {
@@ -50,12 +42,31 @@ public enum DFAmmoHandicapSetting {
     Disabled = 1,
     Enabled = 2
 }
+//#ENDIF FEATURE:AMMO
 
+//#IF FEATURE:BASIC_NEEDS
+public enum DFSleepQualitySetting {
+    Limited = 0,
+    Full = 1
+}
+//#ENDIF FEATURE:BASIC_NEEDS
+
+//#IF FEATURE:FAST_TRAVEL
+public enum DFFastTravelSetting {
+    Disabled = 0,
+    DisabledAllowMetro = 1,
+    Enabled = 2
+}
+//#ENDIF FEATURE:FAST_TRAVEL
+
+//#IF FEATURE:AMMO || FEATURE:CONSUMABLE_ITEMS || FEATURE:NERVE
 public enum DFEconomicSetting {
     DontModify = 0,
     Modify = 1
 }
+//#ENDIF FEATURE:AMMO || FEATURE:CONSUMABLE_ITEMS || FEATURE:NERVE
 
+//#IF FEATURE:CONSUMABLE_ANIMS
 public enum DFConsumableAnimationCooldownBehavior {
     Off = 0,
     ByExactVisualProp = 1,
@@ -64,27 +75,36 @@ public enum DFConsumableAnimationCooldownBehavior {
     ByAnimationType = 4,
     All = 5
 }
+//#ENDIF FEATURE:CONSUMABLE_ANIMS
 
+//#IF FEATURE:CRASH || FEATURE:BIOCORRUPTION
 public enum DFCrashAnimSetting {
     On = 0,
     HeadacheOnly = 1,
     Off = 2
 }
+//#ENDIF FEATURE:CRASH || FEATURE:BIOCORRUPTION
 
 //  ModSettings - Register if Mod Settings installed
 //
 @if(ModuleExists("ModSettingsModule"))
 public func RegisterDFSettingsListener(listener: ref<IScriptable>) {
     //DFProfile();
+
+    //#IF ENV:REDSCRIPT
     ModSettings.RegisterListenerToClass(listener);
     ModSettings.RegisterListenerToModifications(listener);
+    //#ENDIF ENV:REDSCRIPT
 }
 
 @if(ModuleExists("ModSettingsModule"))
 public func UnregisterDFSettingsListener(listener: ref<IScriptable>) {
     //DFProfile();
+
+    //#IF ENV:REDSCRIPT
     ModSettings.UnregisterListenerToClass(listener);
     ModSettings.UnregisterListenerToModifications(listener);
+    //#ENDIF ENV:REDSCRIPT
 }
 
 //  ModSettings - No-op if Mod Settings not installed
@@ -94,6 +114,7 @@ public func RegisterDFSettingsListener(listener: ref<IScriptable>) {
     //DFProfile();
     //FTLog("WARN: Mod Settings was not installed, or not installed correctly; listener registration aborted.");
 }
+
 @if(!ModuleExists("ModSettingsModule"))
 public func UnregisterDFSettingsListener(listener: ref<IScriptable>) {
     //DFProfile();
@@ -129,7 +150,6 @@ public class DFSettings extends ScriptableSystem {
 
     public final func OnSessionStart(evt: ref<GameSessionEvent>) {
         //DFProfile();
-        DFLogNoSystem(this.debugEnabled, this, "OnSessionStart - Injecting TweakDB updates.");
 
         //#IF FEATURE:AMMO
         this.ApplyAmmoWeightAndQuantitySettings();
