@@ -446,6 +446,10 @@ public final class DFMainSystem extends ScriptableSystem {
         }
         DFLogNoSystem(this.debugEnabled, this, "!!!!! DFMainSystem:StartAll !!!!!");
 
+        //#IF !ENV:REDSCRIPT
+        //GameInstance.GetQuestsSystem(gameInstance).SetFact(n"df_fact_is_modio_build", 1);
+        //#ENDIF !ENV:REDSCRIPT
+
         // Settings
         DFSettings.GetInstance(gameInstance).Init(this.player);
 
