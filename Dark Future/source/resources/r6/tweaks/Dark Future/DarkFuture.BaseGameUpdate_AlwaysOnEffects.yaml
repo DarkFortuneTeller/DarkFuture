@@ -34,7 +34,7 @@ DarkFutureStatusEffect.SingleStack:
   statModifiers:
     - DarkFutureStatusEffect.SingleStack_StatModifier
 
-# #if feature:stamina_recovery
+# #IF FEATURE:STAMINA_RECOVERY
 DarkFutureStatusEffectTypes.AlwaysOnStaminaRegen:
   $type: gamedataStatusEffectType_Record
   enumComment: ''
@@ -78,9 +78,9 @@ DarkFutureStatusEffect.DarkFutureAlwaysOnStaminaRegen:
     - DarkFutureStatusEffect.AlwaysOnStaminaRegen_StatsPackage
   SFX: []
   VFX: []
-# #endif
+# #ENDIF
 
-# #if feature:carry_weight
+# #IF FEATURE:CARRY_WEIGHT
 DarkFutureStatusEffectTypes.AlwaysOnCarryCapacity:
   $type: gamedataStatusEffectType_Record
   enumComment: ''
@@ -326,4 +326,4 @@ DarkFutureStatusEffect.StrengthSkillPenaltyHalf25:
     - DarkFutureStatusEffect.StrengthSkillCarryCapacityPenaltyHalf25StatsPackage
   SFX: []
   VFX: []
-# #endif
+# #ENDIF

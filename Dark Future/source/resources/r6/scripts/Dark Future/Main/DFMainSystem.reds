@@ -489,6 +489,10 @@ public final class DFMainSystem extends ScriptableSystem {
         //#IF FEATURE:DARK_FUTURE_GENERAL
         this.SetDarkFutureEnabledFact(gameInstance, true);
         //#ENDIF FEATURE:DARK_FUTURE_GENERAL
+
+        //#IF FEATURE:CONSUMABLE_ANIMS
+        DFAnimationService.GetInstance(gameInstance).InitializeConsumableAnimationQuest();
+        //#ENDIF FEATURE:CONSUMABLE_ANIMS
     }
 
     private final func ResumeAll() -> Void {

@@ -4,7 +4,7 @@
 #
 #
 
-# #if feature:nerve
+# #IF FEATURE:NERVE
 DarkFutureStatusEffect.BiocorruptionAddictiveSubstance_OnEquip_UIData:
   $type: gamedataGameplayLogicPackageUIData_Record
   localizedDescription: l"DarkFutureAddictiveSubstanceUIDescription"
@@ -12,7 +12,7 @@ DarkFutureStatusEffect.BiocorruptionAddictiveSubstance_OnEquip_UIData:
   intValues: []
   nameValues: []
   stats: []
-# #endif
+# #ENDIF
 
 DarkFutureStatusEffect.SingleStack_StatModifier:
   $type: gamedataConstantStatModifier_Record
@@ -30,7 +30,7 @@ DarkFutureStatusEffect.SingleStack:
   statModifiers:
     - DarkFutureStatusEffect.SingleStack_StatModifier
 
-# #if feature:nerve
+# #IF FEATURE:NERVE
 #
 #
 # Cigarettes
@@ -364,7 +364,7 @@ DarkFutureStatusEffect.NicotineTolerance_OnEquip:
   items: []
   statPools: []
   stats: []
-# #else
+# #ELSE
 #ConsumableAnimationsStatusEffectTypes.Smoking:
 #  $type: gamedataStatusEffectType_Record
 #  enumComment: ''
@@ -497,7 +497,7 @@ DarkFutureStatusEffect.NicotineTolerance_OnEquip:
 #  items: []
 #  statPools: []
 #  stats: []
-# #endif
+# #ENDIF
 
 Items.GenericJunkItem23:
   $type: gamedataConsumableItem_Record
@@ -549,11 +549,11 @@ Items.GenericJunkItem23:
   cameraForward: {x: 0, y: 0, z: 0}
   cameraUp: {x: 0, y: 0, z: 0}
   connections: []
-  # #if feature:nerve
+  # #IF FEATURE:NERVE
   displayName: l"DarkFutureCigarette01DisplayName"
-  # #else
+  # #ELSE
   #  displayName: l"ConsumableAnimCigarette01DisplayName"
-  # #endif
+  # #ENDIF
   equipAreas: []
   equipPrereqs: []
   gameplayRestrictions:
@@ -561,16 +561,16 @@ Items.GenericJunkItem23:
   hairSkinnedMeshComponents: []
   localizedDescription: l"Gameplay-Misc-Junk-LocalizedDescription-GenericJunkItem23"
   OnAttach: []
-  # #if feature:nerve
+  # #IF FEATURE:NERVE
   OnEquip:
     - DarkFutureStatusEffect.ConsumableCigaretteEffect_OnEquip
     - DarkFutureStatusEffect.ConsumableCigaretteMultiplierEffect_OnEquip
     - DarkFutureStatusEffect.ConsumableCigaretteDebuffEffect_OnEquip
     - DarkFutureStatusEffect.NicotineTolerance_OnEquip
-  # #else
+  # #ELSE
   #  OnEquip:
   #    - ConsumableAnimationsStatusEffect.ConsumableCigarettePenalty_OnEquip
-  # #endif
+  # #ENDIF
   OnLooted: []
   parts: []
   placementSlots:
@@ -586,7 +586,7 @@ Items.GenericJunkItem23:
     - DarkFuturePrice.Cigarettes
   slotPartList: []
   slotPartListPreset: []
-  # #if feature:nerve
+  # #IF FEATURE:NERVE
   tags:
     - Preload
     - Consumable
@@ -613,7 +613,7 @@ Items.GenericJunkItem23:
   statModifiers:
     - Items.LongLasting_inline0
     - DarkFutureWeight.SmallDrug
-  # #else
+  # #ELSE
   #  tags:
   #    - Preload
   #    - Consumable
@@ -631,7 +631,7 @@ Items.GenericJunkItem23:
   #    - ConsumableAnimationsItem.CigaretteDuration
   #  statModifiers:
   #    - Items.LongLasting_inline0
-  # #endif
+  # #ENDIF
   statPools: []
   weakspots: []
 
@@ -685,11 +685,11 @@ Items.GenericJunkItem24:
   cameraForward: {x: 0, y: 0, z: 0}
   cameraUp: {x: 0, y: 0, z: 0}
   connections: []
-  # #if feature:nerve
+  # #IF FEATURE:NERVE
   displayName: l"DarkFutureCigarette02DisplayName"
-  # #else
+  # #ELSE
   #  displayName: l"ConsumableAnimCigarette02DisplayName"
-  # #endif
+  # #ENDIF
   equipAreas: []
   equipPrereqs: []
   gameplayRestrictions:
@@ -697,16 +697,16 @@ Items.GenericJunkItem24:
   hairSkinnedMeshComponents: []
   localizedDescription: l"Gameplay-Misc-Junk-LocalizedDescription-GenericJunkItem24"
   OnAttach: []
-  # #if feature:nerve
+  # #IF FEATURE:NERVE
   OnEquip:
     - DarkFutureStatusEffect.ConsumableCigaretteEffect_OnEquip
     - DarkFutureStatusEffect.ConsumableCigaretteMultiplierEffect_OnEquip
     - DarkFutureStatusEffect.ConsumableCigaretteDebuffEffect_OnEquip
     - DarkFutureStatusEffect.NicotineTolerance_OnEquip
-  # #else
+  # #ELSE
   #  OnEquip:
   #    - ConsumableAnimationsStatusEffect.ConsumableCigarettePenalty_OnEquip
-  # #endif
+  # #ENDIF
   OnLooted: []
   parts: []
   placementSlots:
@@ -722,7 +722,7 @@ Items.GenericJunkItem24:
     - DarkFuturePrice.Cigarettes
   slotPartList: []
   slotPartListPreset: []
-  # #if feature:nerve
+  # #IF FEATURE:NERVE
   tags:
     - Preload
     - Consumable
@@ -749,7 +749,7 @@ Items.GenericJunkItem24:
   statModifiers:
     - Items.LongLasting_inline0
     - DarkFutureWeight.SmallDrug
-  # #else
+  # #ELSE
   #  tags:
   #    - Preload
   #    - Consumable
@@ -767,11 +767,11 @@ Items.GenericJunkItem24:
   #    - ConsumableAnimationsItem.CigaretteDuration
   #  statModifiers:
   #    - Items.LongLasting_inline0
-  # #endif
+  # #ENDIF
   statPools: []
   weakspots: []
 
-# #if feature:nerve
+# #IF FEATURE:NERVE
 DarkFutureItem.CigarettePackC:
   $type: gamedataConsumableItem_Record
   consumableBaseName: ConsumableBaseName.Cigarette
@@ -879,13 +879,13 @@ DarkFutureItem.CigarettePackC:
     - DarkFutureWeight.SmallDrug
   statPools: []
   weakspots: []
-# #endif
+# #ENDIF
 
 #
 # Vendors
 #
 
-# #if feature:nerve
+# #IF FEATURE:NERVE
 DarkFutureVendors.CigaretteQuantity:
   $type: gamedataRandomStatModifier_Record
   max: 16
@@ -927,7 +927,7 @@ Vendors.bls_ina_se1_junkshop_01.itemStock: &CigaretteItemStock
   - !append-once DarkFutureVendors.GenericJunkItem23
   - !append-once DarkFutureVendors.GenericJunkItem24
   - !append-once DarkFutureVendors.CigarettePackC
-# #else
+# #ELSE
 #ConsumableAnimationsVendors.CigaretteQuantity:
 #  $type: gamedataRandomStatModifier_Record
 #  max: 16
@@ -954,7 +954,7 @@ Vendors.bls_ina_se1_junkshop_01.itemStock: &CigaretteItemStock
 #Vendors.bls_ina_se1_junkshop_01.itemStock: &CigaretteItemStock
 #  - !append-once ConsumableAnimationsVendors.GenericJunkItem23
 #  - !append-once ConsumableAnimationsVendors.GenericJunkItem24
-# #endif
+# #ENDIF
 
 Vendors.bls_ina_se1_junkshop_02.itemStock: *CigaretteItemStock
 Vendors.bls_ina_se5_junkshop_01.itemStock: *CigaretteItemStock
@@ -990,6 +990,6 @@ Vendors.wbr_hil_foodshop_01.itemStock: *CigaretteItemStock            # Yagami M
 Vendors.wbr_hil_foodshop_02.itemStock: *CigaretteItemStock            # Tyger Claws Casino
 Vendors.q105_dollhouse_bar_barkeeper.itemStock: *CigaretteItemStock   # Clouds
 
-# #if feature:nerve
+# #IF FEATURE:NERVE
 Vendors.std_arr_foodshop_01.itemStock: *CigaretteItemStock            # Red Dirt
-# #endif
+# #ENDIF

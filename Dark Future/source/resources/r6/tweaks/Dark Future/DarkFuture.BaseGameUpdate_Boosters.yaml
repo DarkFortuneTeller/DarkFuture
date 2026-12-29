@@ -36,10 +36,10 @@ Items.Blackmarket_HealthBooster: *BlackmarketDrugPrice
 Items.Blackmarket_MemoryBooster: *BlackmarketDrugPrice
 Items.Blackmarket_StaminaBooster: *BlackmarketDrugPrice
 
-# #if feature:addictions
+# #IF FEATURE:ADDICTIONS
 Items.BlackLaceV0: *BlackmarketDrugPrice
 Items.BlackLaceV1: *BlackmarketDrugPrice
-# #endif
+# #ENDIF
 
 # Ol' Donkey
 BaseStatusEffect.Blackmarket_CarryCapacityBooster_inline1:

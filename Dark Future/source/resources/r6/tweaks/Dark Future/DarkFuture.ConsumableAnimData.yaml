@@ -6,7 +6,11 @@
 DarkFutureProps.pill_a:
   $type: gamedataProp_Record
   friendlyName: df_pill_a
+  # #IF !ENV:REDSCRIPT
+  #  entityTemplatePath: base\items\quest\q115__pill_a.ent
+  # #ELSE
   entityTemplatePath: darkfuture\consumable_anims\props\entities\pill_a.ent
+  # #ENDIF
   priority: SpawnableObjectPriority.Regular
   savable: False
   multiplayerTemplatePaths: []
@@ -22,7 +26,11 @@ DarkFutureProps.pill_a:
 DarkFutureProps.pill_b:
   $type: gamedataProp_Record
   friendlyName: df_pill_b
+  # #IF !ENV:REDSCRIPT
+  #  entityTemplatePath: base\items\quest\q115__pill_b.ent
+  # #ELSE
   entityTemplatePath: darkfuture\consumable_anims\props\entities\pill_b.ent
+  # #ENDIF
   priority: SpawnableObjectPriority.Regular
   savable: False
   multiplayerTemplatePaths: []
@@ -38,7 +46,11 @@ DarkFutureProps.pill_b:
 DarkFutureProps.burrito_a:
   $type: gamedataProp_Record
   friendlyName: df_burrito_a
+  # #IF !ENV:REDSCRIPT
+  #  entityTemplatePath: base\gameplay\items\consumables\food\appearances\burrito_xxl.ent
+  # #ELSE
   entityTemplatePath: darkfuture\consumable_anims\props\entities\burrito_xxl.ent
+  # #ENDIF
   priority: SpawnableObjectPriority.Regular
   savable: False
   multiplayerTemplatePaths: []
@@ -54,7 +66,11 @@ DarkFutureProps.burrito_a:
 DarkFutureProps.burrito_b:
   $type: gamedataProp_Record
   friendlyName: df_burrito_b
+  # #IF !ENV:REDSCRIPT
+  #  entityTemplatePath: base\gameplay\items\consumables\food\appearances\burrito_xxl.ent
+  # #ELSE
   entityTemplatePath: darkfuture\consumable_anims\props\entities\burrito_xxl_rosado.ent
+  # #ENDIF
   priority: SpawnableObjectPriority.Regular
   savable: False
   multiplayerTemplatePaths: []
@@ -70,7 +86,11 @@ DarkFutureProps.burrito_b:
 DarkFutureProps.burrito_c:
   $type: gamedataProp_Record
   friendlyName: df_burrito_c
+  # #IF !ENV:REDSCRIPT
+  #  entityTemplatePath: base\gameplay\items\consumables\food\appearances\burrito_xxl_turquoise.ent
+  # #ELSE
   entityTemplatePath: darkfuture\consumable_anims\props\entities\burrito_xxl_turquesa.ent
+  # #ENDIF
   priority: SpawnableObjectPriority.Regular
   savable: False
   multiplayerTemplatePaths: []
@@ -83,6 +103,7 @@ DarkFutureProps.burrito_c:
   statPools: []
   weakspots: []
 
+# #IF ENV:REDSCRIPT
 DarkFutureProps.taco:
   $type: gamedataProp_Record
   friendlyName: df_taco
@@ -99,6 +120,7 @@ DarkFutureProps.taco:
   statPools: []
   weakspots: []
 
+# #ENDIF
 DarkFutureProps.nicola_a:
   $type: gamedataProp_Record
   friendlyName: df_nicola_a
@@ -199,7 +221,11 @@ DarkFutureProps.spunkymonkey:
 DarkFutureProps.chromanticore:
   $type: gamedataProp_Record
   friendlyName: df_chromanticore
+  # #IF !ENV:REDSCRIPT
+  #  entityTemplatePath: base\items\interactive\food\int_food_001__soda_can_f.ent
+  # #ELSE
   entityTemplatePath: darkfuture\consumable_anims\props\entities\chromanticore_open.ent
+  # #ENDIF
   priority: SpawnableObjectPriority.Regular
   savable: False
   multiplayerTemplatePaths: []
@@ -295,7 +321,11 @@ DarkFutureProps.champaradise:
 DarkFutureProps.broseph_brown:
   $type: gamedataProp_Record
   friendlyName: df_broseph_brown
+  # #IF !ENV:REDSCRIPT
+  #  entityTemplatePath: base\items\interactive\food\int_food_001__drink_bottle_j_beer_small.ent
+  # #ELSE
   entityTemplatePath: darkfuture\consumable_anims\props\entities\broseph_brown.ent
+  # #ENDIF
   priority: SpawnableObjectPriority.Regular
   savable: False
   multiplayerTemplatePaths: []
@@ -311,7 +341,11 @@ DarkFutureProps.broseph_brown:
 DarkFutureProps.broseph_blue:
   $type: gamedataProp_Record
   friendlyName: df_broseph_blue
+  # #IF !ENV:REDSCRIPT
+  #  entityTemplatePath: base\items\interactive\food\int_food_001__drink_bottle_j_beer_small.ent
+  # #ELSE
   entityTemplatePath: darkfuture\consumable_anims\props\entities\broseph_blue.ent
+  # #ENDIF
   priority: SpawnableObjectPriority.Regular
   savable: False
   multiplayerTemplatePaths: []
@@ -391,7 +425,11 @@ DarkFutureProps.bumelant:
 DarkFutureProps.tequila_unique:
   $type: gamedataProp_Record
   friendlyName: df_bumelant
+  # #IF !ENV:REDSCRIPT
+  #  entityTemplatePath: base\items\quest\q005_drink_bottle_h_tequila.ent
+  # #ELSE
   entityTemplatePath: darkfuture\consumable_anims\props\entities\tequila_unique.ent
+  # #ENDIF
   priority: SpawnableObjectPriority.Regular
   savable: False
   multiplayerTemplatePaths: []
@@ -423,7 +461,11 @@ DarkFutureProps.odickin:
 DarkFutureProps.bolshevik:
   $type: gamedataProp_Record
   friendlyName: df_bolshevik
+  # #IF !ENV:REDSCRIPT
+  #  entityTemplatePath: base\items\interactive\food\int_food_001__drink_bottle_c_vodka.ent
+  # #ELSE
   entityTemplatePath: darkfuture\consumable_anims\props\entities\bolshevik_open.ent
+  # #ENDIF
   priority: SpawnableObjectPriority.Regular
   savable: False
   multiplayerTemplatePaths: []
@@ -439,7 +481,11 @@ DarkFutureProps.bolshevik:
 DarkFutureProps.tequila_especial:
   $type: gamedataProp_Record
   friendlyName: df_tequila_especial
+  # #IF !ENV:REDSCRIPT
+  #  entityTemplatePath: base\items\interactive\food\int_food_001__drink_bottle_h_tequila.ent
+  # #ELSE
   entityTemplatePath: darkfuture\consumable_anims\props\entities\tequila_especial_open.ent
+  # #ENDIF
   priority: SpawnableObjectPriority.Regular
   savable: False
   multiplayerTemplatePaths: []
@@ -455,7 +501,11 @@ DarkFutureProps.tequila_especial:
 DarkFutureProps.generic_hooch_open:
   $type: gamedataProp_Record
   friendlyName: df_generic_hooch_open
+  # #IF !ENV:REDSCRIPT
+  #  entityTemplatePath: base\items\interactive\food\int_food_001__drink_bottle_m_whiskey_no_cap.ent
+  # #ELSE
   entityTemplatePath: darkfuture\consumable_anims\props\entities\generic_hooch_open.ent
+  # #ENDIF
   priority: SpawnableObjectPriority.Regular
   savable: False
   multiplayerTemplatePaths: []
@@ -471,7 +521,11 @@ DarkFutureProps.generic_hooch_open:
 DarkFutureProps.pingo_palido_open:
   $type: gamedataProp_Record
   friendlyName: df_pingo_palido_open
+  # #IF !ENV:REDSCRIPT
+  #  entityTemplatePath: base\items\interactive\food\int_food_001__drink_bottle_m_whiskey_no_cap.ent
+  # #ELSE
   entityTemplatePath: darkfuture\consumable_anims\props\entities\pingo_palido_open.ent
+  # #ENDIF
   priority: SpawnableObjectPriority.Regular
   savable: False
   multiplayerTemplatePaths: []
@@ -487,7 +541,11 @@ DarkFutureProps.pingo_palido_open:
 DarkFutureProps.blue_grass:
   $type: gamedataProp_Record
   friendlyName: df_blue_grass
+  # #IF !ENV:REDSCRIPT
+  #  entityTemplatePath: base\items\interactive\food\int_food_001__drink_bottle_o_rum.ent
+  # #ELSE
   entityTemplatePath: darkfuture\consumable_anims\props\entities\blue_grass.ent
+  # #ENDIF
   priority: SpawnableObjectPriority.Regular
   savable: False
   multiplayerTemplatePaths: []
@@ -519,7 +577,11 @@ DarkFutureProps.twenty_first_stout:
 DarkFutureProps.vatnajokull:
   $type: gamedataProp_Record
   friendlyName: df_vatnajokull
+  # #IF !ENV:REDSCRIPT
+  #  entityTemplatePath: base\items\interactive\food\int_food_001__drink_bottle_n_water.ent
+  # #ELSE
   entityTemplatePath: darkfuture\consumable_anims\props\entities\vatnajokull.ent
+  # #ENDIF
   priority: SpawnableObjectPriority.Regular
   savable: False
   multiplayerTemplatePaths: []
@@ -535,7 +597,11 @@ DarkFutureProps.vatnajokull:
 DarkFutureProps.sain_ruisseau:
   $type: gamedataProp_Record
   friendlyName: df_sain_ruisseau
+  # #IF !ENV:REDSCRIPT
+  #  entityTemplatePath: base\items\interactive\food\int_food_001__drink_bottle_a_water.ent
+  # #ELSE
   entityTemplatePath: darkfuture\consumable_anims\props\entities\sain_ruisseau.ent
+  # #ENDIF
   priority: SpawnableObjectPriority.Regular
   savable: False
   multiplayerTemplatePaths: []
@@ -599,7 +665,11 @@ DarkFutureProps.health_booster:
 DarkFutureProps.holobites:
   $type: gamedataProp_Record
   friendlyName: df_holobites
+  # #IF !ENV:REDSCRIPT
+  #  entityTemplatePath: base\gameplay\items\consumables\food\appearances\holobites_grape_pie.ent
+  # #ELSE
   entityTemplatePath: darkfuture\consumable_anims\props\entities\holobites.ent
+  # #ENDIF
   priority: SpawnableObjectPriority.Regular
   savable: False
   multiplayerTemplatePaths: []
@@ -615,7 +685,11 @@ DarkFutureProps.holobites:
 DarkFutureProps.moonchies:
   $type: gamedataProp_Record
   friendlyName: df_moonchies
+  # #IF !ENV:REDSCRIPT
+  #  entityTemplatePath: base\gameplay\items\consumables\food\appearances\moonchies.ent
+  # #ELSE
   entityTemplatePath: darkfuture\consumable_anims\props\entities\moonchies.ent
+  # #ENDIF
   priority: SpawnableObjectPriority.Regular
   savable: False
   multiplayerTemplatePaths: []
@@ -647,7 +721,11 @@ DarkFutureProps.leeloubeans:
 DarkFutureProps.popturd:
   $type: gamedataProp_Record
   friendlyName: df_popturd
+  # #IF !ENV:REDSCRIPT
+  #  entityTemplatePath: base\gameplay\items\consumables\food\appearances\pop_turd.ent
+  # #ELSE
   entityTemplatePath: darkfuture\consumable_anims\props\entities\popturd.ent
+  # #ENDIF
   priority: SpawnableObjectPriority.Regular
   savable: False
   multiplayerTemplatePaths: []
@@ -663,7 +741,11 @@ DarkFutureProps.popturd:
 DarkFutureProps.shwabshwab:
   $type: gamedataProp_Record
   friendlyName: df_shwabshwab
+  # #IF !ENV:REDSCRIPT
+  #  entityTemplatePath: base\gameplay\items\consumables\food\appearances\shwabshwab_grape.ent
+  # #ELSE
   entityTemplatePath: darkfuture\consumable_anims\props\entities\shwabshwab.ent
+  # #ENDIF
   priority: SpawnableObjectPriority.Regular
   savable: False
   multiplayerTemplatePaths: []
@@ -679,7 +761,11 @@ DarkFutureProps.shwabshwab:
 DarkFutureProps.thin_packaged_generic_food:
   $type: gamedataProp_Record
   friendlyName: df_thinpackagedgenericfood
+  # #IF !ENV:REDSCRIPT
+  #  entityTemplatePath: base\quest\main_quests\part1\q110\entities\q110_butcher_machine_products_02.ent
+  # #ELSE
   entityTemplatePath: darkfuture\consumable_anims\props\entities\thin_packaged_generic_food.ent
+  # #ENDIF
   priority: SpawnableObjectPriority.Regular
   savable: False
   multiplayerTemplatePaths: []
@@ -695,7 +781,11 @@ DarkFutureProps.thin_packaged_generic_food:
 DarkFutureProps.thin_packaged_generic_food_large:
   $type: gamedataProp_Record
   friendlyName: df_thinpackagedgenericfoodlarge
+  # #IF !ENV:REDSCRIPT
+  #  entityTemplatePath: base\gameplay\items\consumables\food\appearances\synth_snack.ent
+  # #ELSE
   entityTemplatePath: darkfuture\consumable_anims\props\entities\thin_packaged_generic_food_large.ent
+  # #ENDIF
   priority: SpawnableObjectPriority.Regular
   savable: False
   multiplayerTemplatePaths: []
@@ -711,7 +801,11 @@ DarkFutureProps.thin_packaged_generic_food_large:
 DarkFutureProps.cat_food:
   $type: gamedataProp_Record
   friendlyName: df_catfood
+  # #IF !ENV:REDSCRIPT
+  #  entityTemplatePath: base\gameplay\items\consumables\food\appearances\cat_food.ent
+  # #ELSE
   entityTemplatePath: darkfuture\consumable_anims\props\entities\cat_food.ent
+  # #ENDIF
   priority: SpawnableObjectPriority.Regular
   savable: False
   multiplayerTemplatePaths: []
@@ -727,7 +821,11 @@ DarkFutureProps.cat_food:
 DarkFutureProps.daring_dairy:
   $type: gamedataProp_Record
   friendlyName: df_daringdairy
+  # #IF !ENV:REDSCRIPT
+  #  entityTemplatePath: base\gameplay\items\consumables\food\appearances\mr_whitey_cristal.ent
+  # #ELSE
   entityTemplatePath: darkfuture\consumable_anims\props\entities\daringdairy.ent
+  # #ENDIF
   priority: SpawnableObjectPriority.Regular
   savable: False
   multiplayerTemplatePaths: []
@@ -743,7 +841,11 @@ DarkFutureProps.daring_dairy:
 DarkFutureProps.synthsnack:
   $type: gamedataProp_Record
   friendlyName: df_synthsnack
+  # #IF !ENV:REDSCRIPT
+  #  entityTemplatePath: base\gameplay\items\consumables\food\appearances\synth_snack.ent
+  # #ELSE
   entityTemplatePath: darkfuture\consumable_anims\props\entities\synthsnack.ent
+  # #ENDIF
   priority: SpawnableObjectPriority.Regular
   savable: False
   multiplayerTemplatePaths: []
@@ -759,7 +861,11 @@ DarkFutureProps.synthsnack:
 DarkFutureProps.synthsnack_no_label:
   $type: gamedataProp_Record
   friendlyName: df_synthsnack_no_label
+  # #IF !ENV:REDSCRIPT
+  #  entityTemplatePath: base\gameplay\items\consumables\food\appearances\synth_snack.ent
+  # #ELSE
   entityTemplatePath: darkfuture\consumable_anims\props\entities\synthsnack_no_label.ent
+  # #ENDIF
   priority: SpawnableObjectPriority.Regular
   savable: False
   multiplayerTemplatePaths: []
@@ -775,7 +881,11 @@ DarkFutureProps.synthsnack_no_label:
 DarkFutureProps.candybar:
   $type: gamedataProp_Record
   friendlyName: df_candybar
+  # #IF !ENV:REDSCRIPT
+  #  entityTemplatePath: base\gameplay\items\consumables\food\appearances\dark_chocccolate.ent
+  # #ELSE
   entityTemplatePath: darkfuture\consumable_anims\props\entities\candybar.ent
+  # #ENDIF
   priority: SpawnableObjectPriority.Regular
   savable: False
   multiplayerTemplatePaths: []
@@ -807,7 +917,11 @@ DarkFutureProps.pizza:
 DarkFutureProps.hotdog:
   $type: gamedataProp_Record
   friendlyName: df_hotdog
+  # #IF !ENV:REDSCRIPT
+  #  entityTemplatePath: base\gameplay\items\consumables\food\appearances\hawt_dawg.ent
+  # #ELSE
   entityTemplatePath: darkfuture\consumable_anims\props\entities\hotdog.ent
+  # #ENDIF
   priority: SpawnableObjectPriority.Regular
   savable: False
   multiplayerTemplatePaths: []
@@ -823,7 +937,11 @@ DarkFutureProps.hotdog:
 DarkFutureProps.taco:
   $type: gamedataProp_Record
   friendlyName: df_taco
+  # #IF !ENV:REDSCRIPT
+  #  entityTemplatePath: base\items\interactive\food\int_food_001__synthetic_food_a_taco_c.ent
+  # #ELSE
   entityTemplatePath: darkfuture\consumable_anims\props\entities\taco.ent
+  # #ENDIF
   priority: SpawnableObjectPriority.Regular
   savable: False
   multiplayerTemplatePaths: []
@@ -839,7 +957,11 @@ DarkFutureProps.taco:
 DarkFutureProps.soup_light:
   $type: gamedataProp_Record
   friendlyName: df_soup_light
+  # #IF !ENV:REDSCRIPT
+  #  entityTemplatePath: base\gameplay\items\consumables\food\appearances\tajine.ent
+  # #ELSE
   entityTemplatePath: darkfuture\consumable_anims\props\entities\soup_light.ent
+  # #ENDIF
   priority: SpawnableObjectPriority.Regular
   savable: False
   multiplayerTemplatePaths: []
@@ -855,7 +977,11 @@ DarkFutureProps.soup_light:
 DarkFutureProps.soup_dark:
   $type: gamedataProp_Record
   friendlyName: df_soup_dark
+  # #IF !ENV:REDSCRIPT
+  #  entityTemplatePath: base\gameplay\items\consumables\food\appearances\tajine.ent
+  # #ELSE
   entityTemplatePath: darkfuture\consumable_anims\props\entities\soup_dark.ent
+  # #ENDIF
   priority: SpawnableObjectPriority.Regular
   savable: False
   multiplayerTemplatePaths: []
@@ -871,7 +997,11 @@ DarkFutureProps.soup_dark:
 DarkFutureProps.large_packaged_generic_gold:
   $type: gamedataProp_Record
   friendlyName: df_large_packaged_generic_gold
+  # #IF !ENV:REDSCRIPT
+  #  entityTemplatePath: base\gameplay\items\consumables\food\appearances\slaughterhouse_jerky.ent
+  # #ELSE
   entityTemplatePath: darkfuture\consumable_anims\props\entities\large_packaged_generic_food_gold.ent
+  # #ENDIF
   priority: SpawnableObjectPriority.Regular
   savable: False
   multiplayerTemplatePaths: []
@@ -887,7 +1017,11 @@ DarkFutureProps.large_packaged_generic_gold:
 DarkFutureProps.large_packaged_generic_silver:
   $type: gamedataProp_Record
   friendlyName: df_large_packaged_generic_silver
+  # #IF !ENV:REDSCRIPT
+  #  entityTemplatePath: base\gameplay\items\consumables\food\appearances\slaughterhouse_jerky.ent
+  # #ELSE
   entityTemplatePath: darkfuture\consumable_anims\props\entities\large_packaged_generic_food_silver.ent
+  # #ENDIF
   priority: SpawnableObjectPriority.Regular
   savable: False
   multiplayerTemplatePaths: []
@@ -967,7 +1101,11 @@ DarkFutureProps.fruit_pear:
 DarkFutureProps.beef_can:
   $type: gamedataProp_Record
   friendlyName: df_ezbeef
+  # #IF !ENV:REDSCRIPT
+  #  entityTemplatePath: base\gameplay\items\consumables\food\appearances\eezy_beef.ent
+  # #ELSE
   entityTemplatePath: darkfuture\consumable_anims\props\entities\ezbeef.ent
+  # #ENDIF
   priority: SpawnableObjectPriority.Regular
   savable: False
   multiplayerTemplatePaths: []
@@ -1016,7 +1154,11 @@ DarkFutureProps.norimaki:
 DarkFutureProps.meatlog:
   $type: gamedataProp_Record
   friendlyName: df_meatlog
+  # #IF !ENV:REDSCRIPT
+  #  entityTemplatePath: base\quest\main_quests\part1\q110\entities\q110_butcher_machine_products_02.ent
+  # #ELSE
   entityTemplatePath: darkfuture\consumable_anims\props\entities\meatlog.ent
+  # #ENDIF
   priority: SpawnableObjectPriority.Regular
   savable: False
   multiplayerTemplatePaths: []
@@ -1032,7 +1174,11 @@ DarkFutureProps.meatlog:
 DarkFutureProps.ramen:
   $type: gamedataProp_Record
   friendlyName: df_ramen
+  # #IF !ENV:REDSCRIPT
+  #  entityTemplatePath: base\items\interactive\food\int_food_002__organic_meal_j_takeout.ent
+  # #ELSE
   entityTemplatePath: darkfuture\consumable_anims\props\entities\noodles.ent
+  # #ENDIF
   priority: SpawnableObjectPriority.Regular
   savable: False
   multiplayerTemplatePaths: []
@@ -1048,7 +1194,11 @@ DarkFutureProps.ramen:
 DarkFutureProps.dried_meat:
   $type: gamedataProp_Record
   friendlyName: df_dried_meat
+  # #IF !ENV:REDSCRIPT
+  #  entityTemplatePath: base\items\interactive\food\int_food_001__asian_street_food_a_single.ent
+  # #ELSE
   entityTemplatePath: darkfuture\consumable_anims\props\entities\dried_meat.ent
+  # #ENDIF
   priority: SpawnableObjectPriority.Regular
   savable: False
   multiplayerTemplatePaths: []
@@ -1096,7 +1246,11 @@ DarkFutureProps.cupcake:
 DarkFutureProps.sandwich:
   $type: gamedataProp_Record
   friendlyName: df_sandwich
+  # #IF !ENV:REDSCRIPT
+  #  entityTemplatePath: base\items\interactive\food\int_food_001__mixed_fast_food_c_sandwich_half.ent
+  # #ELSE
   entityTemplatePath: darkfuture\consumable_anims\props\entities\sandwich.ent
+  # #ENDIF
   priority: SpawnableObjectPriority.Regular
   savable: False
   multiplayerTemplatePaths: []
@@ -1263,7 +1417,11 @@ Items.LowQualityDrink3:
 Items.GoodQualityDrink8: &DarkFutureAnimDrinkVatnajokull
   tags:
     - !append-once DarkFutureAnimatedConsumable
+    # #IF !ENV:REDSCRIPT
+    #    - !append-once DarkFutureAnimDrinkWaterBottle
+    # #ELSE
     - !append-once DarkFutureAnimDrinkVatnajokull
+    # #ENDIF
 Items.GoodQualityDrink9: *DarkFutureAnimDrinkVatnajokull
 
 # Chromanticore (Chug)
@@ -1331,7 +1489,11 @@ Items.LowQualityFood19: *DarkFutureAnimFoodMoonchies
 Items.LowQualityFood20: &DarkFutureAnimFoodLeelouBeans
   tags:
     - !append-once DarkFutureAnimatedConsumable
+    # #IF !ENV:REDSCRIPT
+    #    - !append-once DarkFutureAnimFoodPopTurd
+    # #ELSE
     - !append-once DarkFutureAnimFoodLeelouBeans
+    # #ENDIF
 Items.LowQualityFood21: *DarkFutureAnimFoodLeelouBeans
 Items.LowQualityFood22: *DarkFutureAnimFoodLeelouBeans
 Items.LowQualityFood23: *DarkFutureAnimFoodLeelouBeans
@@ -1340,7 +1502,11 @@ Items.LowQualityFood23: *DarkFutureAnimFoodLeelouBeans
 Items.GoodQualityDrink11: &DarkFutureAnimDrinkLeelouBeansInverted
   tags:
     - !append-once DarkFutureAnimatedConsumable
+    # #IF !ENV:REDSCRIPT
+    #    - !append-once DarkFutureAnimDrinkDaringDairy
+    # #ELSE
     - !append-once DarkFutureAnimDrinkLeelouBeansInverted
+    # #ENDIF
 Items.NomadsDrink2: *DarkFutureAnimDrinkLeelouBeansInverted
 
 # Pop Turd
@@ -1361,7 +1527,11 @@ Items.MediumQualityFood19: *DarkFutureAnimFoodShwabShwab
 Items.LowQualityFood15: &DarkFutureAnimFoodThinPackagedGeneric
   tags:
     - !append-once DarkFutureAnimatedConsumable
+    # #IF !ENV:REDSCRIPT
+    #    - !append-once DarkFutureAnimFoodThinPackagedGenericLarge
+    # #ELSE
     - !append-once DarkFutureAnimFoodThinPackagedGeneric
+    # #ENDIF
 Items.LowQualityFood16: *DarkFutureAnimFoodThinPackagedGeneric
 Items.LowQualityFood7: *DarkFutureAnimFoodThinPackagedGeneric
 Items.MediumQualityFood5: *DarkFutureAnimFoodThinPackagedGeneric
@@ -1400,20 +1570,34 @@ Items.LowQualityFood10:
 Items.MediumQualityFood1:
   tags:
     - !append-once DarkFutureAnimatedConsumable
+    # #IF !ENV:REDSCRIPT
+    #    - !append-once DarkFutureAnimFoodThinPackagedGenericLarge
+    # #ELSE
     - !append-once DarkFutureAnimFoodSynthSnack
+    # #ENDIF
 
 # Soy Paste, Soop
 Items.NomadsFood1: &DarkFutureAnimFoodSynthSnackNoLabel
   tags:
     - !append-once DarkFutureAnimatedConsumable
+    # #IF !ENV:REDSCRIPT
+    #    - !append-once DarkFutureAnimFoodThinPackagedGenericLarge
+    # #ELSE
     - !append-once DarkFutureAnimFoodSynthSnackNoLabel
+    # #ENDIF
+# #IF ENV:REDSCRIPT
 Items.MediumQualityDrink14: *DarkFutureAnimFoodSynthSnackNoLabel
+# #ENDIF
 
 # Candy Bar
 Items.LowQualityFood24: &DarkFutureAnimFoodCandyBar
   tags:
     - !append-once DarkFutureAnimatedConsumable
+    # #IF !ENV:REDSCRIPT
+    #    - !append-once DarkFutureAnimFoodThinPackagedGenericLarge
+    # #ELSE
     - !append-once DarkFutureAnimFoodCandyBar
+    # #ENDIF
 Items.LowQualityFood25: *DarkFutureAnimFoodCandyBar
 Items.LowQualityFood26: *DarkFutureAnimFoodCandyBar
 Items.LowQualityFood27: *DarkFutureAnimFoodCandyBar
@@ -1447,6 +1631,9 @@ Items.GoodQualityFood2: &DarkFutureAnimFoodSoupLight
     - !append-once DarkFutureAnimatedConsumable
     - !append-once DarkFutureAnimFoodSoupLight
 Items.GoodQualityFood9: *DarkFutureAnimFoodSoupLight
+# #IF !ENV:REDSCRIPT
+#Items.MediumQualityDrink14: *DarkFutureAnimFoodSoupLight
+# #ENDIF
 
 # Soup (Dark)
 Items.MediumQualityFood10:
@@ -1458,7 +1645,11 @@ Items.MediumQualityFood10:
 Items.CombatFood1: &DarkFutureAnimFoodLargePackagedGenericSilver
   tags:
     - !append-once DarkFutureAnimatedConsumable
+    # #IF !ENV:REDSCRIPT
+    #    - !append-once DarkFutureAnimFoodThinPackagedGenericLarge
+    # #ELSE
     - !append-once DarkFutureAnimFoodLargePackagedGenericSilver
+    # #ENDIF
 Items.HealthFood3: *DarkFutureAnimFoodLargePackagedGenericSilver
 Items.NetrunnerFood2: *DarkFutureAnimFoodLargePackagedGenericSilver
 Items.Blackmarket_CarryCapacityBooster: *DarkFutureAnimFoodLargePackagedGenericSilver
@@ -1472,7 +1663,11 @@ Items.Blackmarket_CarryCapacityBooster:
 Items.HealthFood1: &DarkFutureAnimFoodLargePackagedGenericGold
   tags:
     - !append-once DarkFutureAnimatedConsumable
+    # #IF !ENV:REDSCRIPT
+    #    - !append-once DarkFutureAnimFoodThinPackagedGenericLarge
+    # #ELSE
     - !append-once DarkFutureAnimFoodLargePackagedGenericGold
+    # #ENDIF
 Items.HealthFood2: *DarkFutureAnimFoodLargePackagedGenericGold
 Items.CombatFood3: *DarkFutureAnimFoodLargePackagedGenericGold
 Items.StealthFood1: *DarkFutureAnimFoodLargePackagedGenericGold
@@ -1481,7 +1676,11 @@ Items.StealthFood1: *DarkFutureAnimFoodLargePackagedGenericGold
 Items.GoodQualityFood1:
   tags:
     - !append-once DarkFutureAnimatedConsumable
+    # #IF !ENV:REDSCRIPT
+    #    - !append-once DarkFutureAnimFoodThinPackagedGenericLarge
+    # #ELSE
     - !append-once DarkFutureAnimFoodFruit
+    # #ENDIF
 
 # EEZYBEEF
 Items.LowQualityFood1:
@@ -1493,13 +1692,21 @@ Items.LowQualityFood1:
 Items.GoodQualityFood6:
   tags:
     - !append-once DarkFutureAnimatedConsumable
+    # #IF !ENV:REDSCRIPT
+    #    - !append-once DarkFutureAnimFoodWontons
+    # #ELSE
     - !append-once DarkFutureAnimFoodNigiri
+    # #ENDIF
 
 # Norimaki
 Items.GoodQualityFood5:
   tags:
     - !append-once DarkFutureAnimatedConsumable
+    # #IF !ENV:REDSCRIPT
+    #    - !append-once DarkFutureAnimFoodWontons
+    # #ELSE
     - !append-once DarkFutureAnimFoodNorimaki
+    # #ENDIF
 
 # Meat Log
 Items.CombatFood2: &DarkFutureAnimFoodMeatLog
@@ -1569,7 +1776,11 @@ Items.KerryAlcohol1:
 Items.HealthBooster:
   tags:
     - !append-once DarkFutureAnimatedConsumable
+    # #IF !ENV:REDSCRIPT
+    #    - !append-once DarkFutureAnimPillAPink
+    # #ELSE
     - !append-once DarkFutureAnimHealthBooster
+    # #ENDIF
     - !append-once DarkFutureRelaxActionItemUseTraumaKit
 
 # Pills
@@ -1620,14 +1831,22 @@ Items.MediumQualityFood15: *DarkFutureAnimNarcoticsMrWhitey
 Items.Blackmarket_MemoryBooster:
   tags:
     - !append-once DarkFutureAnimatedConsumable
+    # #IF !ENV:REDSCRIPT
+    #    - !append-once DarkFutureAnimFoodThinPackagedGenericLarge
+    # #ELSE
     - !append-once DarkFutureAnimDrugRAMNugs
+    # #ENDIF
     - !append-once DarkFutureRelaxActionItemUseRAMNugs
 
 # Jellytricity
 Items.Blackmarket_StaminaBooster:
   tags:
     - !append-once DarkFutureAnimatedConsumable
+    # #IF !ENV:REDSCRIPT
+    #    - !append-once DarkFutureAnimPillBRed
+    # #ELSE
     - !append-once DarkFutureAnimDrugJellytricity
+    # #ENDIF
     - !append-once DarkFutureRelaxActionItemUseJellytricity
 
 #
@@ -1779,7 +1998,11 @@ Items.LowQualityAlcohol7: &DarkFutureAnimAlcoholGenericHooch
   tags:
     - !append-once DarkFutureAnimatedConsumable
     - !append-once DarkFutureAnimatedConsumableDrinkChug
+    # #IF !ENV:REDSCRIPT
+    #    - !append-once DarkFutureAnimAlcoholBumelant
+    # #ELSE
     - !append-once DarkFutureAnimAlcoholGenericHooch
+    # #ENDIF
 Items.LowQualityAlcohol8: *DarkFutureAnimAlcoholGenericHooch
 Items.NomadsAlcohol1: *DarkFutureAnimAlcoholGenericHooch
 Items.NomadsAlcohol2: *DarkFutureAnimAlcoholGenericHooch
@@ -1789,7 +2012,11 @@ Items.MediumQualityAlcohol1:
   tags:
     - !append-once DarkFutureAnimatedConsumable
     - !append-once DarkFutureAnimatedConsumableDrinkChug
+    # #IF !ENV:REDSCRIPT
+    #    - !append-once DarkFutureAnimAlcoholChamparadiseInverted
+    # #ELSE
     - !append-once DarkFutureAnimAlcoholPingoPalido
+    # #ENDIF
 
 # Blue Grass
 Items.MediumQualityAlcohol7:

@@ -396,6 +396,19 @@ public final class DFAnimationService extends DFSystem {
         return DFAnimationService.GetInstance(GetGameInstance());
     }
 
+    public final func InitializeConsumableAnimationQuest() -> Void {
+        //DFProfile();
+
+        //#IF !ENV:REDSCRIPT
+        //
+        // Mod.io Support
+        //
+        //if this.questsSystem.GetFact(n"df_fact_modio_consumableanim_is_initialized") == 0 {
+        //    this.questsSystem.SetFact(n"df_fact_action_modio_consumableanim_init", 1);
+        //}
+        //#ENDIF !ENV:REDSCRIPT
+    }
+
     private func SetupDebugLogging() -> Void {
         //DFProfile();
         this.debugEnabled = false;
