@@ -646,6 +646,7 @@ DarkFutureProps.black_lace:
   statPools: []
   weakspots: []
 
+# #IF ENV:REDSCRIPT
 DarkFutureProps.health_booster:
   $type: gamedataProp_Record
   friendlyName: df_healthbooster
@@ -661,6 +662,7 @@ DarkFutureProps.health_booster:
   statModifiers: []
   statPools: []
   weakspots: []
+# #ENDIF
 
 DarkFutureProps.holobites:
   $type: gamedataProp_Record
@@ -702,6 +704,7 @@ DarkFutureProps.moonchies:
   statPools: []
   weakspots: []
 
+# #IF ENV:REDSCRIPT
 DarkFutureProps.leeloubeans:
   $type: gamedataProp_Record
   friendlyName: df_leeloubeans
@@ -717,6 +720,7 @@ DarkFutureProps.leeloubeans:
   statModifiers: []
   statPools: []
   weakspots: []
+# #ENDIF
 
 DarkFutureProps.popturd:
   $type: gamedataProp_Record
@@ -1034,6 +1038,7 @@ DarkFutureProps.large_packaged_generic_silver:
   statPools: []
   weakspots: []
 
+# #IF ENV:REDSCRIPT
 DarkFutureProps.fruit_apple:
   $type: gamedataProp_Record
   friendlyName: df_fruit_apple
@@ -1097,6 +1102,7 @@ DarkFutureProps.fruit_pear:
   statModifiers: []
   statPools: []
   weakspots: []
+# #ENDIF
 
 DarkFutureProps.beef_can:
   $type: gamedataProp_Record
@@ -1118,6 +1124,7 @@ DarkFutureProps.beef_can:
   statPools: []
   weakspots: []
 
+# #IF ENV:REDSCRIPT
 DarkFutureProps.nigiri:
   $type: gamedataProp_Record
   friendlyName: df_nigiri
@@ -1149,7 +1156,7 @@ DarkFutureProps.norimaki:
   statModifiers: []
   statPools: []
   weakspots: []
-
+# #ENDIF
 
 DarkFutureProps.meatlog:
   $type: gamedataProp_Record
@@ -1267,6 +1274,7 @@ DarkFutureProps.sandwich:
   statPools: []
   weakspots: []
 
+# #IF ENV:REDSCRIPT
 DarkFutureProps.ram_nugs:
   $type: gamedataProp_Record
   friendlyName: df_ram_nugs
@@ -1298,6 +1306,7 @@ DarkFutureProps.jellytricity:
   statModifiers: []
   statPools: []
   weakspots: []
+# #ENDIF
 
 DarkFutureProps.wine_glass_filled:
   $type: gamedataProp_Record
