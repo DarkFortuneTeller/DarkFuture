@@ -22,7 +22,6 @@ import DarkFuture.Main.{
     DFMainSystem,
     DFTimeSkipData,
     DFNeedChangeDatum,
-    DFBiocorruptionDatum,
     MainSystemItemConsumedEvent
 }
 import DarkFuture.Gameplay.DFInteractionSystem
@@ -47,6 +46,7 @@ import DarkFuture.UI.{
 }
 
 //#IF FEATURE:BIOCORRUPTION
+import DarkFuture.Main.DFBiocorruptionDatum
 import DarkFuture.Conditions.{
     DFBiocorruptionConditionSystem,
     BiocorruptionApplyDelayedNeedLossEvent,
@@ -83,7 +83,10 @@ public struct DFQueuedNeedValueChange {
     public persistent let targetDelayedValue: Float;
     public persistent let skipSevereNeedMessage: Bool;
     public persistent let highestCrashStackCountOnTimeskip: Uint32;
+
+    //#IF FEATURE:BIOCORRUPTION
     public persistent let biocorruptionData: DFBiocorruptionDatum;
+    //#ENDIF FEATURE:BIOCORRUPTION
 }
 
 public struct DFNeedValueChangedEventDatum {
@@ -110,7 +113,10 @@ public struct DFChangeNeedValueProps {
     public let targetDelayedValue: Float;
     public let skipSevereNeedMessage: Bool;
     public let highestCrashStackCountOnTimeskip: Uint32;
+
+    //#IF FEATURE:BIOCORRUPTION
     public let biocorruptionData: DFBiocorruptionDatum;
+    //#ENDIF FEATURE:BIOCORRUPTION
 }
 
 public struct DFNeedChangeWithRecoverLimit {
@@ -1085,7 +1091,10 @@ public abstract class DFNeedSystemBase extends DFSystem {
                 changeNeedValueProps.targetValueMode = queuedChange.targetValueMode;
                 changeNeedValueProps.skipSevereNeedMessage = queuedChange.skipSevereNeedMessage;
                 changeNeedValueProps.highestCrashStackCountOnTimeskip = queuedChange.highestCrashStackCountOnTimeskip;
+
+                //#IF FEATURE:BIOCORRUPTION
                 changeNeedValueProps.biocorruptionData = queuedChange.biocorruptionData;
+                //#ENDIF FEATURE:BIOCORRUPTION
 
                 this.ChangeNeedValue(queuedChange.value, changeNeedValueProps);
 

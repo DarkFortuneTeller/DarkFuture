@@ -293,7 +293,9 @@ public func GetConsumableNeedsData(itemRecord: wref<Item_Record>) -> DFNeedsDatu
     let BoosterPenaltyTier1: Float = -15.0;
     let BoosterPenaltyTier2: Float = -25.0;
 
+    //#IF FEATURE:NERVE
     let NervePenaltyDeathTest: Float = -95.0;
+    //#ENDIF FEATURE:NERVE
 
     let DrugEnergyPenalty: Float = -40.0;
 
@@ -309,8 +311,10 @@ public func GetConsumableNeedsData(itemRecord: wref<Item_Record>) -> DFNeedsDatu
     consumableBasicNeedsData.energy.ceiling = 100.0;
     consumableBasicNeedsData.energy.floor = 0.0;
 
+    //#IF FEATURE:NERVE
     consumableBasicNeedsData.nerve.ceiling = 100.0;
     consumableBasicNeedsData.nerve.floor = 0.0;
+    //#ENDIF FEATURE:NERVE
 
     // Hydration
     if itemRecord.TagsContains(n"DarkFutureConsumableHydration") {
@@ -349,10 +353,12 @@ public func GetConsumableNeedsData(itemRecord: wref<Item_Record>) -> DFNeedsDatu
         consumableBasicNeedsData.energy.value = DrugEnergyPenalty;
     }
 
+    //#IF FEATURE:NERVE
     // Nerve Death Test Item
     if itemRecord.TagsContains(n"DarkFutureConsumableNerveDeathTest") {
         consumableBasicNeedsData.nerve.value = NervePenaltyDeathTest;
     }
+    //#ENDIF FEATURE:NERVE
 
     return consumableBasicNeedsData;
 }

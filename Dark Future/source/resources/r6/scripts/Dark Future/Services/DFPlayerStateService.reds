@@ -21,10 +21,8 @@ import DarkFuture.Utils.{
 import DarkFuture.Main.{
     DFMainSystem,
     DFTimeSkipData,
-    DFAddictionUpdateDatum,
     MainSystemItemConsumedEvent,
-    DFNeedsDatum,
-    DFHumanityLossDatum
+    DFNeedsDatum
 }
 import DarkFuture.Needs.{
     DFGetHasEuphoria,
@@ -45,6 +43,7 @@ import DarkFuture.Addictions.{
 }
 import DarkFuture.Main.{
     DFAddictionDatum,
+    DFAddictionUpdateDatum,
     DFAddictionProxyEffectType,
     DFTimeSkipType
 }

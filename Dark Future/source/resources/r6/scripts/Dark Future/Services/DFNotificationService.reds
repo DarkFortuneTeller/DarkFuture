@@ -13,12 +13,10 @@ import DarkFuture.DelayHelper.*
 import DarkFuture.Utils.IsCoinFlipSuccessful
 import DarkFuture.Main.DFTimeSkipData
 import DarkFuture.Needs.DFEnergySystem
-import DarkFuture.UI.{
-    DFHUDBarType,
-    DFHUDSegmentedIndicatorSegmentType
-}
+import DarkFuture.UI.DFHUDBarType
 
 //#IF FEATURE:CONDITIONS_BASE
+import DarkFuture.UI.DFHUDSegmentedIndicatorSegmentType
 import DarkFuture.Conditions.DFConditionSystemBase
 //#ENDIF FEATURE:CONDITIONS_BASE
 
@@ -73,12 +71,14 @@ public struct DFBarUIDisplay {
     public let showLock: Bool;
 }
 
+//#IF FEATURE:CONDITIONS_BASE
 public struct DFSegmentedIndicatorUIDisplay {
     public let targetSegment: DFHUDSegmentedIndicatorSegmentType;
     public let pulse: Bool;
     public let forceBright: Bool;
     public let ignoreSceneTier: Bool;
 }
+//#ENDIF FEATURE:CONDITIONS_BASE
 
 public struct DFMessage {
     public let key: CName;
@@ -120,11 +120,11 @@ public struct DFProgressionNotification {
     public let isLevelMaxed: Bool;
     public let source: ref<DFConditionSystemBase>;
 }
-//#ENDIF FEATURE:CONDITIONS_BASE
 
 public class DFProgressionViewData extends ProgressionViewData {
     public let actualDelta: Int32;
 }
+//#ENDIF FEATURE:CONDITIONS_BASE
 
 public struct DFFactNameValue {
     public let name: CName;
@@ -135,7 +135,11 @@ public struct DFNotificationPlaybackSet {
     public let sfxToPlay: DFAudioCue;
     public let vfxToPlay: array<DFVisualEffect>;
     public let needsUIToShow: array<DFBarUIDisplay>;
+
+    //#IF FEATURE:CONDITIONS_BASE
     public let conditionsUIToShow: array<DFSegmentedIndicatorUIDisplay>;
+    //#ENDIF FEATURE:CONDITIONS_BASE
+
     public let messagesToShow: array<DFMessage>;
 
     //#IF FEATURE:CONDITIONS_BASE
@@ -278,7 +282,11 @@ class DFNotificationServiceEventListener extends DFSystemEventListener {
 
 public final class DFNotificationService extends DFSystem {
     private let blackboardSystem: ref<BlackboardSystem>;
+
+    //#IF FEATURE:CONDITIONS_BASE
     private let itemsNotificationQueue: ref<ItemsNotificationQueue>;
+    //#ENDIF FEATURE:CONDITIONS_BASE
+
     private let questsSystem: ref<QuestsSystem>;
     private let EnergySystem: ref<DFEnergySystem>;
     private let GameStateService: ref<DFGameStateService>;
@@ -464,13 +472,20 @@ public final class DFNotificationService extends DFSystem {
                 Find any VFX and store in an array. These can play simultaneously.
                 Find any UI display notifications and store in an array. These can play simultaneously.
                 Find any messages. Combine any messages that share the same context as appropriate.
+
+                //#IF FEATURE:CONDITIONS_BASE
                 Find any progression notifications. Select the latest one of any type. Discard the rest.
+                //#ENDIF FEATURE:CONDITIONS_BASE
 
             Then:
                 Play the audio cue.
                 Play all stored VFX.
                 Play all UI display notifications.
+
+                //#IF FEATURE:CONDITIONS_BASE
                 Play all of the progression notifications.
+                //#ENDIF FEATURE:CONDITIONS_BASE
+
                 Play all messages.
                 Set all quest facts (for use by Quest Phases and Scenes).
         */
@@ -724,6 +739,7 @@ public final class DFNotificationService extends DFSystem {
         }
     }
 
+    //#IF FEATURE:CONDITIONS_BASE
     //
     //  Progression Notification
     //
@@ -752,6 +768,7 @@ public final class DFNotificationService extends DFSystem {
         // q304_sc_01_briefing_somi_glitch
         // q001_sc_01_biomon_close
     }
+    //#ENDIF FEATURE:CONDITIONS_BASE
 
     //#IF FEATURE:ADDICTIONS
     //

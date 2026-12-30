@@ -13,14 +13,24 @@ import DarkFuture.Settings.{
 import DarkFuture.Main.{
     DFMainSystem,
     DFNeedsDatum,
-    DFAddictionDatum,
     DFNeedChangeDatum,
     DFFutureHoursData,
     DFTimeSkipData,
-    DFTimeSkipType,
-    DFHumanityLossDatum,
-    DFBiocorruptionDatum
+    DFTimeSkipType
 }
+
+//#IF FEATURE:ADDICTIONS
+import DarkFuture.Main.DFAddictionDatum
+//#ENDIF FEATURE:ADDICTIONS
+
+//#IF FEATURE:HUMANITY_LOSS
+import DarkFuture.Main.DFHumanityLossDatum
+//#ENDIF FEATURE:HUMANITY_LOSS
+
+//#IF FEATURE:BIOCORRUPTION
+import DarkFuture.Main.DFBiocorruptionDatum
+//#ENDIF FEATURE:BIOCORRUPTION
+
 import DarkFuture.Services.DFGameStateService
 import DarkFuture.Gameplay.DFInteractionSystem
 import DarkFuture.Needs.{
@@ -225,9 +235,19 @@ protected cb func OnCloseAfterFinishing(proxy: ref<inkAnimProxy>) -> Bool {
         let tsd: DFTimeSkipData;
         tsd.hoursSkipped = this.m_hoursToSkip;
         tsd.targetNeedValues = this.calculatedFutureValues.futureNeedsData[this.m_hoursToSkip - 1];
+
+        //#IF FEATURE:ADDICTIONS
         tsd.targetAddictionValues = this.calculatedFutureValues.futureAddictionData[this.m_hoursToSkip - 1];
+        //#ENDIF FEATURE:ADDICTIONS
+
+        //#IF FEATURE:HUMANITY_LOSS
         tsd.targetHumanityLossValues = this.calculatedFutureValues.futureHumanityLossData[this.m_hoursToSkip - 1];
+        //#ENDIF FEATURE:HUMANITY_LOSS
+
+        //#IF FEATURE:BIOCORRUPTION
         tsd.targetBiocorruptionValues = this.calculatedFutureValues.futureBiocorruptionData[this.m_hoursToSkip - 1];
+        //#ENDIF FEATURE:BIOCORRUPTION
+
         tsd.timeSkipType = this.timeSkipType;
 
         //#IF FEATURE:CRASH

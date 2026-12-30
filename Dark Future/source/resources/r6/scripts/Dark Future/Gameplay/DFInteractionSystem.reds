@@ -23,15 +23,27 @@ import DarkFuture.Utils.{
 import DarkFuture.Main.{
     DFMainSystem,
     DFNeedsDatum,
-    DFAddictionDatum,
-    DFAddictionUpdateDatum,
-    DFHumanityLossDatum,
-    DFBiocorruptionDatum,
     DFFutureHoursData,
     DFNeedChangeDatum,
     DFTimeSkipData,
     DFTimeSkipType
 }
+
+//#IF FEATURE:ADDICTIONS
+import DarkFuture.Main.{
+    DFAddictionDatum,
+    DFAddictionUpdateDatum
+}
+//#ENDIF FEATURE:ADDICTIONS
+
+//#IF FEATURE:HUMANITY_LOSS
+import DarkFuture.Main.DFHumanityLossDatum
+//#ENDIF FEATURE:HUMANITY_LOSS
+
+//#IF FEATURE:BIOCORRUPTION
+import DarkFuture.Main.DFBiocorruptionDatum
+//#ENDIF FEATURE:BIOCORRUPTION
+
 import DarkFuture.Services.{
     DFGameStateService,
     DFPlayerStateService,
@@ -642,36 +654,34 @@ public final class DFInteractionSystem extends DFSystem {
         //#IF FEATURE:NERVE
         let nerveState: DFNeedChangeDatum = this.NerveSystem.GetInitialTimeSkipState();
         let nerveSoftCap: Float = this.NerveSystem.GetTimeSkipSoftCap();
-        //#ELSE
-        //let nerveState: DFNeedChangeDatum = DFNeedChangeDatum(0.0, 0.0, 0.0, 100.0, false, 0.0);
         //#ENDIF FEATURE:NERVE
 
         // Energy Variables
         let managedEffectState: array<DFManagedEffect> = this.PlayerStateService.GetManagedEffectsState();
 
+        //#IF FEATURE:ADDICTIONS
         // Addiction Variables
         let calculatedAddictionData: array<DFAddictionDatum>;
 
-        //#IF FEATURE:ADDICTIONS
         let alcoholState: DFAddictionTimeSkipState = this.AlcoholAddictionSystem.GetInitialTimeSkipState();
         let nicotineState: DFAddictionTimeSkipState = this.NicotineAddictionSystem.GetInitialTimeSkipState();
         let narcoticState: DFAddictionTimeSkipState = this.NarcoticAddictionSystem.GetInitialTimeSkipState();
         let addictionTreatmentDuration: Float = this.PlayerStateService.GetRemainingAddictionTreatmentDurationInGameTimeSeconds();
         //#ENDIF FEATURE:ADDICTIONS
 
+        //#IF FEATURE:HUMANITY_LOSS
         // Humanity Loss Variables
         let calculatedHumanityLossData: array<DFHumanityLossDatum>;
         let humanityLossData: DFHumanityLossDatum;
 
-        //#IF FEATURE:HUMANITY_LOSS
         humanityLossData = this.HumanityLossConditionSystem.GetInitialTimeSkipState();
         //#ENDIF FEATURE:HUMANITY_LOSS
 
+        //#IF FEATURE:BIOCORRUPTION
         // Biocorruption Variables
         let calculatedBiocorruptionData: array<DFBiocorruptionDatum>;
         let biocorruptionData: DFBiocorruptionDatum;
 
-        //#IF FEATURE:BIOCORRUPTION
         biocorruptionData = this.BiocorruptionConditionSystem.GetInitialTimeSkipState();
         //#ENDIF FEATURE:BIOCORRUPTION
 
@@ -686,9 +696,9 @@ public final class DFInteractionSystem extends DFSystem {
             basicNeedsData.nutrition = needNutrition;
             basicNeedsData.energy = needEnergy;
 
+            //#IF FEATURE:ADDICTIONS
             let addictionData: DFAddictionDatum;
 
-            //#IF FEATURE:ADDICTIONS
             // The hourly preview uses the percentage from before the midnight reduction.
             let alcoholPercentageAtHourStart: Float = alcoholState.addictionAmountAsPercentage;
             let nicotinePercentageAtHourStart: Float = nicotineState.addictionAmountAsPercentage;
@@ -701,13 +711,20 @@ public final class DFInteractionSystem extends DFSystem {
             DFLog(this, "startingHour = " + ToString(startingHour) + ", currentHour = " + ToString(currentHour));
             //#ENDIF FEATURE:ADDICTIONS
 
+            //#IF FEATURE:NERVE
             nerveState.showLock = false;
+            //#ENDIF FEATURE:NERVE
+
             let showEnergyLock: Bool = false;
 
             // Accumulate all of the changes by iterating over each update cycle within the hour (60 / 12, or every 5 minutes)
             let j: Int32 = 1;
             while j <= 12 {
+                //#IF FEATURE:NERVE
                 let hadEuphoria: Bool = nerveState.overcharge > 0.0;
+                //#ELSE
+                //let hadEuphoria: Bool = false;
+                //#ENDIF FEATURE:NERVE
 
                 //#IF FEATURE:ADDICTIONS
                 nicotineState = this.NicotineAddictionSystem.CalculateAddictionWithdrawalStateFromTimeSkip(nicotineState, currentHour, hadEuphoria);
@@ -733,9 +750,12 @@ public final class DFInteractionSystem extends DFSystem {
                     calculatedNutritionAtHour,
                     calculatedEnergyAtHour
                 );
-                //#ENDIF FEATURE:NERVE
 
                 let hasEuphoria: Bool = nerveState.overcharge > 0.0;
+                //#ELSE
+                //let hasEuphoria: Bool = false;
+                //#ENDIF FEATURE:NERVE
+
                 let crashedOnThisIter: Bool = hadEuphoria && !hasEuphoria;
 
                 //#IF FEATURE:BIOCORRUPTION
@@ -757,6 +777,11 @@ public final class DFInteractionSystem extends DFSystem {
                     nerveState.overcharge,
                     crashedOnThisIter
                 );
+                let isRestless: Bool = biocorruptionData.isRestless;
+                let crashStackCount: Int32 = Cast<Int32>(biocorruptionData.newCrashStackCount);
+                //#ELSE
+                //let isRestless: Bool = false;
+                //let crashStackCount: Int32 = 0;
                 //#ENDIF FEATURE:BIOCORRUPTION
 
                 //
@@ -766,7 +791,7 @@ public final class DFInteractionSystem extends DFSystem {
                                                                            calculatedEnergyAtHour,
                                                                            timeSkipType,
                                                                            hasEuphoria,
-                                                                           biocorruptionData.isRestless,
+                                                                           isRestless,
                                                                            calculatedDelayedEnergyAtHour);
 
                 DFLog(this, "energyChangeTemp.change: " + ToString(energyChangeTemp.change) + ", energyChangeTemp.delayedLoss: " + ToString(energyChangeTemp.delayedLoss));
@@ -846,10 +871,10 @@ public final class DFInteractionSystem extends DFSystem {
                 //#ENDIF FEATURE:HUMANITY_LOSS
 
                 // Basic Needs (final calculation)
-                calculatedHydrationMaxAtHour = this.HydrationSystem.GetCalculatedBasicNeedMaxInProvidedState(Cast<Int32>(biocorruptionData.newCrashStackCount), 0, hasEuphoria);
+                calculatedHydrationMaxAtHour = this.HydrationSystem.GetCalculatedBasicNeedMaxInProvidedState(crashStackCount, 0, hasEuphoria);
                 calculatedHydrationAtHour = ClampF(calculatedHydrationAtHour, 0.0, calculatedHydrationMaxAtHour);
 
-                calculatedNutritionMaxAtHour = this.NutritionSystem.GetCalculatedBasicNeedMaxInProvidedState(Cast<Int32>(biocorruptionData.newCrashStackCount), 0, hasEuphoria);
+                calculatedNutritionMaxAtHour = this.NutritionSystem.GetCalculatedBasicNeedMaxInProvidedState(crashStackCount, 0, hasEuphoria);
                 calculatedNutritionAtHour = ClampF(calculatedNutritionAtHour, 0.0, calculatedNutritionMaxAtHour);
 
                 //#IF FEATURE:NERVE
@@ -878,7 +903,10 @@ public final class DFInteractionSystem extends DFSystem {
             basicNeedsData.hydration.value = calculatedHydrationAtHour;
             basicNeedsData.hydration.delayedValue = calculatedDelayedHydrationAtHour;
             basicNeedsData.hydration.ceiling = calculatedHydrationMaxAtHour;
+
+            //#IF FEATURE:NERVE
             basicNeedsData.nerve = nerveState;
+            //#ENDIF FEATURE:NERVE
 
             ArrayPush(calculatedBasicNeedsData, basicNeedsData);
 
@@ -888,11 +916,17 @@ public final class DFInteractionSystem extends DFSystem {
             addictionData.nicotine = this.NicotineAddictionSystem.GetTimeSkipUpdate(nicotineState, nicotinePercentageAtHourStart);
             addictionData.narcotic = this.NarcoticAddictionSystem.GetTimeSkipUpdate(narcoticState, narcoticPercentageAtHourStart);
             addictionData.newAddictionTreatmentDuration = addictionTreatmentDuration;
-            //#ENDIF FEATURE:ADDICTIONS
 
             ArrayPush(calculatedAddictionData, addictionData);
+            //#ENDIF FEATURE:ADDICTIONS
+
+            //#IF FEATURE:HUMANITY_LOSS
             ArrayPush(calculatedHumanityLossData, humanityLossData);
+            //#ENDIF FEATURE:HUMANITY_LOSS
+
+            //#IF FEATURE:BIOCORRUPTION
             ArrayPush(calculatedBiocorruptionData, biocorruptionData);
+            //#ENDIF FEATURE:BIOCORRUPTION
 
             DFLog(this, "--------------------------------------------------------");
             DFLog(this, "calculatedEnergyAtHour = " + ToString(calculatedEnergyAtHour));
@@ -902,15 +936,31 @@ public final class DFInteractionSystem extends DFSystem {
             DFLog(this, "calculatedDelayedNutritionAtHour = " + ToString(calculatedDelayedNutritionAtHour));
             DFLog(this, "calculatedHydrationAtHour = " + ToString(calculatedHydrationAtHour));
             DFLog(this, "calculatedDelayedHydrationAtHour = " + ToString(calculatedDelayedHydrationAtHour));
+
+            //#IF FEATURE:BIOCORRUPTION
             DFLog(this, "biocorruptionData.newCrashDuration = " + ToString(biocorruptionData.newCrashDuration));
             DFLog(this, "biocorruptionData.newCrashStackCount = " + ToString(biocorruptionData.newCrashStackCount));
             DFLog(this, "biocorruptionData.newTimeUntilRestless = " + ToString(biocorruptionData.newTimeUntilRestless));
             DFLog(this, "biocorruptionData.crashOccuredDuringTimeskip = " + ToString(biocorruptionData.crashOccuredDuringTimeskip));
+            //#ENDIF FEATURE:BIOCORRUPTION
 
             i += 1;
         };
 
-        let calculatedData: DFFutureHoursData = DFFutureHoursData(calculatedBasicNeedsData, calculatedAddictionData, calculatedHumanityLossData, calculatedBiocorruptionData);
+        let calculatedData: DFFutureHoursData;
+        calculatedData.futureNeedsData = calculatedBasicNeedsData;
+
+        //#IF FEATURE:ADDICTIONS
+        calculatedData.futureAddictionData = calculatedAddictionData;
+        //#ENDIF FEATURE:ADDICTIONS
+
+        //#IF FEATURE:HUMANITY_LOSS
+        calculatedData.futureHumanityLossData = calculatedHumanityLossData;
+        //#ENDIF FEATURE:HUMANITY_LOSS
+
+        //#IF FEATURE:BIOCORRUPTION
+        calculatedData.futureBiocorruptionData = calculatedBiocorruptionData;
+        //#ENDIF FEATURE:BIOCORRUPTION
 
         return calculatedData;
     }

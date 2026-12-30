@@ -68,9 +68,17 @@ public struct DFNeedsDatum {
     public let hydration: DFNeedChangeDatum;
     public let nutrition: DFNeedChangeDatum;
     public let energy: DFNeedChangeDatum;
-    public let nerve: DFNeedChangeDatum;
-}
+//#ENDIF FEATURE:DARK_FUTURE_GENERAL
 
+    //#IF FEATURE:NERVE
+    public let nerve: DFNeedChangeDatum;
+    //#ENDIF FEATURE:NERVE
+
+//#IF FEATURE:DARK_FUTURE_GENERAL
+}
+//#ENDIF FEATURE:DARK_FUTURE_GENERAL
+
+//#IF FEATURE:ADDICTIONS
 public struct DFAddictionUpdateDatum {
     public let addictionAmount: Float;
     public let addictionAmountAsPercentage: Float;
@@ -87,12 +95,16 @@ public struct DFAddictionDatum {
     public let narcotic: DFAddictionUpdateDatum;
     public let newAddictionTreatmentDuration: Float;
 }
+//#ENDIF FEATURE:ADDICTIONS
 
+//#IF FEATURE:HUMANITY_LOSS
 public struct DFHumanityLossDatum {
     public let newTimeUntilNextCyberpsychosisAllowed: Float;
     public let newEndotrisineDuration: Float;
 }
+//#ENDIF FEATURE:HUMANITY_LOSS
 
+//#IF FEATURE:BIOCORRUPTION
 public struct DFBiocorruptionDatum {
     public let newCrashDuration: Float;
     public let newCrashStackCount: Uint32;
@@ -101,7 +113,7 @@ public struct DFBiocorruptionDatum {
     public let isRestless: Bool;
     public let crashOccuredDuringTimeskip: Bool;
 }
-//#ENDIF FEATURE:DARK_FUTURE_GENERAL
+//#ENDIF FEATURE:BIOCORRUPTION
 
 //#IF FEATURE:BASIC_NEEDS
 public struct DFEnergyChangePreview {
@@ -112,9 +124,21 @@ public struct DFEnergyChangePreview {
 
 public struct DFFutureHoursData {
     public let futureNeedsData: array<DFNeedsDatum>;
+//#ENDIF FEATURE:BASIC_NEEDS
+
+    //#IF FEATURE:ADDICTIONS
     public let futureAddictionData: array<DFAddictionDatum>;
+    //#ENDIF FEATURE:ADDICTIONS
+
+    //#IF FEATURE:HUMANITY_LOSS
     public let futureHumanityLossData: array<DFHumanityLossDatum>;
+    //#ENDIF FEATURE:HUMANITY_LOSS
+
+    //#IF FEATURE:BIOCORRUPTION
     public let futureBiocorruptionData: array<DFBiocorruptionDatum>;
+    //#ENDIF FEATURE:BIOCORRUPTION
+
+//#IF FEATURE:BASIC_NEEDS
 }
 //#ENDIF FEATURE:BASIC_NEEDS
 
@@ -136,10 +160,19 @@ public enum DFTimeSkipType {
 public struct DFTimeSkipData {
     //#IF FEATURE:DARK_FUTURE_GENERAL
     public let targetNeedValues: DFNeedsDatum;
-    public let targetAddictionValues: DFAddictionDatum;
-    public let targetHumanityLossValues: DFHumanityLossDatum;
-    public let targetBiocorruptionValues: DFBiocorruptionDatum;
     //#ENDIF FEATURE:DARK_FUTURE_GENERAL
+
+    //#IF FEATURE:ADDICTIONS
+    public let targetAddictionValues: DFAddictionDatum;
+    //#ENDIF FEATURE:ADDICTIONS
+
+    //#IF FEATURE:HUMANITY_LOSS
+    public let targetHumanityLossValues: DFHumanityLossDatum;
+    //#ENDIF FEATURE:HUMANITY_LOSS
+
+    //#IF FEATURE:BIOCORRUPTION
+    public let targetBiocorruptionValues: DFBiocorruptionDatum;
+    //#ENDIF FEATURE:BIOCORRUPTION
 
     public let hoursSkipped: Int32;
     public let timeSkipType: DFTimeSkipType;
@@ -677,12 +710,18 @@ public final class DFMainSystem extends ScriptableSystem {
 
     private final func UpdateEnums() -> Void {
         //DFProfile();
+        let largestConst: Int64;
+    //#ENDIF FEATURE:DARK_FUTURE_GENERAL
+
+        //#IF FEATURE:CONDITIONS_BASE
         // Extend the base game gamedataProficiencyType enum.
-        let largestConst: Int64 = EnumGetMax(n"gamedataProficiencyType");
+        largestConst = EnumGetMax(n"gamedataProficiencyType");
         Reflection.GetEnum(n"gamedataProficiencyType").AddConstant(n"DarkFutureHumanityLoss", largestConst + Cast<Int64>(1));
         Reflection.GetEnum(n"gamedataProficiencyType").AddConstant(n"DarkFutureInjury", largestConst + Cast<Int64>(2));
         Reflection.GetEnum(n"gamedataProficiencyType").AddConstant(n"DarkFutureBiocorruption", largestConst + Cast<Int64>(3));
+        //#ENDIF FEATURE:CONDITIONS_BASE
 
+    //#IF FEATURE:DARK_FUTURE_GENERAL
         // Extend the base game UIInventoryItemWeaponBarsType enum.
         largestConst = EnumGetMax(n"UIInventoryItemWeaponBarsType");
         Reflection.GetEnum(n"UIInventoryItemWeaponBarsType").AddConstant(n"DarkFutureAlcohol", largestConst + Cast<Int64>(1));
