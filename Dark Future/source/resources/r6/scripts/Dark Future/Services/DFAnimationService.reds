@@ -353,6 +353,8 @@ class DFAnimationSystemEventListener extends DFSystemEventListener {
 }
 
 public final class DFAnimationService extends DFSystem {
+    private const let factActionConsumableAnimationQuestHarnessSlotInit: CName = n"dft_modio_action_init_slot_02";
+
     private let questsSystem: ref<QuestsSystem>;
     private let GameStateService: ref<DFGameStateService>;
 
@@ -405,8 +407,15 @@ public final class DFAnimationService extends DFSystem {
         ////
         //// Mod.io Support
         ////
-        //if this.questsSystem.GetFact(n"df_fact_modio_consumableanim_is_initialized") == 0 {
-        //    this.questsSystem.SetFact(n"df_fact_action_modio_consumableanim_init", 1);
+        //if this.questsSystem.GetFact(n"dft_modio_slot_02_initialized") == 0 {
+        //    // Queue the Slot Init action first to allow the graph to execute
+        //    // as soon as the Quest Harness initializes.
+        //    this.questsSystem.SetFact(factActionConsumableAnimationQuestHarnessSlotInit, 1);
+        //
+        //    // If the Quest Harness isn't initialized, do it now.
+        //    if this.questsSystem.GetFact(GetDFTModIoQuestHarnessInitializedFact()) == 0 {
+        //        this.questsSystem.SetFact(GetDFTModIoQuestHarnessWakeActionFact(), 1);
+        //    }
         //}
         //#ENDIF !ENV:REDSCRIPT
     }

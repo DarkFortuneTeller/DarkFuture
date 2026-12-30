@@ -102,6 +102,14 @@ public func DFRunGuard(system: ref<DFSystem>, opt suppressLog: Bool) -> Bool {
     }
 }
 
+public func GetDFTModIoQuestHarnessWakeActionFact() -> CName {
+    return n"dft_modio_action_initialize_quest_harness";
+}
+
+public func GetDFTModIoQuestHarnessInitializedFact() -> CName {
+    return n"dft_modio_quest_harness_initialized";
+}
+
 //#IF FEATURE:BASIC_NEEDS
 public func DFIsSleeping(timeSkipType: DFTimeSkipType) -> Bool {
     //DFProfile();
